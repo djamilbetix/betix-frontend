@@ -5864,3 +5864,39 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
 .event-purchase-actions .buy-btn-classic{flex:1;min-width:0}
 .event-purchase-actions .btn-share-event{flex:0 0 44px;width:44px;height:44px;border:1px solid #d1d5db;border-radius:50%;background:#fff;color:#111827;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.12)}
 .event-purchase-actions .btn-share-event:hover{background:#0b1f5c;color:#fff;border-color:#0b1f5c}
+
+
+/* ============================================================
+   BETIX DESKTOP HOME — unified event grid (presentation only)
+   Category labels are retained on cards; categories flow together
+   on desktop to prevent narrow/empty category columns.
+   ============================================================ */
+@media (min-width: 992px) {
+  #eventsByCategory {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+  #eventsByCategory .category-section { display: contents !important; }
+  #eventsByCategory .category-header { display: none !important; }
+  #eventsByCategory .events-grid-centered { display: contents !important; }
+  #eventsByCategory .event-card-classic {
+    width: 100% !important; min-width: 0 !important; max-width: none !important;
+    height: 100%; align-self: stretch; box-sizing: border-box;
+  }
+}
+@media (min-width: 1600px) {
+  #eventsByCategory { grid-template-columns: repeat(4, minmax(260px, 1fr)); }
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+  #eventsByCategory { grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 20px; }
+}
+/* Social brand colors for the newly added links */
+.sidebar-social-icons .social-link[href*="tiktok"] { color: #111111 !important; }
+.sidebar-social-icons .social-link[href*="youtube"] { color: #FF0000 !important; }
+.footer-social a[href*="tiktok"] { color: #ffffff; }
+.footer-social a[href*="youtube"] { color: #FF0000; }
