@@ -1676,10 +1676,8 @@ body.dark-mode .loader-brand {
     text-decoration: none;
     color: #1DA1F2;
 }
-.footer-social a[href*="t.me"] { color: #0088cc; }
 .footer-social a[href*="twitter"] { color: #1DA1F2; }
 .footer-social a[href*="discord"] { color: #5865F2; }
-.footer-social a[href*="facebook"] { color: #1877F2; }
 .footer-social a[href*="whatsapp"] { color: #25D366; }
 .footer-social a:hover {
     background: rgba(255,255,255,0.15);
@@ -5479,26 +5477,10 @@ body.dark-mode .notification-item .notif-delete-btn:hover {
     background: #1DA1F2 !important; color: #ffffff !important; border-color: #1DA1F2 !important;
     transform: translateY(-2px); box-shadow: 0 4px 12px rgba(29, 161, 242, 0.35);
 }
-.sidebar-social-icons .social-link[href*="t.me"] { color: #0088cc !important; }
-.sidebar-social-icons .social-link[href*="t.me"]:hover {
-    background: #0088cc !important; color: #ffffff !important; border-color: #0088cc !important;
-    transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 136, 204, 0.35);
-}
 .sidebar-social-icons .social-link[href*="discord"] { color: #5865F2 !important; }
 .sidebar-social-icons .social-link[href*="discord"]:hover {
     background: #5865F2 !important; color: #ffffff !important; border-color: #5865F2 !important;
     transform: translateY(-2px); box-shadow: 0 4px 12px rgba(88, 101, 242, 0.35);
-}
-.sidebar-social-icons .social-link[href*="instagram"] { color: #E4405F !important; }
-.sidebar-social-icons .social-link[href*="instagram"]:hover {
-    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%) !important;
-    color: #ffffff !important; border-color: transparent !important;
-    transform: translateY(-2px); box-shadow: 0 4px 12px rgba(228, 64, 95, 0.35);
-}
-.sidebar-social-icons .social-link[href*="facebook"] { color: #1877F2 !important; }
-.sidebar-social-icons .social-link[href*="facebook"]:hover {
-    background: #1877F2 !important; color: #ffffff !important; border-color: #1877F2 !important;
-    transform: translateY(-2px); box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35);
 }
 .sidebar-social-icons .social-link[href*="whatsapp"] { color: #25D366 !important; }
 .sidebar-social-icons .social-link[href*="whatsapp"]:hover {
