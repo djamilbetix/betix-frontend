@@ -3970,7 +3970,8 @@ async function renderAdminUsers() {
         '</thead>' +
         '<tbody>';
     users.forEach(user => {
-        const fullName = (user.first_name ? user.first_name + ' ' : '') + (user.last_name || '') || 'User';
+        const profileName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+        const fullName = profileName || user.username || user.pi_uid || user.wallet || 'User';
         const email = user.email || '—';
         const phone = user.phone_number || '—';
         const address = user.address || '—';
