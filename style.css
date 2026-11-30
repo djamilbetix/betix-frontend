@@ -5900,3 +5900,30 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
 .sidebar-social-icons .social-link[href*="youtube"] { color: #FF0000 !important; }
 .footer-social a[href*="tiktok"] { color: #ffffff; }
 .footer-social a[href*="youtube"] { color: #FF0000; }
+
+
+/* FINAL DESKTOP CARD HEIGHT FIX — prevent empty vertical stretching */
+@media (min-width: 992px) {
+  #eventsByCategory { align-items: start !important; }
+  #eventsByCategory .event-card-classic {
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: start !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #eventsByCategory .card-content-classic {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+  }
+  #eventsByCategory .poster-wrapper-classic,
+  #eventsByCategory .event-carousel-wrapper {
+    max-height: 250px !important;
+    overflow: hidden !important;
+  }
+  #eventsByCategory .carousel-slide img {
+    height: 230px !important;
+    max-height: 230px !important;
+    object-fit: cover !important;
+  }
+}
