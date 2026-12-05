@@ -3335,7 +3335,8 @@ function updateUITranslations() {
     const eventsSub = document.querySelector('.events-sub');
     if (eventsSub) eventsSub.textContent = t('joinCommunity');
     document.querySelector('#navHome span') && (document.querySelector('#navHome span').textContent = t('home'));
-    document.querySelector('#navCreate span') && (document.querySelector('#navCreate span').textContent = 'Create');
+    const publishLabel = document.querySelector('#navCreate .nav-create-label');
+    if (publishLabel) publishLabel.textContent = 'Publier';
     document.querySelector('#navMenu span') && (document.querySelector('#navMenu span').textContent = 'Menu');
     const backLabel = document.querySelector('.back-btn .back-btn-label');
     if (backLabel) backLabel.textContent = t('back');
