@@ -5928,62 +5928,57 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
   }
 }
 
-
-/* Bottom navigation: clear Publish action under the central plus button */
+/* FINAL FIX — restore the original raised + button and show Publier below */
 .bottom-nav .nav-item#navCreate {
+    width: auto !important;
+    min-width: 60px !important;
+    height: auto !important;
+    padding: 0 16px 4px !important;
+    margin-top: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: #0B1F5C !important;
+    box-shadow: none !important;
+    border: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 5px !important;
-    width: 86px !important;
-    min-width: 86px !important;
-    height: 92px !important;
-    margin-top: -25px !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    color: #0B1F5C !important;
+    justify-content: center !important;
+    gap: 2px !important;
 }
 .bottom-nav .nav-item#navCreate .nav-create-circle {
+    width: 64px !important;
+    height: 64px !important;
+    margin-top: -18px !important;
+    border-radius: 50% !important;
+    background: #0B1F5C !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 0 0 64px !important;
-    width: 64px !important;
-    height: 64px !important;
-    border-radius: 50% !important;
-    background: #0B1F5C !important;
-    color: #fff !important;
     box-shadow: 0 8px 24px rgba(11,31,92,.28) !important;
 }
 .bottom-nav .nav-item#navCreate .nav-create-circle i {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
     width: auto !important;
     height: auto !important;
-    margin: 0 !important;
     padding: 0 !important;
+    margin: 0 !important;
     background: transparent !important;
+    border-radius: 0 !important;
     color: #fff !important;
-    font-size: 1.7rem !important;
     box-shadow: none !important;
+    display: block !important;
+    font-size: 1.7rem !important;
+    line-height: 1 !important;
 }
 .bottom-nav .nav-item#navCreate .nav-create-label {
     display: block !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    margin-top: 2px !important;
     color: #0B1F5C !important;
-    font-size: 12px !important;
+    font-size: .75rem !important;
     font-weight: 600 !important;
     line-height: 1.2 !important;
-    white-space: nowrap !important;
 }
-.bottom-nav .nav-item#navCreate:hover .nav-create-circle,
-.bottom-nav .nav-item#navCreate:active .nav-create-circle {
-    background: #142d73 !important;
+.bottom-nav .nav-item#navCreate:hover,
+.bottom-nav .nav-item#navCreate:active {
+    background: transparent !important;
 }
