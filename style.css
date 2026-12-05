@@ -1336,9 +1336,9 @@ body.dark-mode .loader-brand {
     padding: 3px;
     border-radius: 6px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    top: 9%;
+    top: 8%;
     right: 6.3%;
-    width: 16%;
+    width: 17%;
     aspect-ratio: 1/1;
     box-sizing: border-box;
 }
