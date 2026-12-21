@@ -6217,3 +6217,7 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
 .betix-own-social-stats{display:flex;gap:20px;margin-top:12px}
 .betix-own-social-stats button{border:0;background:transparent;color:#172554;display:flex;gap:5px;align-items:baseline;cursor:pointer;padding:4px 0}
 .betix-own-social-stats strong{font-size:1rem;font-weight:900}.betix-own-social-stats span{font-size:.78rem;color:#64748b}
+
+/* Betix local language support */
+html[dir="rtl"] body { direction: rtl; }
+html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-container { text-align: right; }
