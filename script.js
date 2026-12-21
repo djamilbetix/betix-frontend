@@ -262,6 +262,26 @@ const translations = {
         adminSlides: 'Carousel',
         adminLogs: 'Logs',
         adminSettings: 'Settings'
+    ,
+        menu: "Menu",
+        scanTicket: "Scan Ticket",
+        heroTitle: "The first ticketing platform powered by Pi Network",
+        connected: "Connected",
+        publish: "Publish",
+        follow: "Follow",
+        followers: "Followers",
+        following: "Following",
+        myPublications: "My publications",
+        publishedEvents: "Published events",
+        paymentSuccess: "Payment successful!",
+        paymentPending: "Payment pending",
+        paymentConfirmed: "Payment confirmed",
+        tryAgain: "Please try again.",
+        dashboard: "Dashboard",
+        users: "Users",
+        activeUsers: "Active users",
+        revenue: "Revenue",
+        save: "Save"
     },
     fr: {
         appName: 'Betix', publishShort: 'Publier', demoEvent: 'Événement de démonstration', followOrganizer: 'Suivre l’organisateur', followingOrganizer: 'Abonné', organizerBookings: 'Vos réservations auprès de cet organisateur', followLogin: 'Connectez votre compte Pi pour suivre les organisateurs', followSaved: 'Organisateur suivi', followRemoved: 'Vous ne suivez plus cet organisateur', followingPage: 'Abonnements', noFollowedEvents: 'Aucun événement à venir des organisateurs que vous suivez.', scanReady: 'Démarrez la caméra et scannez le QR code du ticket.', scanStarting: 'Démarrage de la caméra…', scanVerifying: 'Vérification du ticket…', scanValid: 'Ticket valide — accès autorisé', scanDuplicate: 'Ticket déjà utilisé — accès refusé', scanInvalid: 'Ticket invalide — accès refusé', scanExpired: 'Ticket expiré ou événement terminé — accès refusé', scanUnauthorized: 'Vous n’êtes pas autorisé à valider les tickets de cet événement.', scanNotFound: 'Ticket introuvable', scanCameraError: 'Impossible de démarrer la caméra. Vérifiez les autorisations ou saisissez le code manuellement.', home: 'Accueil', myEvents: 'Mes Événements', profile: 'Profil',
@@ -347,6 +367,425 @@ const translations = {
         footerBuiltOn: 'Construit sur Pi Network | Sécurisé par Blockchain',
         footerSlogan: 'La première plateforme de billetterie décentralisée sur Pi Network',
         footerDesc: 'Plateforme sécurisée pour acheter et vendre des billets avec paiement en Pi.'
+    ,
+        menu: "Menu",
+        scanTicket: "Scanner un billet",
+        heroTitle: "La première plateforme de billetterie propulsée par Pi Network",
+        connected: "Connecté",
+        publish: "Publier",
+        viewMyTicket: "Voir mon ticket",
+        follow: "Suivre",
+        followers: "Abonnés",
+        following: "Abonnements",
+        myPublications: "Mes publications",
+        publishedEvents: "Événements publiés",
+        paymentSuccess: "Paiement réussi !",
+        paymentPending: "Paiement en attente",
+        paymentConfirmed: "Paiement confirmé",
+        tryAgain: "Veuillez réessayer.",
+        dashboard: "Tableau de bord",
+        users: "Utilisateurs",
+        activeUsers: "Utilisateurs actifs",
+        revenue: "Revenus",
+        logout: "Déconnexion",
+        save: "Enregistrer",
+        loading: "Chargement…"
+    },
+    es: {
+        menu: "Menú",
+        scanTicket: "Escanear entrada",
+        heroTitle: "La primera plataforma de entradas impulsada por Pi Network",
+        connected: "Conectado",
+        publish: "Publicar",
+        viewMyTicket: "Ver mi entrada",
+        follow: "Seguir",
+        followers: "Seguidores",
+        following: "Siguiendo",
+        myPublications: "Mis publicaciones",
+        publishedEvents: "Eventos publicados",
+        buyTicket: "Comprar entrada",
+        paymentSuccess: "¡Pago realizado!",
+        paymentError: "Error de pago",
+        paymentPending: "Pago pendiente",
+        paymentConfirmed: "Pago confirmado",
+        tryAgain: "Inténtalo de nuevo.",
+        dashboard: "Panel",
+        users: "Usuarios",
+        activeUsers: "Usuarios activos",
+        revenue: "Ingresos",
+        tickets: "Entradas",
+        logout: "Cerrar sesión",
+        save: "Guardar",
+        cancel: "Cancelar",
+        loading: "Cargando…",
+        noEvents: "No se encontraron eventos",
+        upcomingEvents: "Próximos eventos",
+        profile: "Perfil",
+        settings: "Configuración",
+        myTickets: "Mis entradas",
+        home: "Inicio",
+        disconnect: "Desconectar",
+        connectPi: "Conectar Pi"
+    },
+    pt: {
+        menu: "Menu",
+        scanTicket: "Ler bilhete",
+        heroTitle: "A primeira plataforma de bilhetes impulsionada pela Pi Network",
+        connected: "Conectado",
+        publish: "Publicar",
+        viewMyTicket: "Ver meu bilhete",
+        follow: "Seguir",
+        followers: "Seguidores",
+        following: "A seguir",
+        myPublications: "Minhas publicações",
+        publishedEvents: "Eventos publicados",
+        buyTicket: "Comprar bilhete",
+        paymentSuccess: "Pagamento realizado!",
+        paymentError: "Erro de pagamento",
+        paymentPending: "Pagamento pendente",
+        paymentConfirmed: "Pagamento confirmado",
+        tryAgain: "Tente novamente.",
+        dashboard: "Painel",
+        users: "Utilizadores",
+        activeUsers: "Utilizadores ativos",
+        revenue: "Receita",
+        tickets: "Bilhetes",
+        logout: "Terminar sessão",
+        save: "Guardar",
+        cancel: "Cancelar",
+        loading: "A carregar…",
+        noEvents: "Nenhum evento encontrado",
+        upcomingEvents: "Próximos eventos",
+        profile: "Perfil",
+        settings: "Definições",
+        myTickets: "Meus bilhetes",
+        home: "Início",
+        disconnect: "Desconectar",
+        connectPi: "Conectar Pi"
+    },
+    de: {
+        menu: "Menü",
+        scanTicket: "Ticket scannen",
+        heroTitle: "Die erste Ticketplattform mit Pi Network",
+        connected: "Verbunden",
+        publish: "Veröffentlichen",
+        viewMyTicket: "Mein Ticket ansehen",
+        follow: "Folgen",
+        followers: "Follower",
+        following: "Folge ich",
+        myPublications: "Meine Beiträge",
+        publishedEvents: "Veröffentlichte Events",
+        buyTicket: "Ticket kaufen",
+        paymentSuccess: "Zahlung erfolgreich!",
+        paymentError: "Zahlungsfehler",
+        paymentPending: "Zahlung ausstehend",
+        paymentConfirmed: "Zahlung bestätigt",
+        tryAgain: "Bitte erneut versuchen.",
+        dashboard: "Dashboard",
+        users: "Benutzer",
+        activeUsers: "Aktive Benutzer",
+        revenue: "Umsatz",
+        tickets: "Tickets",
+        logout: "Abmelden",
+        save: "Speichern",
+        cancel: "Abbrechen",
+        loading: "Wird geladen…",
+        noEvents: "Keine Events gefunden",
+        upcomingEvents: "Kommende Events",
+        profile: "Profil",
+        settings: "Einstellungen",
+        myTickets: "Meine Tickets",
+        home: "Startseite",
+        disconnect: "Trennen",
+        connectPi: "Pi verbinden"
+    },
+    it: {
+        menu: "Menu",
+        scanTicket: "Scansiona biglietto",
+        heroTitle: "La prima piattaforma di biglietteria basata su Pi Network",
+        connected: "Connesso",
+        publish: "Pubblica",
+        viewMyTicket: "Visualizza il mio biglietto",
+        follow: "Segui",
+        followers: "Follower",
+        following: "Seguiti",
+        myPublications: "Le mie pubblicazioni",
+        publishedEvents: "Eventi pubblicati",
+        buyTicket: "Acquista biglietto",
+        paymentSuccess: "Pagamento riuscito!",
+        paymentError: "Errore di pagamento",
+        paymentPending: "Pagamento in sospeso",
+        paymentConfirmed: "Pagamento confermato",
+        tryAgain: "Riprova.",
+        dashboard: "Dashboard",
+        users: "Utenti",
+        activeUsers: "Utenti attivi",
+        revenue: "Entrate",
+        tickets: "Biglietti",
+        logout: "Esci",
+        save: "Salva",
+        cancel: "Annulla",
+        loading: "Caricamento…",
+        noEvents: "Nessun evento trovato",
+        upcomingEvents: "Prossimi eventi",
+        profile: "Profilo",
+        settings: "Impostazioni",
+        myTickets: "I miei biglietti",
+        home: "Home",
+        disconnect: "Disconnetti",
+        connectPi: "Connetti Pi"
+    },
+    id: {
+        menu: "Menu",
+        scanTicket: "Pindai tiket",
+        heroTitle: "Platform tiket pertama yang didukung Pi Network",
+        connected: "Terhubung",
+        publish: "Terbitkan",
+        viewMyTicket: "Lihat tiket saya",
+        follow: "Ikuti",
+        followers: "Pengikut",
+        following: "Mengikuti",
+        myPublications: "Publikasi saya",
+        publishedEvents: "Acara yang diterbitkan",
+        buyTicket: "Beli tiket",
+        paymentSuccess: "Pembayaran berhasil!",
+        paymentError: "Kesalahan pembayaran",
+        paymentPending: "Pembayaran tertunda",
+        paymentConfirmed: "Pembayaran dikonfirmasi",
+        tryAgain: "Silakan coba lagi.",
+        dashboard: "Dasbor",
+        users: "Pengguna",
+        activeUsers: "Pengguna aktif",
+        revenue: "Pendapatan",
+        tickets: "Tiket",
+        logout: "Keluar",
+        save: "Simpan",
+        cancel: "Batal",
+        loading: "Memuat…",
+        noEvents: "Acara tidak ditemukan",
+        upcomingEvents: "Acara mendatang",
+        profile: "Profil",
+        settings: "Pengaturan",
+        myTickets: "Tiket saya",
+        home: "Beranda",
+        disconnect: "Putuskan",
+        connectPi: "Hubungkan Pi"
+    },
+    zh: {
+        menu: "菜单",
+        scanTicket: "扫描门票",
+        heroTitle: "由 Pi Network 支持的首个票务平台",
+        connected: "已连接",
+        publish: "发布",
+        viewMyTicket: "查看我的门票",
+        follow: "关注",
+        followers: "粉丝",
+        following: "正在关注",
+        myPublications: "我的发布",
+        publishedEvents: "已发布活动",
+        buyTicket: "购买门票",
+        paymentSuccess: "支付成功！",
+        paymentError: "支付错误",
+        paymentPending: "支付处理中",
+        paymentConfirmed: "支付已确认",
+        tryAgain: "请重试。",
+        dashboard: "管理面板",
+        users: "用户",
+        activeUsers: "活跃用户",
+        revenue: "收入",
+        tickets: "门票",
+        logout: "退出登录",
+        save: "保存",
+        cancel: "取消",
+        loading: "加载中…",
+        noEvents: "未找到活动",
+        upcomingEvents: "即将举行的活动",
+        profile: "个人资料",
+        settings: "设置",
+        myTickets: "我的门票",
+        home: "首页",
+        disconnect: "断开连接",
+        connectPi: "连接 Pi"
+    },
+    ja: {
+        menu: "メニュー",
+        scanTicket: "チケットをスキャン",
+        heroTitle: "Pi Networkを活用した初のチケットプラットフォーム",
+        connected: "接続済み",
+        publish: "公開",
+        viewMyTicket: "チケットを見る",
+        follow: "フォロー",
+        followers: "フォロワー",
+        following: "フォロー中",
+        myPublications: "自分の投稿",
+        publishedEvents: "公開したイベント",
+        buyTicket: "チケットを購入",
+        paymentSuccess: "支払いが完了しました！",
+        paymentError: "支払いエラー",
+        paymentPending: "支払い処理中",
+        paymentConfirmed: "支払い確認済み",
+        tryAgain: "もう一度お試しください。",
+        dashboard: "ダッシュボード",
+        users: "ユーザー",
+        activeUsers: "アクティブユーザー",
+        revenue: "収益",
+        tickets: "チケット",
+        logout: "ログアウト",
+        save: "保存",
+        cancel: "キャンセル",
+        loading: "読み込み中…",
+        noEvents: "イベントが見つかりません",
+        upcomingEvents: "開催予定のイベント",
+        profile: "プロフィール",
+        settings: "設定",
+        myTickets: "マイチケット",
+        home: "ホーム",
+        disconnect: "切断",
+        connectPi: "Piに接続"
+    },
+    ko: {
+        menu: "메뉴",
+        scanTicket: "티켓 스캔",
+        heroTitle: "Pi Network 기반 최초의 티켓 플랫폼",
+        connected: "연결됨",
+        publish: "게시",
+        viewMyTicket: "내 티켓 보기",
+        follow: "팔로우",
+        followers: "팔로워",
+        following: "팔로잉",
+        myPublications: "내 게시물",
+        publishedEvents: "게시한 이벤트",
+        buyTicket: "티켓 구매",
+        paymentSuccess: "결제가 완료되었습니다!",
+        paymentError: "결제 오류",
+        paymentPending: "결제 대기 중",
+        paymentConfirmed: "결제 확인됨",
+        tryAgain: "다시 시도해 주세요.",
+        dashboard: "대시보드",
+        users: "사용자",
+        activeUsers: "활성 사용자",
+        revenue: "수익",
+        tickets: "티켓",
+        logout: "로그아웃",
+        save: "저장",
+        cancel: "취소",
+        loading: "불러오는 중…",
+        noEvents: "이벤트를 찾을 수 없습니다",
+        upcomingEvents: "예정된 이벤트",
+        profile: "프로필",
+        settings: "설정",
+        myTickets: "내 티켓",
+        home: "홈",
+        disconnect: "연결 해제",
+        connectPi: "Pi 연결"
+    },
+    ru: {
+        menu: "Меню",
+        scanTicket: "Сканировать билет",
+        heroTitle: "Первая билетная платформа на базе Pi Network",
+        connected: "Подключено",
+        publish: "Опубликовать",
+        viewMyTicket: "Посмотреть мой билет",
+        follow: "Подписаться",
+        followers: "Подписчики",
+        following: "Подписки",
+        myPublications: "Мои публикации",
+        publishedEvents: "Опубликованные события",
+        buyTicket: "Купить билет",
+        paymentSuccess: "Оплата прошла успешно!",
+        paymentError: "Ошибка оплаты",
+        paymentPending: "Платёж ожидает обработки",
+        paymentConfirmed: "Платёж подтверждён",
+        tryAgain: "Попробуйте ещё раз.",
+        dashboard: "Панель управления",
+        users: "Пользователи",
+        activeUsers: "Активные пользователи",
+        revenue: "Доход",
+        tickets: "Билеты",
+        logout: "Выйти",
+        save: "Сохранить",
+        cancel: "Отмена",
+        loading: "Загрузка…",
+        noEvents: "События не найдены",
+        upcomingEvents: "Предстоящие события",
+        profile: "Профиль",
+        settings: "Настройки",
+        myTickets: "Мои билеты",
+        home: "Главная",
+        disconnect: "Отключить",
+        connectPi: "Подключить Pi"
+    },
+    ar: {
+        menu: "القائمة",
+        scanTicket: "مسح التذكرة",
+        heroTitle: "أول منصة تذاكر مدعومة بشبكة Pi Network",
+        connected: "متصل",
+        publish: "نشر",
+        viewMyTicket: "عرض تذكرتي",
+        follow: "متابعة",
+        followers: "المتابعون",
+        following: "أتابع",
+        myPublications: "منشوراتي",
+        publishedEvents: "الفعاليات المنشورة",
+        buyTicket: "شراء تذكرة",
+        paymentSuccess: "تم الدفع بنجاح!",
+        paymentError: "خطأ في الدفع",
+        paymentPending: "الدفع قيد الانتظار",
+        paymentConfirmed: "تم تأكيد الدفع",
+        tryAgain: "يرجى المحاولة مرة أخرى.",
+        dashboard: "لوحة التحكم",
+        users: "المستخدمون",
+        activeUsers: "المستخدمون النشطون",
+        revenue: "الإيرادات",
+        tickets: "التذاكر",
+        logout: "تسجيل الخروج",
+        save: "حفظ",
+        cancel: "إلغاء",
+        loading: "جارٍ التحميل…",
+        noEvents: "لم يتم العثور على فعاليات",
+        upcomingEvents: "الفعاليات القادمة",
+        profile: "الملف الشخصي",
+        settings: "الإعدادات",
+        myTickets: "تذاكري",
+        home: "الرئيسية",
+        disconnect: "قطع الاتصال",
+        connectPi: "الاتصال بـ Pi"
+    },
+    hi: {
+        menu: "मेनू",
+        scanTicket: "टिकट स्कैन करें",
+        heroTitle: "Pi Network द्वारा संचालित पहला टिकटिंग प्लेटफ़ॉर्म",
+        connected: "कनेक्टेड",
+        publish: "प्रकाशित करें",
+        viewMyTicket: "मेरा टिकट देखें",
+        follow: "फ़ॉलो करें",
+        followers: "फ़ॉलोअर्स",
+        following: "फ़ॉलो किए गए",
+        myPublications: "मेरी पोस्ट",
+        publishedEvents: "प्रकाशित कार्यक्रम",
+        buyTicket: "टिकट खरीदें",
+        paymentSuccess: "भुगतान सफल!",
+        paymentError: "भुगतान त्रुटि",
+        paymentPending: "भुगतान लंबित",
+        paymentConfirmed: "भुगतान की पुष्टि हुई",
+        tryAgain: "कृपया फिर से प्रयास करें।",
+        dashboard: "डैशबोर्ड",
+        users: "उपयोगकर्ता",
+        activeUsers: "सक्रिय उपयोगकर्ता",
+        revenue: "राजस्व",
+        tickets: "टिकट",
+        logout: "लॉग आउट",
+        save: "सहेजें",
+        cancel: "रद्द करें",
+        loading: "लोड हो रहा है…",
+        noEvents: "कोई कार्यक्रम नहीं मिला",
+        upcomingEvents: "आगामी कार्यक्रम",
+        profile: "प्रोफ़ाइल",
+        settings: "सेटिंग्स",
+        myTickets: "मेरे टिकट",
+        home: "होम",
+        disconnect: "डिस्कनेक्ट",
+        connectPi: "Pi कनेक्ट करें"
     }
 };
 
@@ -2619,6 +3058,8 @@ async function confirmPurchase(eventId, quantity) {
                 setPurchaseFeedback('Payment approved. Waiting for blockchain confirmation…', 'info');
             },
             onReadyForServerCompletion: async function(paymentId, txid) {
+                let piPaymentCompleted = false;
+                let ticketsAdded = [];
                 if (processingTransactions.has(txid)) {
                     console.log('Transaction already in progress:', txid);
                     return;
@@ -2634,6 +3075,9 @@ async function confirmPurchase(eventId, quantity) {
                         const detail = await completionResponse.text().catch(() => '');
                         throw new Error('Payment completion failed (' + completionResponse.status + '): ' + detail.slice(0, 200));
                     }
+                    // Pi backend has confirmed completion. From here on, failures in
+                    // Supabase synchronization must never be reported as a failed payment.
+                    piPaymentCompleted = true;
                     localStorage.removeItem('betix_pending_payment');
                     const existingTickets = tickets.filter(t => t.transactionId === txid);
                     if (existingTickets.length > 0) {
@@ -2645,7 +3089,12 @@ async function confirmPurchase(eventId, quantity) {
                     }
                     const userIdentifier = currentUser.piUid || currentUser.wallet;
                     if (userIdentifier) {
-                        const supabaseTickets = await loadTicketsFromSupabase(userIdentifier);
+                        let supabaseTickets = [];
+                        try {
+                            supabaseTickets = await loadTicketsFromSupabase(userIdentifier) || [];
+                        } catch (syncError) {
+                            console.warn('Payment is confirmed; existing-ticket lookup will retry later:', syncError);
+                        }
                         const existingInSupabase = supabaseTickets.filter(t => t.transaction_id === txid);
                         if (existingInSupabase.length > 0) {
                             tickets = mergeArraysById(tickets, supabaseTickets);
@@ -2674,7 +3123,7 @@ async function confirmPurchase(eventId, quantity) {
                     const buyerEmail = currentUser.email || 'Not provided';
                     const buyerPhone = currentUser.phone_number || 'Not provided';
                     
-                    const ticketsAdded = [];
+                    ticketsAdded = [];
                     const expirationDate = calculateTicketExpiration(event.date);
                     for (let i = 0; i < quantity; i++) {
                         const ticketId = Date.now().toString() + '-' + i + '-' + Math.random().toString(36).substring(2, 6);
@@ -2715,29 +3164,36 @@ async function confirmPurchase(eventId, quantity) {
                     saveEvents();
                     saveTickets();
                     for (let j = 0; j < ticketsAdded.length; j++) {
-                        const saved = await saveTicketToSupabase(ticketsAdded[j]);
-                        if (!saved) {
-                            pendingTickets.push(ticketsAdded[j]);
+                        try {
+                            const saved = await saveTicketToSupabase(ticketsAdded[j]);
+                            if (!saved) throw new Error('Ticket save returned false');
+                        } catch (ticketSyncError) {
+                            if (!pendingTickets.some(p => p.id === ticketsAdded[j].id)) pendingTickets.push(ticketsAdded[j]);
                             localStorage.setItem('betix_pending_tickets', JSON.stringify(pendingTickets));
-                            console.warn('Ticket', ticketsAdded[j].id, 'saved locally, will retry later.');
+                            console.warn('Pi payment confirmed; ticket saved locally and queued for Supabase retry:', ticketSyncError);
                         }
                         await new Promise(r => setTimeout(r, 200));
                     }
-                    await saveEventToSupabase(event);
+                    try { await saveEventToSupabase(event); }
+                    catch (eventSyncError) { console.warn('Payment confirmed; event counter sync will retry:', eventSyncError); }
                     const commission = subtotal * (appSettings.commissionPercent / 100);
-                    await saveTransactionToSupabase({
-                        id: 'tx-' + Date.now(),
-                        buyerWallet: currentUser.wallet,
-                        buyerPiUid: currentUser.piUid || currentUser.wallet,
-                        eventId: event.id,
-                        amount: totalPrice,
-                        txid: txid || 'tx-' + Date.now(),
-                        status: 'completed',
-                        date: new Date().toISOString(),
-                        subtotal: subtotal,
-                        serviceFee: serviceFee,
-                        commission: commission
-                    });
+                    try {
+                        await saveTransactionToSupabase({
+                            id: 'tx-' + Date.now(),
+                            buyerWallet: currentUser.wallet,
+                            buyerPiUid: currentUser.piUid || currentUser.wallet,
+                            eventId: event.id,
+                            amount: totalPrice,
+                            txid: txid || 'tx-' + Date.now(),
+                            status: 'completed',
+                            date: new Date().toISOString(),
+                            subtotal: subtotal,
+                            serviceFee: serviceFee,
+                            commission: commission
+                        });
+                    } catch (transactionSyncError) {
+                        console.warn('Payment confirmed; transaction record sync needs retry:', transactionSyncError);
+                    }
                     addNotification('New sale! ' + quantity + ' ticket(s) purchased for "' + event.title + '"', 'purchase');
                     addNotification('Purchase successful! ' + quantity + ' ticket(s) for "' + event.title + '"', 'purchase');
                     renderEventsByCategory();
@@ -2747,14 +3203,25 @@ async function confirmPurchase(eventId, quantity) {
                     setTimeout(() => {
                         if (typeof generateAllQRCodes === 'function') generateAllQRCodes();
                     }, 300);
-                    await syncUserToSupabase();
+                    try { await syncUserToSupabase(); } catch (userSyncError) { console.warn('Payment confirmed; profile sync deferred:', userSyncError); }
                     showSuccessPopup(event, ticketsAdded, quantity);
                     setTimeout(() => showBetixInterstitialNow('purchase'), 1200);
                     processingTransactions.delete(txid);
                     resetPurchaseButton();
                 } catch (error) {
-                    console.error('Error finalizing payment:', error);
-                    showToast('Payment error', 'The payment could not be finalized. Please try again or contact support.', 'error');
+                    console.error('Payment completion / post-payment processing error:', error);
+                    if (piPaymentCompleted) {
+                        // Payment is already complete on Pi. Never show a false payment-failure alert.
+                        if (ticketsAdded.length) {
+                            try { saveTickets(); renderTickets(); renderHistory(); } catch (localRenderError) { console.warn(localRenderError); }
+                            showToast('Payment successful', 'Your Pi payment is confirmed. Your ticket is available locally while synchronization finishes.', 'success');
+                            showPage('tickets');
+                        } else {
+                            showToast('Payment confirmed', 'Pi confirmed your payment, but ticket creation needs assistance. Contact Betix support with transaction ID: ' + txid, 'warning');
+                        }
+                    } else {
+                        showToast('Payment error', error.message || 'Pi could not confirm the payment. Please check your transaction before retrying.', 'error');
+                    }
                     processingTransactions.delete(txid);
                 } finally {
                     resetPurchaseButton();
@@ -3371,19 +3838,21 @@ function initCountrySelectors() {
 // LANGUE, TRADUCTIONS ET UI
 // ============================================================
 function changeLanguage(lang) {
-    currentLang = lang;
-    localStorage.setItem('betix_language', lang);
+    const supportedLanguages = ['en','fr','es','pt','zh','id','de','it','ja','ko','ru','ar','hi'];
+    currentLang = supportedLanguages.includes(lang) ? lang : 'en';
+    localStorage.setItem('betix_language', currentLang);
     const settingsSelect = document.getElementById('settingsLangSelect');
-    if (settingsSelect) settingsSelect.value = lang;
+    if (settingsSelect) settingsSelect.value = currentLang;
+    const nativeSelect = document.getElementById('nativeLangSelect');
+    if (nativeSelect) nativeSelect.value = currentLang;
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     updateUITranslations();
-    const googleSelect = document.querySelector('.goog-te-combo');
-    if (googleSelect) { googleSelect.value = lang; googleSelect.dispatchEvent(new Event('change')); }
-    setTimeout(() => { const retry = document.querySelector('.goog-te-combo'); if (retry && retry.value !== lang) { retry.value = lang; retry.dispatchEvent(new Event('change')); } }, 1000);
 }
 
 function updateUITranslations() {
     const sidebarItems = document.querySelectorAll('.sidebar-item[data-page]');
-    const pageMap = { home: t('home'), myevents: t('myEvents'), following: t('followingPage'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: 'Scan Ticket' };
+    const pageMap = { home: t('home'), myevents: t('myEvents'), following: t('followingPage'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: t('scanTicket') };
     sidebarItems.forEach(item => {
         const page = item.dataset.page;
         if (pageMap[page]) {
@@ -3394,12 +3863,12 @@ function updateUITranslations() {
         }
     });
     document.getElementById('sidebarName') && (document.getElementById('sidebarName').textContent = currentUser.name || t('guest'));
-    document.getElementById('sidebarWallet') && (document.getElementById('sidebarWallet').textContent = currentUser.wallet ? 'Connected' : t('notConnected'));
+    document.getElementById('sidebarWallet') && (document.getElementById('sidebarWallet').textContent = currentUser.wallet ? t('connected') : t('notConnected'));
     document.getElementById('sidebarWalletBtn') && (document.getElementById('sidebarWalletBtn').textContent = currentUser.wallet ? t('disconnect') : t('connectPi'));
     const socialTitle = document.querySelector('.sidebar-social-title');
     if (socialTitle) socialTitle.textContent = t('followUs');
     const heroTitle = document.querySelector('.hero-text h1');
-    if (heroTitle) heroTitle.textContent = "The first ticketing platform powered by Pi Network";
+    if (heroTitle) heroTitle.textContent = t('heroTitle');
     const searchInput = document.getElementById('searchInput');
     if (searchInput) searchInput.placeholder = t('searchEvent');
     const countryLabel = document.querySelector('.filter-country-select label');
@@ -3416,6 +3885,23 @@ function updateUITranslations() {
     document.querySelector('#navMenu span') && (document.querySelector('#navMenu span').textContent = 'Menu');
     const backLabel = document.querySelector('.back-btn .back-btn-label');
     if (backLabel) backLabel.textContent = t('back');
+    const setText = (selector, key) => {
+        document.querySelectorAll(selector).forEach(el => { el.textContent = t(key); });
+    };
+    setText('[data-betix-i18n="buyTicket"]', 'buyTicket');
+    setText('[data-betix-i18n="follow"]', 'follow');
+    setText('[data-betix-i18n="followers"]', 'followers');
+    setText('[data-betix-i18n="following"]', 'following');
+    setText('[data-betix-i18n="myPublications"]', 'myPublications');
+    setText('[data-betix-i18n="publishedEvents"]', 'publishedEvents');
+    setText('[data-betix-i18n="dashboard"]', 'dashboard');
+    setText('[data-betix-i18n="activeUsers"]', 'activeUsers');
+    setText('[data-betix-i18n="revenue"]', 'revenue');
+    setText('[data-betix-i18n="save"]', 'save');
+    setText('[data-betix-i18n="cancel"]', 'cancel');
+    document.querySelectorAll('[data-betix-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-betix-i18n-placeholder'));
+    });
     const footerTitles = document.querySelectorAll('.footer-col h4');
     if (footerTitles.length >= 3) {
         footerTitles[0].textContent = t('footerTitleInfo');
@@ -3440,18 +3926,23 @@ function updateUITranslations() {
 }
 
 function detectLanguage() {
+    const supportedLanguages = ['en','fr','es','pt','zh','id','de','it','ja','ko','ru','ar','hi'];
     let savedLang = localStorage.getItem('betix_language') || 'en';
     const urlParams = new URLSearchParams(window.location.search);
     const urlLang = urlParams.get('lang');
-    if (urlLang) { localStorage.setItem('betix_language', urlLang); savedLang = urlLang; }
-    currentLang = savedLang;
+    if (urlLang && supportedLanguages.includes(urlLang)) {
+        localStorage.setItem('betix_language', urlLang);
+        savedLang = urlLang;
+    }
+    currentLang = supportedLanguages.includes(savedLang) ? savedLang : 'en';
     const nativeSelect = document.getElementById('nativeLangSelect');
-    if (nativeSelect) { nativeSelect.value = savedLang; nativeSelect.style.display = 'none'; }
+    if (nativeSelect) { nativeSelect.value = currentLang; nativeSelect.style.display = 'none'; }
     const settingsSelect = document.getElementById('settingsLangSelect');
-    if (settingsSelect) settingsSelect.value = savedLang;
-    setTimeout(() => { const googleSelect = document.querySelector('.goog-te-combo'); if (googleSelect && googleSelect.value !== savedLang) { googleSelect.value = savedLang; googleSelect.dispatchEvent(new Event('change')); } }, 1500);
-    setTimeout(() => updateUITranslations(), 500);
-    return savedLang;
+    if (settingsSelect) settingsSelect.value = currentLang;
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    setTimeout(() => updateUITranslations(), 100);
+    return currentLang;
 }
 
 function syncSettingsLanguageSelector() {
@@ -4203,16 +4694,21 @@ async function adminServerLogin() {
         showToast('Pi Browser requis', 'Ouvrez Betix dans Pi Browser pour vérifier votre identité.', 'error');
         return;
     }
-    const adminCode = window.prompt('Entrez le code administrateur Betix :');
+    const adminCode = String(window.prompt('Entrez le code administrateur Betix :') || '').trim();
     if (!adminCode) return;
     try {
         const auth = await window.Pi.authenticate(['username'], function() {});
         if (!auth || !auth.accessToken) throw new Error('Connexion Pi requise.');
-        const response = await fetch('https://betix-backend.onrender.com/api/admin/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
-            body: JSON.stringify({ adminCode })
-        });
+        let response;
+        try {
+            response = await fetch('https://betix-backend.onrender.com/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
+                body: JSON.stringify({ adminCode })
+            });
+        } catch (networkError) {
+            throw new Error('Impossible de joindre le serveur administrateur. Vérifiez Render et les autorisations CORS.');
+        }
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) throw new Error(result.message || 'Authentification refusée.');
         window.betixAdminVerified = true;
