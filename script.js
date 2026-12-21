@@ -571,7 +571,7 @@ function requireProfileComplete() {
 let piSDKReady = false;
 function initPiSDK() {
     if (typeof Pi !== 'undefined') {
-        try { Pi.init({ version: "2.0", sandbox: true }); piSDKReady = true; return true; } catch(e) {}
+        try { Pi.init({ version: "2.0", sandbox: false, scopes: ['username', 'payments'] }); piSDKReady = true; return true; } catch(e) { console.error("Pi SDK Mainnet initialization failed:", e); }
     }
     return false;
 }
@@ -581,6 +581,78 @@ setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 1000);
 setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 2000);
 setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 3000);
 setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 5000);
+
+
+// ============================================================
+// PI ADS — INTERSTITIALS ONLY (NO REWARDS)
+// Ads are shown only at a safe home-screen pause, never during
+// an active ticket purchase or while the app is hidden.
+// ============================================================
+let betixInterstitialTimer = null;
+let betixInterstitialShowing = false;
+const BETIX_INTERSTITIAL_FIRST_DELAY = 3 * 60 * 1000;
+const BETIX_INTERSTITIAL_COOLDOWN = 10 * 60 * 1000;
+
+function scheduleBetixInterstitial(delay = BETIX_INTERSTITIAL_FIRST_DELAY) {
+    if (betixInterstitialTimer) clearTimeout(betixInterstitialTimer);
+
+    betixInterstitialTimer = setTimeout(async function () {
+        if (betixInterstitialShowing) {
+            scheduleBetixInterstitial(60000);
+            return;
+        }
+
+        const homePage = document.getElementById('homePage');
+        const isHomeVisible = !!homePage && homePage.style.display !== 'none';
+        const hasPendingPayment = !!localStorage.getItem('betix_pending_payment');
+        const purchaseInProgress = !!selectedEventForPurchase || !!pendingEventData || !!editingEventId;
+
+        if (document.visibilityState === 'hidden' || !isHomeVisible || hasPendingPayment || purchaseInProgress) {
+            scheduleBetixInterstitial(60000);
+            return;
+        }
+
+        let lastShownAt = 0;
+        try { lastShownAt = Number(sessionStorage.getItem('betix_last_interstitial_at')) || 0; } catch (e) {}
+        const remainingCooldown = BETIX_INTERSTITIAL_COOLDOWN - (Date.now() - lastShownAt);
+        if (remainingCooldown > 0) {
+            scheduleBetixInterstitial(remainingCooldown);
+            return;
+        }
+
+        if (!window.Pi || !window.Pi.Ads || typeof window.Pi.Ads.showAd !== 'function') {
+            scheduleBetixInterstitial(60000);
+            return;
+        }
+
+        betixInterstitialShowing = true;
+        try {
+            let readyResponse = await window.Pi.Ads.isAdReady('interstitial');
+            if (!readyResponse || readyResponse.ready !== true) {
+                const requestResponse = await window.Pi.Ads.requestAd('interstitial');
+                if (!requestResponse || requestResponse.result !== 'AD_LOADED') {
+                    console.info('Betix Pi interstitial: no ad available right now.');
+                    scheduleBetixInterstitial(5 * 60 * 1000);
+                    return;
+                }
+            }
+
+            const showResponse = await window.Pi.Ads.showAd('interstitial');
+            if (showResponse && showResponse.result === 'AD_CLOSED') {
+                try { sessionStorage.setItem('betix_last_interstitial_at', String(Date.now())); } catch (e) {}
+                console.info('Betix Pi interstitial displayed and closed.');
+            } else {
+                console.info('Betix Pi interstitial not displayed:', showResponse && showResponse.result);
+            }
+        } catch (error) {
+            // Advertising is optional: an ad failure must never interrupt Betix.
+            console.warn('Betix Pi interstitial error:', error);
+        } finally {
+            betixInterstitialShowing = false;
+            scheduleBetixInterstitial(BETIX_INTERSTITIAL_COOLDOWN);
+        }
+    }, Math.max(1000, delay));
+}
 
 async function ensurePiSDKReady() {
     let attempts = 0;
@@ -4384,6 +4456,8 @@ async function initApp() {
                 if (eventsSection) { eventsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
             }, 300);
         });
+        // Begin optional Pi interstitial ads after the app has finished initializing.
+        scheduleBetixInterstitial();
     } catch (error) {
         console.error('Init error:', error);
         const loader = document.getElementById('loader');
