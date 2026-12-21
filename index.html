@@ -414,6 +414,10 @@
                     <span class="profile-badge"><i class="fas fa-star"></i> <span id="profileRatingDisplay">0</span> ratings</span>
                     <span class="profile-badge"><i class="fas fa-trophy"></i> <span id="profileLoyaltyDisplay">0</span> points</span>
                 </div>
+                <div class="betix-own-social-stats">
+                    <button type="button" onclick="showOwnFollowList('followers')"><strong id="ownFollowerCount">0</strong><span>Followers</span></button>
+                    <button type="button" onclick="showOwnFollowList('following')"><strong id="ownFollowingCount">0</strong><span>Following</span></button>
+                </div>
             </div>
         </div>
         <div class="profile-stats-grid">
@@ -438,6 +442,10 @@
                 <span class="stat-link">View all →</span>
             </div>
         </div>
+        <section class="betix-own-posts-section">
+            <div class="betix-own-posts-heading"><div><h3><i class="fas fa-calendar-star"></i> My publications</h3><p>Events you have published on Betix</p></div></div>
+            <div id="profilePublishedEventsList" class="betix-own-posts-grid"><p>Your published events will appear here.</p></div>
+        </section>
         <div class="profile-form-section">
             <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
             <form id="profileForm" class="profile-form">
