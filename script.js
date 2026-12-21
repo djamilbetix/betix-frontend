@@ -584,74 +584,26 @@ setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 5000);
 
 
 // ============================================================
-// PI ADS — INTERSTITIALS ONLY (NO REWARDS)
-// Ads are shown only at a safe home-screen pause, never during
-// an active ticket purchase or while the app is hidden.
-// ============================================================
-let betixInterstitialTimer = null;
+// PI ADS — EVENT-TRIGGERED INTERSTITIALS ONLY (NO REWARDS)
 let betixInterstitialShowing = false;
-const BETIX_INTERSTITIAL_FIRST_DELAY = 3 * 60 * 1000;
-const BETIX_INTERSTITIAL_COOLDOWN = 10 * 60 * 1000;
-
-function scheduleBetixInterstitial(delay = BETIX_INTERSTITIAL_FIRST_DELAY) {
-    if (betixInterstitialTimer) clearTimeout(betixInterstitialTimer);
-
-    betixInterstitialTimer = setTimeout(async function () {
-        if (betixInterstitialShowing) {
-            scheduleBetixInterstitial(60000);
-            return;
+async function showBetixInterstitialNow(reason) {
+    if (betixInterstitialShowing || !['follow','purchase','logout'].includes(reason)) return false;
+    if (!window.Pi || !window.Pi.Ads || typeof window.Pi.Ads.showAd !== 'function') return false;
+    betixInterstitialShowing = true;
+    try {
+        let ready = await window.Pi.Ads.isAdReady('interstitial');
+        if (!ready || ready.ready !== true) {
+            const requested = await window.Pi.Ads.requestAd('interstitial');
+            if (!requested || requested.result !== 'AD_LOADED') return false;
         }
-
-        const homePage = document.getElementById('homePage');
-        const isHomeVisible = !!homePage && homePage.style.display !== 'none';
-        const hasPendingPayment = !!localStorage.getItem('betix_pending_payment');
-        const purchaseInProgress = !!selectedEventForPurchase || !!pendingEventData || !!editingEventId;
-
-        if (document.visibilityState === 'hidden' || !isHomeVisible || hasPendingPayment || purchaseInProgress) {
-            scheduleBetixInterstitial(60000);
-            return;
-        }
-
-        let lastShownAt = 0;
-        try { lastShownAt = Number(sessionStorage.getItem('betix_last_interstitial_at')) || 0; } catch (e) {}
-        const remainingCooldown = BETIX_INTERSTITIAL_COOLDOWN - (Date.now() - lastShownAt);
-        if (remainingCooldown > 0) {
-            scheduleBetixInterstitial(remainingCooldown);
-            return;
-        }
-
-        if (!window.Pi || !window.Pi.Ads || typeof window.Pi.Ads.showAd !== 'function') {
-            scheduleBetixInterstitial(60000);
-            return;
-        }
-
-        betixInterstitialShowing = true;
-        try {
-            let readyResponse = await window.Pi.Ads.isAdReady('interstitial');
-            if (!readyResponse || readyResponse.ready !== true) {
-                const requestResponse = await window.Pi.Ads.requestAd('interstitial');
-                if (!requestResponse || requestResponse.result !== 'AD_LOADED') {
-                    console.info('Betix Pi interstitial: no ad available right now.');
-                    scheduleBetixInterstitial(5 * 60 * 1000);
-                    return;
-                }
-            }
-
-            const showResponse = await window.Pi.Ads.showAd('interstitial');
-            if (showResponse && showResponse.result === 'AD_CLOSED') {
-                try { sessionStorage.setItem('betix_last_interstitial_at', String(Date.now())); } catch (e) {}
-                console.info('Betix Pi interstitial displayed and closed.');
-            } else {
-                console.info('Betix Pi interstitial not displayed:', showResponse && showResponse.result);
-            }
-        } catch (error) {
-            // Advertising is optional: an ad failure must never interrupt Betix.
-            console.warn('Betix Pi interstitial error:', error);
-        } finally {
-            betixInterstitialShowing = false;
-            scheduleBetixInterstitial(BETIX_INTERSTITIAL_COOLDOWN);
-        }
-    }, Math.max(1000, delay));
+        const shown = await window.Pi.Ads.showAd('interstitial');
+        return !!(shown && shown.result === 'AD_CLOSED');
+    } catch (e) {
+        console.warn('Pi interstitial unavailable:', e);
+        return false;
+    } finally {
+        betixInterstitialShowing = false;
+    }
 }
 
 async function ensurePiSDKReady() {
@@ -668,6 +620,23 @@ async function ensurePiSDKReady() {
 }
 
 const BACKEND_URL = "https://betix-backend.onrender.com";
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try { return await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' }); }
+    finally { clearTimeout(timer); }
+}
+async function warmPiBackend() {
+    try {
+        // Any HTTP response (including 404) means the Render web service is awake.
+        await fetchWithTimeout(BACKEND_URL + '/', { method: 'GET' }, 65000);
+        return true;
+    } catch (e) {
+        console.error('Betix backend wake-up failed:', e);
+        return false;
+    }
+}
+
 let isResolving = false;
 let resolveAttempts = 0;
 async function onIncompletePaymentFound(payment) {
@@ -1782,7 +1751,7 @@ function renderEventCard(event) {
             '<div class="event-tickets-price-row">' + ticketsLabelHtml + priceRightHtml + '</div>' +
             '<div class="event-purchase-actions">' + buyButtonHtml +
             '<button type="button" class="btn-share-event" aria-label="Share event" title="Share event" onclick="event.stopPropagation(); shareEvent(\'' + String(event.id).replace(/'/g, '\\u0027') + '\')"><i class="fas fa-share-alt"></i></button></div>' +
-            '<div class="event-organizer-classic"><span class="org-icon"><i class="fas fa-user"></i></span> ' + t('by') + ' ' + escapeHtml(organizerDisplay) + '</div>' +
+            '<div class="event-organizer-classic"><span class="org-icon"><i class="fas fa-user"></i></span> ' + t('by') + ' <button type="button" class="betix-profile-link" onclick="event.stopPropagation();openPublicProfile(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + escapeHtml(organizerDisplay) + '</button></div>' +
             (publishDateDisplay ? '<div class="event-publish-date"><i class="far fa-clock"></i> ' + publishDateDisplay : '') +
         '</div>' +
     '</div>';
@@ -1980,7 +1949,7 @@ function _openEventDetails(event) {
             '<button type="button" class="event-follow-btn" id="followOrganizerBtn" onclick="toggleOrganizerFollow(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + t('followOrganizer') + '</button>' +
         '</div>' +
         '<div class="event-detail-meta">' +
-            '<span><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</span>' +
+            '<button type="button" class="betix-profile-link" onclick="openPublicProfile(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
             '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
         '</div>' +
     '</div>' +
@@ -2484,11 +2453,12 @@ function setPurchaseFeedback(message, type) {
 }
 
 function resetPurchaseButton() {
-    const button = document.getElementById('confirmBuyBtn');
-    if (!button) return;
-    button.disabled = false;
-    button.innerHTML = '<i class="fas fa-lock"></i> Confirm purchase';
     isPurchaseRequestInProgress = false;
+    const button = document.getElementById('confirmBuyBtn');
+    if (button) {
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-lock"></i> Confirm purchase';
+    }
 }
 
 function openQuantityPopup(eventId) {
@@ -2612,6 +2582,11 @@ async function confirmPurchase(eventId, quantity) {
         }
 
         closeQuantityPopup();
+        setPurchaseFeedback('Waking up the secure payment server…', 'info');
+        if (!await warmPiBackend()) {
+            throw new Error('Betix payment server is not responding. No payment was started. Please retry.');
+        }
+        setPurchaseFeedback('Opening Pi Wallet…', 'info');
 
         const payment = await Pi.createPayment({
             amount: totalPrice,
@@ -2619,16 +2594,29 @@ async function confirmPurchase(eventId, quantity) {
             metadata: { eventId: event.id, eventTitle: event.title, quantity, subtotal, serviceFee }
         }, {
             onReadyForServerApproval: async function(paymentId) {
-                const response = await fetch(BACKEND_URL + '/api/pi/approve', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ paymentId })
-                });
-                if (!response.ok) {
-                    const error = new Error('Payment approval failed');
-                    console.error('Payment approval error:', error);
+                localStorage.setItem('betix_pending_payment', String(paymentId));
+                setPurchaseFeedback('Waiting for Betix server approval…', 'info');
+                let response;
+                try {
+                    response = await fetchWithTimeout(BACKEND_URL + '/api/pi/approve', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ paymentId })
+                    }, 20000);
+                } catch (e) {
+                    localStorage.removeItem('betix_pending_payment');
                     resetPurchaseButton();
-                    throw error;
+                    throw new Error(e.name === 'AbortError'
+                        ? 'Betix server approval timed out. Check the backend service.'
+                        : 'Cannot reach Betix payment server: ' + e.message);
                 }
+                if (!response.ok) {
+                    const detail = await response.text().catch(() => '');
+                    localStorage.removeItem('betix_pending_payment');
+                    resetPurchaseButton();
+                    throw new Error('Payment approval rejected (' + response.status + '): ' + detail.slice(0, 200));
+                }
+                setPurchaseFeedback('Payment approved. Waiting for blockchain confirmation…', 'info');
             },
             onReadyForServerCompletion: async function(paymentId, txid) {
                 if (processingTransactions.has(txid)) {
@@ -2637,12 +2625,16 @@ async function confirmPurchase(eventId, quantity) {
                 }
                 processingTransactions.add(txid);
                 try {
-                    const completionResponse = await fetch(BACKEND_URL + '/api/pi/complete', {
+                    const completionResponse = await fetchWithTimeout(BACKEND_URL + '/api/pi/complete', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ paymentId, txid })
-                    });
-                    if (!completionResponse.ok) throw new Error('Payment completion failed');
+                    }, 25000);
+                    if (!completionResponse.ok) {
+                        const detail = await completionResponse.text().catch(() => '');
+                        throw new Error('Payment completion failed (' + completionResponse.status + '): ' + detail.slice(0, 200));
+                    }
+                    localStorage.removeItem('betix_pending_payment');
                     const existingTickets = tickets.filter(t => t.transactionId === txid);
                     if (existingTickets.length > 0) {
                         openTransactionProcessedPopup(5);
@@ -2670,7 +2662,7 @@ async function confirmPurchase(eventId, quantity) {
                     const purchaseDate = new Date().toISOString();
                     event.standardSold = (event.standardSold || 0) + quantity;
                     event.standardLeft = (event.standardSeats || 0) - event.standardSold;
-                    event.seatsLeft -= quantity;
+                    event.seatsLeft = Math.max(0, (Number(event.seatsLeft) || Number(event.standardSeats) || 0) - quantity);
                     event.boosts = (event.boosts || 0) + quantity;
                     
                     const existingTicketsForEvent = tickets.filter(t => t.eventId === event.id && t.ticketNumber !== undefined);
@@ -2757,6 +2749,7 @@ async function confirmPurchase(eventId, quantity) {
                     }, 300);
                     await syncUserToSupabase();
                     showSuccessPopup(event, ticketsAdded, quantity);
+                    setTimeout(() => showBetixInterstitialNow('purchase'), 1200);
                     processingTransactions.delete(txid);
                     resetPurchaseButton();
                 } catch (error) {
@@ -2768,10 +2761,12 @@ async function confirmPurchase(eventId, quantity) {
                 }
             },
             onCancel: function() {
+                localStorage.removeItem('betix_pending_payment');
                 showToast('Payment', t('paymentCancelled'), 'info');
                 resetPurchaseButton();
             },
             onError: function(error) {
+                localStorage.removeItem('betix_pending_payment');
                 showToast(t('paymentError'), error.message || 'Unknown error', 'error');
                 resetPurchaseButton();
             },
@@ -3588,6 +3583,7 @@ function isSessionExpired() { return (Date.now() - parseInt(localStorage.getItem
 // ============================================================
 async function disconnectPi() {
     if (!confirm(t('disconnect') + '?')) return;
+    await showBetixInterstitialNow('logout');
     if (realtimeChannel) { supabaseClient.removeChannel(realtimeChannel); realtimeChannel = null; }
     
     try {
@@ -3696,6 +3692,7 @@ async function toggleOrganizerFollow(organizerId) {
             const { error } = await supabaseClient.from('organizer_follows').insert({ follower_pi_uid: followerId, organizer_pi_uid: organizerId });
             if (error) throw error;
             showToast('Betix', t('followSaved'), 'success');
+            setTimeout(() => showBetixInterstitialNow('follow'), 700);
         }
         await loadOrganizerFollowState(organizerId);
     } catch (error) {
@@ -3725,6 +3722,130 @@ async function loadFollowingEvents() {
         console.error('Could not load followed organizer events:', error);
         container.innerHTML = '<p style="text-align:center;padding:24px;color:#b91c1c;">Could not load followed organizers. Apply the Betix SQL migration and check Supabase permissions.</p>';
     }
+}
+
+
+
+async function openPublicProfile(memberId) {
+    const id = String(memberId || '').trim();
+    if (!id) return;
+    closePublicProfile();
+    const modal = document.createElement('div');
+    modal.id = 'betixPublicProfileModal';
+    modal.className = 'betix-public-profile-backdrop';
+    modal.innerHTML = `<section class="betix-public-profile"><button class="betix-public-profile-close" onclick="closePublicProfile()">×</button><div class="betix-public-profile-cover"></div><div class="betix-public-profile-body"><p>Loading profile…</p></div></section>`;
+    modal.addEventListener('click', e => { if (e.target === modal) closePublicProfile(); });
+    document.body.appendChild(modal);
+    try {
+        const {data: u, error: ue} = await supabaseClient.from('public_profiles')
+            .select('pi_uid,username,first_name,last_name,country,created_at').eq('pi_uid', id).maybeSingle();
+        if (ue) throw ue;
+        if (!u) throw new Error('Profile not found.');
+        const [{data: followers,error:fe},{data: following,error:ge},{data: posts,error:pe}] = await Promise.all([
+            supabaseClient.from('organizer_follows').select('follower_pi_uid').eq('organizer_pi_uid',id),
+            supabaseClient.from('organizer_follows').select('organizer_pi_uid').eq('follower_pi_uid',id),
+            supabaseClient.from('events').select('id,title,event_date,location,image_url').eq('organizer_pi_uid',id).order('event_date',{ascending:true})
+        ]);
+        if (fe) throw fe; if (ge) throw ge; if (pe) throw pe;
+        const viewer = currentUser.piUid || currentUser.wallet;
+        let followed = false;
+        if (viewer) {
+            const {data:r,error:re} = await supabaseClient.from('organizer_follows').select('id')
+                .eq('follower_pi_uid',viewer).eq('organizer_pi_uid',id).maybeSingle();
+            if (re) throw re;
+            followed = !!r;
+        }
+        const name = [u.first_name,u.last_name].filter(Boolean).join(' ').trim() || u.username || u.pi_uid;
+        const cards = (posts || []).map(ev => {
+            const eventId = encodeURIComponent(String(ev.id));
+            return `<button class="betix-public-post" onclick="closePublicProfile();openEventDetails(decodeURIComponent('${eventId}'))">` +
+                (ev.image_url ? `<img src="${escapeHtml(ev.image_url)}" alt="">` : `<span class="betix-public-post-placeholder"><i class="fas fa-calendar"></i></span>`) +
+                `<span><strong>${escapeHtml(ev.title || 'Event')}</strong><small>${escapeHtml(ev.event_date ? new Date(ev.event_date).toLocaleDateString() : 'Date TBD')} · ${escapeHtml(ev.location || '')}</small></span></button>`;
+        }).join('');
+        const safeId = encodeURIComponent(id);
+        modal.querySelector('.betix-public-profile-body').innerHTML =
+            `<div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><h2>${escapeHtml(name)}</h2>` +
+            `<p class="betix-public-handle">@${escapeHtml(u.username || u.pi_uid)}</p><p class="betix-public-location">${escapeHtml(u.country || 'Betix member')}</p>` +
+            `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${(followers || []).length}</strong><span>Followers</span></button>` +
+            `<button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'following')"><strong>${(following || []).length}</strong><span>Following</span></button>` +
+            `<div><strong>${(posts || []).length}</strong><span>Events</span></div></div>` +
+            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? 'Following' : 'Follow'}</button>` : '') +
+            `<h3>Published events</h3><div class="betix-public-posts">${cards || '<p>No events published yet.</p>'}</div>`;
+    } catch (e) {
+        console.error('Public profile error:', e);
+        modal.querySelector('.betix-public-profile-body').innerHTML = `<p class="betix-public-empty">${escapeHtml(e.message || 'Unable to load profile.')}</p>`;
+    }
+}
+function closePublicProfile() {
+    const modal = document.getElementById('betixPublicProfileModal');
+    if (modal) modal.remove();
+}
+async function togglePublicMemberFollow(memberId, button) {
+    const follower = currentUser.piUid || currentUser.wallet;
+    if (!follower) { showToast('Betix', t('followLogin'), 'warning'); return; }
+    if (String(follower) === String(memberId)) return;
+    button.disabled = true;
+    try {
+        const {data:old,error:readError} = await supabaseClient.from('organizer_follows').select('id')
+            .eq('follower_pi_uid',follower).eq('organizer_pi_uid',memberId).maybeSingle();
+        if (readError) throw readError;
+        if (old) {
+            const {error} = await supabaseClient.from('organizer_follows').delete().eq('id',old.id);
+            if (error) throw error;
+        } else {
+            const {error} = await supabaseClient.from('organizer_follows').insert({follower_pi_uid:follower,organizer_pi_uid:memberId});
+            if (error) throw error;
+            setTimeout(() => showBetixInterstitialNow('follow'), 700);
+        }
+        await openPublicProfile(memberId);
+    } catch (e) {
+        console.error('Member follow failed:',e);
+        showToast('Betix','Could not update follow. Check Supabase permissions.','error');
+        button.disabled = false;
+    }
+}
+async function showPublicFollowList(memberId,kind) {
+    const isFollowers = kind === 'followers';
+    const col = isFollowers ? 'follower_pi_uid' : 'organizer_pi_uid';
+    const filter = isFollowers ? 'organizer_pi_uid' : 'follower_pi_uid';
+    try {
+        const {data:links,error} = await supabaseClient.from('organizer_follows').select(col).eq(filter,memberId);
+        if (error) throw error;
+        const ids = [...new Set((links || []).map(x => x[col]).filter(Boolean))];
+        if (!ids.length) { showToast('Betix','No '+kind+' yet.','info'); return; }
+        const {data:users,error:userError} = await supabaseClient.from('public_profiles')
+            .select('pi_uid,username,first_name,last_name').in('pi_uid',ids);
+        if (userError) throw userError;
+        const body = document.querySelector('#betixPublicProfileModal .betix-public-profile-body');
+        if (body) {
+            const rows = (users || []).map(u => {
+                const uid = encodeURIComponent(String(u.pi_uid));
+                const n = [u.first_name,u.last_name].filter(Boolean).join(' ').trim() || u.username || u.pi_uid;
+                return `<button onclick="openPublicProfile(decodeURIComponent('${uid}'))"><i class="fas fa-user-circle"></i> ${escapeHtml(n)} <small>@${escapeHtml(u.username || u.pi_uid)}</small></button>`;
+            }).join('');
+            body.insertAdjacentHTML('beforeend',`<div class="betix-public-list"><h3>${isFollowers?'Followers':'Following'}</h3>${rows || '<p>Member profiles unavailable.</p>'}</div>`);
+        }
+    } catch (e) {
+        console.error('Follow list error:',e);
+        showToast('Betix','Could not load follow list.','error');
+    }
+}
+async function loadOwnFollowCounts() {
+    const id = currentUser.piUid || currentUser.wallet;
+    if (!id) return;
+    try {
+        const [{count:a},{count:b}] = await Promise.all([
+            supabaseClient.from('organizer_follows').select('id',{count:'exact',head:true}).eq('organizer_pi_uid',id),
+            supabaseClient.from('organizer_follows').select('id',{count:'exact',head:true}).eq('follower_pi_uid',id)
+        ]);
+        const fa = document.getElementById('ownFollowerCount'), fb = document.getElementById('ownFollowingCount');
+        if (fa) fa.textContent = a || 0;
+        if (fb) fb.textContent = b || 0;
+    } catch (e) { console.warn('Follow counts unavailable:',e); }
+}
+async function showOwnFollowList(kind) {
+    const id = currentUser.piUid || currentUser.wallet;
+    if (id) await showPublicFollowList(id,kind);
 }
 
 // ============================================================
@@ -3861,7 +3982,8 @@ function showPage(pageName) {
     if (pageName === 'tickets') { if (!document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2); renderTickets(); }
     if (pageName === 'history') { if (!document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2); renderHistory(); }
     if (pageName === 'profile') { 
-        updateProfilePage(); 
+        updateProfilePage();
+        loadOwnFollowCounts(); 
         if (currentUser.piUid || currentUser.wallet) {
             loadProfileData(); 
         } else {
@@ -4029,6 +4151,12 @@ function updateProfilePage() {
     document.getElementById('ticketCount') && (document.getElementById('ticketCount').textContent = userTickets.length);
     document.getElementById('historyCount') && (document.getElementById('historyCount').textContent = tickets.filter(t => (usedTickets.indexOf(t.id) !== -1 || new Date(t.eventDate) <= new Date()) && (t.userWallet === userId || t.buyerWallet === userId)).length);
     document.getElementById('ratedCount') && (document.getElementById('ratedCount').textContent = userRatings.length);
+    const publishedList = document.getElementById('profilePublishedEventsList');
+    if (publishedList) {
+        publishedList.innerHTML = myEvents.length
+            ? myEvents.slice().sort((a,b) => new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0)).map(renderEventCard).join('')
+            : '<p class="betix-public-empty">You have not published any events yet.</p>';
+    }
     document.getElementById('profileRatingDisplay') && (document.getElementById('profileRatingDisplay').textContent = userRatings.length);
     document.getElementById('profileLoyaltyDisplay') && (document.getElementById('profileLoyaltyDisplay').textContent = currentUser.loyaltyPoints || 0);
     updateUserInfo();
@@ -4665,8 +4793,7 @@ async function initApp() {
                 if (eventsSection) { eventsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
             }, 300);
         });
-        // Begin optional Pi interstitial ads after the app has finished initializing.
-        scheduleBetixInterstitial();
+        // Ads are requested only after follow, confirmed purchase or logout.
     } catch (error) {
         console.error('Init error:', error);
         const loader = document.getElementById('loader');
@@ -4786,3 +4913,4 @@ if (document.readyState === 'loading') {
 } else {
     initApp();
 }
+window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublicProfile;window.togglePublicMemberFollow=togglePublicMemberFollow;window.showPublicFollowList=showPublicFollowList;window.showOwnFollowList=showOwnFollowList;
