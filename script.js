@@ -118,7 +118,7 @@ const countryFlags = {
 // ============================================================
 const translations = {
     en: {
-        appName: 'Betix', home: 'Home', myEvents: 'My Events', profile: 'Profile', settings: 'Settings',
+        appName: 'Betix', publishShort: 'Publish', demoEvent: 'Sample event', followOrganizer: 'Follow organizer', followingOrganizer: 'Following', organizerBookings: 'Your bookings with this organizer', followLogin: 'Connect your Pi account to follow organizers', followSaved: 'Organizer followed', followRemoved: 'Organizer unfollowed', followingPage: 'Following', noFollowedEvents: 'No upcoming events from organizers you follow yet.', scanReady: 'Start the camera and scan the QR code on the ticket.', scanStarting: 'Starting camera…', scanVerifying: 'Verifying ticket…', scanValid: 'Ticket valid — admission approved', scanDuplicate: 'Ticket already used — admission denied', scanInvalid: 'Invalid ticket — admission denied', scanExpired: 'Ticket expired or event ended — admission denied', scanUnauthorized: 'You are not authorized to validate tickets for this event.', scanNotFound: 'Ticket not found', scanCameraError: 'Unable to start the camera. Check browser permissions or enter the ticket code manually.', home: 'Home', myEvents: 'My Events', profile: 'Profile', settings: 'Settings',
         myTickets: 'My Tickets', ticketHistory: 'Ticket History', faq: 'FAQ', administration: 'Administration',
         followUs: 'Follow us', notifications: 'Notifications', noNotifications: 'No notifications',
         connectPi: 'Connect Pi', disconnect: 'Disconnect', chooseLanguage: 'Choose Language:',
@@ -264,7 +264,7 @@ const translations = {
         adminSettings: 'Settings'
     },
     fr: {
-        appName: 'Betix', home: 'Accueil', myEvents: 'Mes Événements', profile: 'Profil',
+        appName: 'Betix', publishShort: 'Publier', demoEvent: 'Événement de démonstration', followOrganizer: 'Suivre l’organisateur', followingOrganizer: 'Abonné', organizerBookings: 'Vos réservations auprès de cet organisateur', followLogin: 'Connectez votre compte Pi pour suivre les organisateurs', followSaved: 'Organisateur suivi', followRemoved: 'Vous ne suivez plus cet organisateur', followingPage: 'Abonnements', noFollowedEvents: 'Aucun événement à venir des organisateurs que vous suivez.', scanReady: 'Démarrez la caméra et scannez le QR code du ticket.', scanStarting: 'Démarrage de la caméra…', scanVerifying: 'Vérification du ticket…', scanValid: 'Ticket valide — accès autorisé', scanDuplicate: 'Ticket déjà utilisé — accès refusé', scanInvalid: 'Ticket invalide — accès refusé', scanExpired: 'Ticket expiré ou événement terminé — accès refusé', scanUnauthorized: 'Vous n’êtes pas autorisé à valider les tickets de cet événement.', scanNotFound: 'Ticket introuvable', scanCameraError: 'Impossible de démarrer la caméra. Vérifiez les autorisations ou saisissez le code manuellement.', home: 'Accueil', myEvents: 'Mes Événements', profile: 'Profil',
         settings: 'Paramètres', myTickets: 'Mes Tickets', ticketHistory: 'Historique des Tickets',
         faq: 'FAQ', administration: 'Administration', followUs: 'Suivez-nous',
         notifications: 'Notifications', noNotifications: 'Aucune notification',
@@ -1018,7 +1018,7 @@ async function loadEventsFromSupabase() {
                 price: e.ticket_price_standard || 0, seatsTotal: e.max_tickets || 0, seatsLeft: (e.max_tickets || 0) - standardSold,
                 images: imagesArray, coverImage: imagesArray[0] || '', organizer: e.organizer_pi_uid || '', organizerName: e.organizer_name || '', organizerPiUid: e.organizer_pi_uid || '',
                 createdAt: e.created_at || new Date().toISOString(), durationValue: e.duration_value || null, durationUnit: e.duration_unit || null,
-                standardSeats, standardSold, standardLeft: standardSeats - standardSold,
+                standardSeats, standardSold, standardLeft: standardSeats - standardSold, isDemo: Boolean(e.is_demo),
                 status: e.status || 'active', cancelledAt: e.cancelled_at || null, cancellationReason: e.cancellation_reason || null,
                 ticketTypes: { standard: { enabled: e.ticket_standard_enabled || false, price: e.ticket_price_standard || 0 } }
             };
@@ -1770,7 +1770,7 @@ function renderEventCard(event) {
 
     return '<div class="event-card-classic" data-id="' + event.id + '">' +
         '<div class="poster-wrapper-classic">' +
-            '<span class="category-badge-classic">' + escapeHtml(event.category) + '</span>' +
+            '<span class="category-badge-classic">' + escapeHtml(event.category) + '</span>' + (event.isDemo ? '<span class="event-demo-badge">' + t('demoEvent') + '</span>' : '') +
             carouselHtml +
             imageCountHtml +
         '</div>' +
@@ -1949,7 +1949,7 @@ function _openEventDetails(event) {
     content.innerHTML = '<div class="event-detail-header">' +
         '<button class="back-btn-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('back') + '"><i class="fas fa-arrow-left"></i></button>' +
         '<span class="detail-title">' + escapeHtml(event.title) + '</span>' +
-        '<span class="detail-category">' + escapeHtml(event.category) + '</span>' +
+        '<span class="detail-category">' + escapeHtml(event.category) + '</span>' + (event.isDemo ? '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' : '') +
         '<button class="modal-close-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('close') + '"><i class="fas fa-times"></i></button>' +
     '</div>' +
     carouselHtml +
@@ -1975,6 +1975,10 @@ function _openEventDetails(event) {
             '</div>' +
         '</div>' +
         (event.conditions ? '<div class="event-detail-conditions"><h4>' + t('conditions') + '</h4>' + conditionsHtml + '</div>' : '') +
+        '<div class="event-follow-panel" data-organizer="' + escapeHtml(event.organizerPiUid || event.organizer || '') + '">' +
+            '<div class="event-follow-meta"><strong>' + escapeHtml(organizerDisplay) + '</strong><span id="organizerBookingCount">' + t('organizerBookings') + ': ' + getOrganizerBookingCount(event.organizerPiUid || event.organizer) + '</span><span id="organizerFollowerCount"> </span></div>' +
+            '<button type="button" class="event-follow-btn" id="followOrganizerBtn" onclick="toggleOrganizerFollow(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + t('followOrganizer') + '</button>' +
+        '</div>' +
         '<div class="event-detail-meta">' +
             '<span><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</span>' +
             '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
@@ -1992,6 +1996,7 @@ function _openEventDetails(event) {
     modal.classList.add('show');
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    loadOrganizerFollowState(event.organizerPiUid || event.organizer || '');
     setTimeout(() => { const body = document.querySelector('.event-detail-body'); if (body) body.scrollTop = 0; }, 100);
 
     const track = document.getElementById('track-detail-' + event.id);
@@ -2829,6 +2834,7 @@ function showSuccessPopup(event, ticketsList, quantity) {
     const message = document.getElementById('successMessage');
     const info = document.getElementById('successTicketInfo');
     const viewBtn = document.getElementById('viewTicketBtn');
+    if (viewBtn) viewBtn.innerHTML = '<i class="fas fa-eye"></i> ' + t('viewMyTicket');
     const homeBtn = document.getElementById('successHomeBtn');
     const closeBtn = document.getElementById('closeSuccessXBtn');
     if (!popup || popup.classList.contains('show')) return;
@@ -3145,6 +3151,7 @@ async function confirmPublishEvent() {
         newEvent.images = uploadedUrls;
         newEvent.coverImage = uploadedUrls.length > 0 ? uploadedUrls[0] : '';
         newEvent.organizerPiUid = currentUser.piUid || currentUser.wallet;
+        newEvent.isDemo = false;
         newEvent.organizerName = currentUser.name;
         events.push(newEvent);
         saveEvents();
@@ -3381,7 +3388,7 @@ function changeLanguage(lang) {
 
 function updateUITranslations() {
     const sidebarItems = document.querySelectorAll('.sidebar-item[data-page]');
-    const pageMap = { home: t('home'), myevents: t('myEvents'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: 'Scan Ticket' };
+    const pageMap = { home: t('home'), myevents: t('myEvents'), following: t('followingPage'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: 'Scan Ticket' };
     sidebarItems.forEach(item => {
         const page = item.dataset.page;
         if (pageMap[page]) {
@@ -3408,7 +3415,9 @@ function updateUITranslations() {
     if (eventsSub) eventsSub.textContent = t('joinCommunity');
     document.querySelector('#navHome span') && (document.querySelector('#navHome span').textContent = t('home'));
     const publishLabel = document.querySelector('#navCreate .nav-create-label');
-    if (publishLabel) publishLabel.textContent = 'Publier';
+    if (publishLabel) publishLabel.textContent = t('publishShort');
+    const successTicketButton = document.querySelector('.pc-btn-primary');
+    if (successTicketButton) successTicketButton.innerHTML = '<i class="fas fa-ticket-alt"></i> ' + t('viewMyTicket');
     document.querySelector('#navMenu span') && (document.querySelector('#navMenu span').textContent = 'Menu');
     const backLabel = document.querySelector('.back-btn .back-btn-label');
     if (backLabel) backLabel.textContent = t('back');
@@ -3634,11 +3643,209 @@ function startSessionMonitor() { setInterval(() => { if (currentUser.wallet && i
 function bindActivityListeners() { ['click','scroll','keydown','touchstart'].forEach(e => document.addEventListener(e, updateActivity)); }
 
 // ============================================================
+// ORGANIZER FOLLOW + REPEAT BOOKING METRICS
+// ============================================================
+function getOrganizerBookingCount(organizerId) {
+    if (!organizerId) return 0;
+    const buyerId = currentUser.piUid || currentUser.wallet;
+    if (!buyerId) return 0;
+    const relevant = tickets.filter(ticket =>
+        String(ticket.buyerWallet || ticket.userWallet || '') === String(buyerId) &&
+        String(ticket.organizerPiUid || '') === String(organizerId)
+    );
+    // Multiple tickets in one checkout count as one booking; a later checkout counts again.
+    return new Set(relevant.map(ticket => ticket.transactionId || ticket.purchaseDate || ticket.id)).size;
+}
+
+async function loadOrganizerFollowState(organizerId) {
+    const btn = document.getElementById('followOrganizerBtn');
+    const countEl = document.getElementById('organizerFollowerCount');
+    if (!organizerId || !supabaseClient) { if (btn) btn.disabled = true; return; }
+    if (!currentUser.piUid && !currentUser.wallet) {
+        if (btn) { btn.disabled = false; btn.textContent = t('followOrganizer'); }
+        return;
+    }
+    try {
+        const followerId = currentUser.piUid || currentUser.wallet;
+        const { data, error } = await supabaseClient.from('organizer_follows').select('id').eq('follower_pi_uid', followerId).eq('organizer_pi_uid', organizerId).maybeSingle();
+        if (error) throw error;
+        if (btn) { btn.disabled = false; btn.classList.toggle('is-following', Boolean(data)); btn.textContent = data ? t('followingOrganizer') : t('followOrganizer'); }
+        const { count, error: countError } = await supabaseClient.from('organizer_follows').select('id', { count: 'exact', head: true }).eq('organizer_pi_uid', organizerId);
+        if (!countError && countEl) countEl.textContent = (count || 0) + ' follower(s)';
+    } catch (error) {
+        console.warn('Organizer follow state unavailable. Apply the Betix SQL migration.', error);
+        if (btn) { btn.disabled = false; btn.textContent = t('followOrganizer'); }
+        if (countEl) countEl.textContent = '';
+    }
+}
+
+async function toggleOrganizerFollow(organizerId) {
+    if (!currentUser.piUid && !currentUser.wallet) { showToast('Betix', t('followLogin'), 'warning'); return; }
+    if (!organizerId || String(organizerId) === String(currentUser.piUid || currentUser.wallet)) { showToast('Betix', 'You cannot follow your own organizer account.', 'info'); return; }
+    const btn = document.getElementById('followOrganizerBtn');
+    if (btn) { btn.disabled = true; }
+    const followerId = currentUser.piUid || currentUser.wallet;
+    try {
+        const { data: existing, error: readError } = await supabaseClient.from('organizer_follows').select('id').eq('follower_pi_uid', followerId).eq('organizer_pi_uid', organizerId).maybeSingle();
+        if (readError) throw readError;
+        if (existing) {
+            const { error } = await supabaseClient.from('organizer_follows').delete().eq('id', existing.id);
+            if (error) throw error;
+            showToast('Betix', t('followRemoved'), 'success');
+        } else {
+            const { error } = await supabaseClient.from('organizer_follows').insert({ follower_pi_uid: followerId, organizer_pi_uid: organizerId });
+            if (error) throw error;
+            showToast('Betix', t('followSaved'), 'success');
+        }
+        await loadOrganizerFollowState(organizerId);
+    } catch (error) {
+        console.error('Organizer follow update failed:', error);
+        showToast('Follow organizer', 'Could not save your follow. Apply the SQL migration and check Supabase permissions.', 'error');
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function loadFollowingEvents() {
+    const container = document.getElementById('followingEventsList');
+    if (!container) return;
+    const followerId = currentUser.piUid || currentUser.wallet;
+    if (!followerId) { container.innerHTML = '<p style="text-align:center;padding:24px;color:#64748b;">' + t('followLogin') + '</p>'; return; }
+    container.innerHTML = '<p style="text-align:center;padding:24px;color:#64748b;">Loading…</p>';
+    try {
+        const { data, error } = await supabaseClient.from('organizer_follows').select('organizer_pi_uid').eq('follower_pi_uid', followerId);
+        if (error) throw error;
+        const ids = [...new Set((data || []).map(row => String(row.organizer_pi_uid || '')).filter(Boolean))];
+        const now = Date.now();
+        const upcoming = events.filter(event => ids.includes(String(event.organizerPiUid || event.organizer || '')) && new Date(event.date).getTime() >= now && event.status !== 'cancelled');
+        upcoming.sort((a,b) => new Date(a.date) - new Date(b.date));
+        if (!upcoming.length) { container.innerHTML = '<p style="text-align:center;padding:24px;color:#64748b;">' + t('noFollowedEvents') + '</p>'; return; }
+        container.innerHTML = '<div class="events-grid-centered">' + upcoming.map(renderEventCard).join('') + '</div>';
+        setTimeout(() => { applyStaggeredAnimation('#followingEventsList .event-card-classic'); initCarouselIndicators(); }, 60);
+    } catch (error) {
+        console.error('Could not load followed organizer events:', error);
+        container.innerHTML = '<p style="text-align:center;padding:24px;color:#b91c1c;">Could not load followed organizers. Apply the Betix SQL migration and check Supabase permissions.</p>';
+    }
+}
+
+// ============================================================
+// TICKET QR SCANNER — atomic status update prevents double entry
+// ============================================================
+let betixQrScanner = null;
+let ticketScanBusy = false;
+function setTicketScanStatus(message, type) {
+    const el = document.getElementById('ticketScanStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'betix-scan-status' + (type ? ' ' + type : '');
+}
+function showTicketScanResult(title, detail, type) {
+    const el = document.getElementById('ticketScanResult');
+    if (!el) return;
+    el.hidden = false;
+    el.className = 'betix-scan-result ' + (type || '');
+    el.innerHTML = '<h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(detail || '') + '</p>';
+}
+async function startTicketScanner() {
+    if (!currentUser.piUid && !currentUser.wallet) { showToast('Betix', t('pleaseConnect'), 'warning'); return; }
+    if (typeof Html5Qrcode === 'undefined') { setTicketScanStatus(t('scanCameraError'), 'error'); return; }
+    try {
+        if (!betixQrScanner) betixQrScanner = new Html5Qrcode('ticketQrReader');
+        const startBtn = document.getElementById('startTicketScannerBtn');
+        const stopBtn = document.getElementById('stopTicketScannerBtn');
+        if (startBtn) startBtn.disabled = true;
+        setTicketScanStatus(t('scanStarting'));
+        await betixQrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 }, async decodedText => {
+            if (ticketScanBusy) return;
+            await stopTicketScanner();
+            await validateScannedTicket(decodedText);
+        }, () => {});
+        if (stopBtn) stopBtn.disabled = false;
+        setTicketScanStatus(t('scanReady'));
+    } catch (error) {
+        console.error('QR scanner start failed:', error);
+        setTicketScanStatus(t('scanCameraError'), 'error');
+        const startBtn = document.getElementById('startTicketScannerBtn');
+        if (startBtn) startBtn.disabled = false;
+    }
+}
+async function stopTicketScanner() {
+    const stopBtn = document.getElementById('stopTicketScannerBtn');
+    const startBtn = document.getElementById('startTicketScannerBtn');
+    try { if (betixQrScanner && betixQrScanner.isScanning) await betixQrScanner.stop(); } catch (error) { console.warn('Scanner stop:', error); }
+    if (stopBtn) stopBtn.disabled = true;
+    if (startBtn) startBtn.disabled = false;
+}
+async function validateScannedTicket(rawCode) {
+    const code = String(rawCode || '').trim();
+    if (!code || ticketScanBusy) return;
+    ticketScanBusy = true;
+    setTicketScanStatus(t('scanVerifying'));
+    try {
+        let query = await supabaseClient.from('tickets').select('*').eq('qr_code', code).maybeSingle();
+        if (!query.data && !query.error) query = await supabaseClient.from('tickets').select('*').eq('id', code).maybeSingle();
+        if (query.error) throw query.error;
+        const ticket = query.data;
+        if (!ticket) { setTicketScanStatus(t('scanNotFound'), 'error'); showTicketScanResult(t('scanNotFound'), code, 'error'); return; }
+        const eventResult = await supabaseClient.from('events').select('id,title,organizer_pi_uid,event_date,status').eq('id', ticket.event_id).maybeSingle();
+        if (eventResult.error) throw eventResult.error;
+        const event = eventResult.data;
+        const operatorId = currentUser.piUid || currentUser.wallet;
+        if (!event || String(event.organizer_pi_uid || '') !== String(operatorId)) {
+            setTicketScanStatus(t('scanUnauthorized'), 'error');
+            showTicketScanResult('Access denied', t('scanUnauthorized'), 'error');
+            return;
+        }
+        if (ticket.status === 'Used') {
+            setTicketScanStatus(t('scanDuplicate'), 'error');
+            showTicketScanResult(t('scanDuplicate'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.used_at ? new Date(ticket.used_at).toLocaleString() : 'Previously checked in'), 'error');
+            await logTicketScan(ticket, 'duplicate');
+            return;
+        }
+        const ticketExpired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
+        if (ticket.status !== 'Valid' || ticket.refunded || event.status === 'cancelled' || ticketExpired) {
+            const msg = ticket.status === 'Expired' ? t('scanExpired') : t('scanInvalid');
+            setTicketScanStatus(msg, 'error'); showTicketScanResult(msg, 'Status: ' + (ticket.status || 'unknown'), 'error');
+            await logTicketScan(ticket, 'rejected');
+            return;
+        }
+        const now = new Date().toISOString();
+        // Compare-and-set: only one scanner can change Valid to Used.
+        const { data: updated, error: updateError } = await supabaseClient.from('tickets').update({ status: 'Used', used_at: now, used_by: operatorId, updated_at: now }).eq('id', ticket.id).eq('status', 'Valid').select('*').maybeSingle();
+        if (updateError) throw updateError;
+        if (!updated) {
+            setTicketScanStatus(t('scanDuplicate'), 'error');
+            showTicketScanResult(t('scanDuplicate'), 'This ticket has already been checked in by another scan.', 'error');
+            await logTicketScan(ticket, 'duplicate');
+            return;
+        }
+        const localTicket = tickets.find(item => String(item.id) === String(ticket.id));
+        if (localTicket) localTicket.status = 'Used';
+        if (!usedTickets.includes(ticket.id)) usedTickets.push(ticket.id);
+        saveTickets(); renderTickets(); renderHistory(); updateProfilePage();
+        await logTicketScan(updated, 'valid');
+        setTicketScanStatus(t('scanValid'), 'success');
+        showTicketScanResult(t('scanValid'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.buyer_name || 'Attendee') + ' · ' + now, 'success');
+    } catch (error) {
+        console.error('Ticket validation failed:', error);
+        setTicketScanStatus(error.message || t('scanInvalid'), 'error');
+        showTicketScanResult('Verification error', error.message || 'Could not verify ticket.', 'error');
+    } finally {
+        ticketScanBusy = false;
+    }
+}
+async function logTicketScan(ticket, result) {
+    try {
+        await supabaseClient.from('ticket_scan_logs').insert({ ticket_id: String(ticket.id), event_id: String(ticket.event_id || ''), organizer_pi_uid: ticket.organizer_pi_uid || '', scanned_by: currentUser.piUid || currentUser.wallet || '', scan_result: result });
+    } catch (error) { console.warn('Ticket scan log could not be saved:', error); }
+}
+
+// ============================================================
 // SHOW PAGE
 // ============================================================
 function showPage(pageName) {
+    if (pageName !== 'scan') stopTicketScanner();
     updateActivity();
-    const pages = ['homePage','createPage','ticketsPage','historyPage','profilePage','settingsPage','ratingsPage','adminPage','slidesPage','myeventsPage','notificationsPage'];
+    const pages = ['homePage','createPage','ticketsPage','historyPage','profilePage','settingsPage','ratingsPage','adminPage','slidesPage','myeventsPage','notificationsPage','scanPage','followingPage'];
     pages.forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.classList.add('hidden-page'); } });
     let displayPage = pageName;
     if (pageName === 'home') { document.getElementById('homePage').style.display = 'block'; renderEventsByCategory(); displayPage = 'home'; }
@@ -3649,6 +3856,8 @@ function showPage(pageName) {
         if (displayPage === 'home') { backBtn.classList.add('hidden'); backBtn.style.display = 'none'; }
         else { backBtn.classList.remove('hidden'); backBtn.style.display = 'flex'; }
     }
+    if (pageName === 'following') loadFollowingEvents();
+    if (pageName === 'scan') { stopTicketScanner(); const scanStatus = document.getElementById('ticketScanStatus'); if (scanStatus) { scanStatus.textContent = t('scanReady'); scanStatus.className = 'betix-scan-status'; } }
     if (pageName === 'tickets') { if (!document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2); renderTickets(); }
     if (pageName === 'history') { if (!document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2); renderHistory(); }
     if (pageName === 'profile') { 
