@@ -11,13 +11,14 @@
     <link rel="apple-touch-icon" href="/logo.jpg.jpeg?v=20261010" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=desktop20261130" />
+    <link rel="stylesheet" href="style.css?v=coreteam20261221" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
     <script src="https://sdk.minepi.com/pi-sdk.js" async></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" async></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     </head>
 <body>
 <!-- LOADER -->
@@ -85,11 +86,12 @@
     <div class="sidebar-nav">
         <button class="sidebar-item" data-page="home"><i class="fas fa-home"></i> Home</button>
         <button class="sidebar-item" data-page="myevents"><i class="fas fa-calendar-plus"></i> My Events</button>
+        <button class="sidebar-item" data-page="following"><i class="fas fa-user-check"></i> Following</button>
         <button class="sidebar-item" data-page="profile"><i class="fas fa-user"></i> Profile</button>
         <button class="sidebar-item" data-page="settings"><i class="fas fa-cog"></i> Settings</button>
         <button class="sidebar-item" data-page="tickets"><i class="fas fa-ticket-alt"></i> My Tickets</button>
         <button class="sidebar-item" data-page="history"><i class="fas fa-history"></i> Ticket History</button>
-        <button class="sidebar-item" id="scanMenuItem" data-page="scan" onclick="window.location.href='scan.html'" style="display: none; background: #08143F; color: white; border-radius: 8px;">
+        <button class="sidebar-item" id="scanMenuItem" data-page="scan" onclick="showPage('scan')" style="display: none; background: #08143F; color: white; border-radius: 8px;">
             <i class="fas fa-qrcode"></i> Scan Ticket
         </button>
         <button class="sidebar-item" onclick="window.location.href='whitepaper.html'"><i class="fas fa-file-alt"></i> Whitepaper</button>
@@ -115,6 +117,30 @@
     <button class="nav-item nav-create" id="navCreate" onclick="showPage('create')" aria-label="Publier"><span class="nav-create-circle"><i class="fas fa-plus"></i></span><span class="nav-create-label">Publier</span></button>
     <button class="nav-item" id="navMenu" onclick="openSidebar()"><i class="fas fa-bars"></i><span>Menu</span></button>
 </nav>
+
+<!-- FOLLOWED ORGANIZERS / UPCOMING EVENTS -->
+<div id="followingPage" class="hidden-page">
+    <div class="page-content">
+        <h2 class="events-title"><i class="fas fa-user-check"></i> Following</h2>
+        <p class="events-sub">Upcoming events from organizers you follow</p>
+        <div id="followingEventsList" class="events-grid-centered"><p style="text-align:center;padding:24px;color:#64748b;">Connect Pi to see followed organizers.</p></div>
+    </div>
+</div>
+
+<!-- TICKET SCANNER PAGE -->
+<div id="scanPage" class="hidden-page">
+    <div class="page-content betix-scan-page">
+        <div class="betix-scan-heading"><div><h2><i class="fas fa-qrcode"></i> Scan Ticket</h2><p>Scan a participant QR code to validate admission.</p></div><span class="betix-scan-secure"><i class="fas fa-shield-alt"></i> Secure check-in</span></div>
+        <div class="betix-scan-card">
+            <div id="ticketQrReader" class="betix-qr-reader"></div>
+            <div id="ticketScanStatus" class="betix-scan-status" role="status" aria-live="polite">Start the camera and scan the QR code on the ticket.</div>
+            <div class="betix-scan-actions"><button type="button" class="btn-primary" id="startTicketScannerBtn" onclick="startTicketScanner()"><i class="fas fa-camera"></i> Start camera</button><button type="button" class="btn-secondary" id="stopTicketScannerBtn" onclick="stopTicketScanner()" disabled><i class="fas fa-stop"></i> Stop camera</button></div>
+            <div class="betix-scan-manual"><label for="manualTicketCode">Or enter the ticket code</label><div><input id="manualTicketCode" type="text" autocomplete="off" placeholder="Ticket ID or QR code"><button type="button" class="btn-primary" onclick="validateScannedTicket(document.getElementById('manualTicketCode').value)">Verify</button></div></div>
+            <div id="ticketScanResult" class="betix-scan-result" hidden></div>
+        </div>
+        <button class="btn-back" type="button" onclick="showPage('myevents')">Back to My Events</button>
+    </div>
+</div>
 
 <!-- NOTIFICATIONS PAGE -->
 <div id="notificationsPage" class="hidden-page">
@@ -951,6 +977,6 @@
     }
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
-<script src="script.js?v=desktop20261130"></script>
+<script src="script.js?v=coreteam20261221"></script>
 </body>
 </html>
