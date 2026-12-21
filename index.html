@@ -18,28 +18,7 @@
     <script src="https://sdk.minepi.com/pi-sdk.js" async></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" async></script>
-    <script>
-        (function initPiSDK() {
-            if (typeof Pi !== 'undefined') {
-                try {
-                    Pi.init({ version: "2.0", sandbox: true, scopes: ['username', 'payments'] });
-                    console.log("Pi SDK initialized with payments scope");
-                    window.piSDKReady = true;
-                } catch (e) {
-                    console.log("Pi SDK init error:", e);
-                    window.piSDKReady = false;
-                }
-            } else {
-                console.log("Waiting for Pi SDK...");
-                setTimeout(initPiSDK, 200);
-                setTimeout(initPiSDK, 500);
-                setTimeout(initPiSDK, 1000);
-                setTimeout(initPiSDK, 2000);
-                setTimeout(initPiSDK, 3000);
-            }
-        })();
-    </script>
-</head>
+    </head>
 <body>
 <!-- LOADER -->
 <div id="loader" class="loader-container">
