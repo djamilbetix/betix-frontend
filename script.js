@@ -4732,8 +4732,8 @@ async function openPublicProfile(memberId) {
         }).join('');
         const safeId = encodeURIComponent(id);
         modal.querySelector('.betix-public-profile-body').innerHTML =
-            `<div class="betix-public-profile-top"><div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><div class="betix-public-identity"><h2>${escapeHtml(name)}</h2><p class="betix-public-handle">@${escapeHtml(u.username || id)}</p></div>` +
-            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? escapeHtml(t('following')) : escapeHtml(t('follow'))}</button>` : '') +
+            `<div class="betix-public-profile-top"><div class="betix-public-profile-avatar"><span>${escapeHtml(name.split(/\s+/).filter(Boolean).slice(0,2).map(part => part.charAt(0).toUpperCase()).join('') || 'B')}</span></div><div class="betix-public-identity"><h2>${escapeHtml(name)}</h2><p class="betix-public-handle">@${escapeHtml(u.username || id)}</p></div>` +
+            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? escapeHtml(t('following')) : escapeHtml(t('follow'))}</button>` : (viewer && String(viewer) === id ? `<button class="betix-public-follow-btn betix-public-edit-btn" onclick="closePublicProfile();showPage('profile')"><i class="fas fa-pen"></i> ${escapeHtml(t('editProfile'))}</button>` : '')) +
             `</div><p class="betix-public-location">${escapeHtml(u.country || t('betixMember'))}</p>` +
             `<section class="betix-public-bio"><h3>${escapeHtml(t('bio'))}</h3><p>${escapeHtml(profileBio || t('bioPlaceholder'))}</p>${joinedText ? `<small>${escapeHtml(t('joinedBetix'))}: ${escapeHtml(joinedText)}</small>` : ''}</section>` +
             `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${followers.length}</strong><span>${escapeHtml(t('followers'))}</span></button>` +
