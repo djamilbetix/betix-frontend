@@ -6364,3 +6364,64 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
     gap:16px !important;
   }
 }
+
+
+/* FINAL BETIX GRID — restore horizontal multi-column card layout */
+@media (min-width: 1200px) {
+  body #eventsByCategory > .events-grid-centered {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(260px, 1fr)) !important;
+    grid-auto-flow: row dense !important;
+    align-items: start !important;
+    justify-content: stretch !important;
+    gap: 22px !important;
+    width: 100% !important;
+    max-width: 1600px !important;
+    margin: 0 auto !important;
+    padding: 0 24px 32px !important;
+    box-sizing: border-box !important;
+  }
+  body #eventsByCategory .event-card-classic {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    align-self: start !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (min-width: 1600px) {
+  body #eventsByCategory > .events-grid-centered {
+    grid-template-columns: repeat(4, minmax(250px, 1fr)) !important;
+    gap: 24px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  body #eventsByCategory > .events-grid-centered {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(240px, 1fr)) !important;
+    grid-auto-flow: row dense !important;
+    align-items: start !important;
+    gap: 18px !important;
+    width: 100% !important;
+    padding: 0 18px 28px !important;
+    box-sizing: border-box !important;
+  }
+  body #eventsByCategory .event-card-classic {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    align-self: start !important;
+  }
+}
+@media (max-width: 767px) {
+  body #eventsByCategory > .events-grid-centered {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+}
