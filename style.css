@@ -6438,3 +6438,70 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
  .betix-event-image-viewer .betix-gallery-prev{left:8px}
  .betix-event-image-viewer .betix-gallery-next{right:8px}
 }
+
+
+/* BETIX DIGITAL PROFILE — full-width, responsive business-card presentation */
+#profilePage .profile-page-content{max-width:1180px;margin:0 auto;padding:clamp(12px,2.4vw,28px)}
+#profilePage .betix-digital-profile-card{position:relative;display:block!important;overflow:hidden;border:1px solid #dbe3f2;border-radius:26px;background:#fff!important;color:#111827!important;box-shadow:0 18px 48px rgba(8,25,72,.14);padding:0!important}
+#profilePage .betix-profile-cover-band{min-height:112px;padding:22px clamp(18px,4vw,42px);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#07163f 0%,#12347c 62%,#1d4ed8 100%);color:#fff}
+#profilePage .betix-profile-brand{font-size:clamp(18px,2vw,25px);font-weight:950;letter-spacing:3px}
+#profilePage .betix-profile-cover-caption{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#ffd54a}
+#profilePage .betix-profile-identity-row{position:relative;display:grid!important;grid-template-columns:clamp(88px,15vw,148px) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,28px);padding:0 clamp(18px,4vw,42px);margin-top:-42px}
+#profilePage .profile-header-avatar{width:clamp(88px,15vw,148px);height:clamp(88px,15vw,148px);border:6px solid #fff;border-radius:24px;background:#0b1f5c;box-shadow:0 8px 24px rgba(4,16,48,.22);overflow:hidden}
+#profilePage .profile-avatar-placeholder-large{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#102b69,#07163f);color:#fff;border-radius:16px}
+#profilePage .profile-header-info{min-width:0;padding-top:44px}
+#profilePage .profile-header-info h2{font-size:clamp(22px,4vw,34px);line-height:1.15;color:#0b1f5c;margin:0 0 8px;font-weight:900;overflow-wrap:anywhere}
+#profilePage .profile-handle-line,#profilePage .profile-member-line{font-size:clamp(12px,1.7vw,15px);color:#64748b;margin:5px 0;overflow-wrap:anywhere}
+#profilePage .profile-handle-line i,#profilePage .profile-member-line i{color:#e5a900;margin-right:7px}
+#profilePage .betix-profile-contact-grid{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+#profilePage .betix-profile-contact-item{align-items:center;gap:7px;min-width:0;color:#475569;font-size:13px;overflow-wrap:anywhere}
+#profilePage .betix-profile-contact-item i{color:#d99c00;flex:0 0 auto}
+#profilePage .profile-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#profilePage .profile-badge{border:1px solid #e5eaf3;background:#f7f9fd;color:#14244b;border-radius:999px;padding:7px 12px;font-size:13px}
+#profilePage .profile-badge i{color:#e5a900}
+#profilePage .betix-profile-bio-panel{margin:24px clamp(18px,4vw,42px) 0!important;padding:18px 20px!important;border:1px solid #e4e9f2;border-radius:18px;background:#f8faff!important}
+#profilePage .betix-profile-bio-panel label{display:block;color:#0b1f5c;font-size:17px;font-weight:850;margin-bottom:9px}
+#profilePage .betix-profile-bio-panel textarea{width:100%;min-height:100px;border:1px solid #d5deed;border-radius:13px;padding:13px 15px;background:#fff;color:#1f2937;resize:vertical}
+#profilePage .betix-bio-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+#profilePage .betix-bio-editor-footer small{color:#64748b}
+#profilePage .betix-bio-editor-footer button{border:0;border-radius:999px;padding:11px 22px;background:#102f83;color:#fff;font-weight:800}
+#profilePage .betix-profile-social-row{margin:18px clamp(18px,4vw,42px) 24px!important;padding:12px 0;border-top:1px solid #edf0f5;display:flex;gap:28px}
+#profilePage .betix-profile-social-row button{color:#14244b!important;align-items:center;gap:7px}
+#profilePage .betix-profile-social-row strong{font-size:20px;color:#0b1f5c}
+#profilePage .profile-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#profilePage .stat-card{border:1px solid #e5eaf3;border-radius:18px;background:#fff;box-shadow:0 6px 20px rgba(8,25,72,.06);min-width:0}
+#profilePage .betix-own-posts-section{border:1px solid #e5eaf3;border-radius:20px;background:#fff;padding:clamp(16px,3vw,26px)}
+#profilePage .betix-own-posts-heading h3{color:#0b1f5c}
+#betixPublicProfileModal .betix-public-profile{width:min(100%,1040px)!important;max-width:1040px!important;max-height:min(94dvh,1100px)!important;overflow:auto;border-radius:24px!important;background:#fff!important;color:#111827;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+#betixPublicProfileModal .betix-public-profile-cover{height:130px!important;background:linear-gradient(120deg,#07163f,#12347c 65%,#1d4ed8)!important}
+#betixPublicProfileModal .betix-public-profile-body{padding:0 clamp(18px,4vw,42px) 30px!important}
+#betixPublicProfileModal .betix-public-profile-top{display:flex!important;align-items:flex-end!important;gap:18px!important;flex-wrap:wrap;margin-top:-48px!important}
+#betixPublicProfileModal .betix-public-profile-avatar{width:112px!important;height:112px!important;flex:0 0 112px;border:6px solid #fff!important;border-radius:24px!important;background:#0b1f5c!important;color:#fff!important;box-shadow:0 8px 24px rgba(4,16,48,.22)}
+#betixPublicProfileModal .betix-public-identity{flex:1;min-width:180px;padding-bottom:8px}
+#betixPublicProfileModal .betix-public-identity h2{font-size:clamp(24px,4vw,36px)!important;color:#0b1f5c!important;overflow-wrap:anywhere}
+#betixPublicProfileModal .betix-public-handle,#betixPublicProfileModal .betix-public-location{color:#64748b!important}
+#betixPublicProfileModal .betix-public-follow-btn{border-radius:999px!important;background:#0b1f5c!important;border:2px solid #f5bd20!important;color:#fff!important;padding:11px 22px!important;font-weight:850!important}
+#betixPublicProfileModal .betix-public-bio{margin-top:22px!important;border:1px solid #e5eaf3!important;border-radius:18px!important;background:#f8faff!important;padding:18px!important}
+#betixPublicProfileModal .betix-public-stats{display:flex!important;flex-wrap:wrap;gap:22px!important;border-bottom:1px solid #e8edf5;padding:18px 0!important}
+#betixPublicProfileModal .betix-public-stats strong{color:#0b1f5c!important}
+#betixPublicProfileModal .betix-public-profile-close{position:sticky!important;top:10px!important;float:right;margin:10px 10px -42px 0;z-index:5;background:#fff!important;color:#0b1f5c!important;border:1px solid #e5eaf3!important}
+@media(max-width:640px){
+ #profilePage .profile-page-content{padding:10px}
+ #profilePage .betix-profile-cover-band{min-height:94px;padding:17px 18px}
+ #profilePage .betix-profile-identity-row{grid-template-columns:82px minmax(0,1fr);gap:12px;margin-top:-34px;padding:0 16px}
+ #profilePage .profile-header-avatar{width:82px;height:82px;border-width:4px;border-radius:18px}
+ #profilePage .profile-header-info{padding-top:38px}
+ #profilePage .profile-header-info h2{font-size:21px}
+ #profilePage .profile-badges{gap:5px}
+ #profilePage .profile-badge{font-size:11px;padding:6px 9px}
+ #profilePage .betix-profile-contact-grid{gap:6px 10px}
+ #profilePage .betix-profile-contact-item{font-size:11px;max-width:100%}
+ #profilePage .betix-profile-bio-panel{margin:18px 14px 0!important;padding:14px!important}
+ #profilePage .betix-profile-social-row{margin:14px 16px 18px!important;gap:22px}
+ #profilePage .profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #betixPublicProfileModal .betix-public-profile{width:calc(100vw - 12px)!important;max-height:94dvh!important;border-radius:18px!important}
+ #betixPublicProfileModal .betix-public-profile-cover{height:100px!important}
+ #betixPublicProfileModal .betix-public-profile-top{gap:10px!important}
+ #betixPublicProfileModal .betix-public-profile-avatar{width:84px!important;height:84px!important;flex-basis:84px;border-radius:18px!important}
+ #betixPublicProfileModal .betix-public-follow-btn{padding:9px 15px!important}
+}
