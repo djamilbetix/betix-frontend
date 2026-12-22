@@ -1012,14 +1012,32 @@ function t(key) {
     return key;
 }
 
+const BETIX_CATEGORY_LABELS = {
+  en:{concert:'Concert',sport:'Sport',conference:'Conference',training:'Training',cinema:'Cinema',festival:'Festival',theatre:'Theatre',dance:'Dance',exhibition:'Exhibition',gala:'Gala',seminar:'Seminar',formation:'Course'},
+  fr:{concert:'Concert',sport:'Sport',conference:'Conférence',training:'Formation',cinema:'Cinéma',festival:'Festival',theatre:'Théâtre',dance:'Danse',exhibition:'Exposition',gala:'Gala',seminar:'Séminaire',formation:'Cours'},
+  es:{concert:'Concierto',sport:'Deporte',conference:'Conferencia',training:'Formación',cinema:'Cine',festival:'Festival',theatre:'Teatro',dance:'Danza',exhibition:'Exposición',gala:'Gala',seminar:'Seminario',formation:'Curso'},
+  pt:{concert:'Concerto',sport:'Desporto',conference:'Conferência',training:'Formação',cinema:'Cinema',festival:'Festival',theatre:'Teatro',dance:'Dança',exhibition:'Exposição',gala:'Gala',seminar:'Seminário',formation:'Curso'},
+  de:{concert:'Konzert',sport:'Sport',conference:'Konferenz',training:'Schulung',cinema:'Kino',festival:'Festival',theatre:'Theater',dance:'Tanz',exhibition:'Ausstellung',gala:'Gala',seminar:'Seminar',formation:'Kurs'},
+  it:{concert:'Concerto',sport:'Sport',conference:'Conferenza',training:'Formazione',cinema:'Cinema',festival:'Festival',theatre:'Teatro',dance:'Danza',exhibition:'Mostra',gala:'Gala',seminar:'Seminario',formation:'Corso'},
+  id:{concert:'Konser',sport:'Olahraga',conference:'Konferensi',training:'Pelatihan',cinema:'Film',festival:'Festival',theatre:'Teater',dance:'Tari',exhibition:'Pameran',gala:'Gala',seminar:'Seminar',formation:'Kursus'},
+  zh:{concert:'音乐会',sport:'体育',conference:'会议',training:'培训',cinema:'电影',festival:'节日',theatre:'戏剧',dance:'舞蹈',exhibition:'展览',gala:'晚会',seminar:'研讨会',formation:'课程'},
+  ja:{concert:'コンサート',sport:'スポーツ',conference:'会議',training:'研修',cinema:'映画',festival:'フェスティバル',theatre:'演劇',dance:'ダンス',exhibition:'展示会',gala:'ガラ',seminar:'セミナー',formation:'コース'},
+  ko:{concert:'콘서트',sport:'스포츠',conference:'회의',training:'교육',cinema:'영화',festival:'축제',theatre:'연극',dance:'댄스',exhibition:'전시회',gala:'갈라',seminar:'세미나',formation:'강좌'},
+  ru:{concert:'Концерт',sport:'Спорт',conference:'Конференция',training:'Обучение',cinema:'Кино',festival:'Фестиваль',theatre:'Театр',dance:'Танцы',exhibition:'Выставка',gala:'Гала-вечер',seminar:'Семинар',formation:'Курс'},
+  ar:{concert:'حفل موسيقي',sport:'رياضة',conference:'مؤتمر',training:'تدريب',cinema:'سينما',festival:'مهرجان',theatre:'مسرح',dance:'رقص',exhibition:'معرض',gala:'حفل',seminar:'ندوة',formation:'دورة'},
+  hi:{concert:'संगीत कार्यक्रम',sport:'खेल',conference:'सम्मेलन',training:'प्रशिक्षण',cinema:'सिनेमा',festival:'महोत्सव',theatre:'थिएटर',dance:'नृत्य',exhibition:'प्रदर्शनी',gala:'गाला',seminar:'सेमिनार',formation:'पाठ्यक्रम'}
+};
 function categoryTranslationKey(category) {
     const normalized = String(category || '').trim().toLowerCase();
-    const map = {concert:'concert', concerts:'concert', sport:'sport', sports:'sport', football:'sport', conference:'conference', training:'training', cinema:'cinema', festival:'festival', theatre:'theatre', theater:'theatre', dance:'dance', exhibition:'exhibition', gala:'gala', seminar:'seminar', formation:'formation', course:'formation'};
+    const map = {concert:'concert',concerts:'concert',music:'concert',sport:'sport',sports:'sport',football:'sport',conference:'conference',conferences:'conference',training:'training',cinema:'cinema',movie:'cinema',festival:'festival',theatre:'theatre',theater:'theatre',dance:'dance',exhibition:'exhibition',gala:'gala',seminar:'seminar',formation:'formation',course:'formation'};
     return map[normalized] || null;
 }
 function translateCategory(category) {
     const key = categoryTranslationKey(category);
-    return key ? t(key) : String(category || '');
+    if (!key) return String(category || '');
+    const lang = String(currentLang || 'en').toLowerCase().split('-')[0];
+    return (BETIX_CATEGORY_LABELS[lang] && BETIX_CATEGORY_LABELS[lang][key]) ||
+           (BETIX_CATEGORY_LABELS.en[key]) || String(category || '');
 }
 
 // ============================================================
@@ -2474,6 +2492,7 @@ function handleEventCardClick(e) {
 function renderEventsByCategory() {
     const container = document.getElementById('eventsByCategory');
     if (!container) return;
+
     const filtered = events.filter(e => {
         if (isEventPast(e) || e.status === 'cancelled') return false;
         const title = String(e.title || '').toLowerCase();
@@ -2483,15 +2502,33 @@ function renderEventsByCategory() {
         const matchSearch = title.includes(searchQuery) || location.includes(searchQuery);
         return matchCategory && matchCountry && matchSearch;
     });
-    if (filtered.length === 0) { container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--gray);">' + t('noEvents') + '</p>'; return; }
-    const cats = ['Concert','Sport','Conference','Training','Cinema','Festival','Theatre','Dance','Exhibition','Gala','Seminar','Formation'];
-    let html = '';
-    if (currentFilter !== 'All') {
-        html = '<div class="category-section"><div class="events-grid-centered">'; filtered.forEach(e => html += renderEventCard(e)); html += '</div></div>';
-    } else cats.forEach(cat => { const catEvents = filtered.filter(e => e.category === cat); if (catEvents.length) { html += '<div class="category-section"><div class="category-header">' + cat + '</div><div class="events-grid-centered">'; catEvents.forEach(e => html += renderEventCard(e)); html += '</div></div>'; } });
-    container.innerHTML = html;
-    container.removeEventListener('click', handleEventCardClick); container.addEventListener('click', handleEventCardClick);
-    setTimeout(() => { applyStaggeredAnimation('#eventsByCategory .events-grid-centered'); initCarouselIndicators(); }, 50);
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--gray);">' + t('noEvents') + '</p>';
+        return;
+    }
+
+    // Keep category order predictable, then sort each category by event date.
+    // A single grid prevents isolated category sections from leaving large empty columns.
+    const categoryOrder = ['Concert','Sport','Conference','Training','Cinema','Festival','Theatre','Dance','Exhibition','Gala','Seminar','Formation'];
+    const sorted = filtered.slice().sort((a, b) => {
+        const ai = categoryOrder.indexOf(a.category);
+        const bi = categoryOrder.indexOf(b.category);
+        const categoryDiff = (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+        if (categoryDiff !== 0) return categoryDiff;
+        return new Date(a.date || 0) - new Date(b.date || 0);
+    });
+
+    container.innerHTML = '<div class="events-grid-centered">' +
+        sorted.map(event => renderEventCard(event)).join('') +
+        '</div>';
+
+    container.removeEventListener('click', handleEventCardClick);
+    container.addEventListener('click', handleEventCardClick);
+    setTimeout(() => {
+        applyStaggeredAnimation('#eventsByCategory .events-grid-centered');
+        initCarouselIndicators();
+    }, 50);
 }
 
 // ============================================================
