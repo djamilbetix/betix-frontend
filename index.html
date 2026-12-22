@@ -57,7 +57,7 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
-            <span class="back-btn-label">Back</span>
+            <span class="back-btn-label" data-betix-i18n="back">Back</span>
         </button>
         <div class="logo" id="mainLogo" onclick="handleLogoClick()">
             <img src="logo.jpg.jpeg" alt="Betix Logo" class="logo-img" onerror="this.style.display='none'" />
@@ -86,7 +86,6 @@
     <div class="sidebar-nav">
         <button class="sidebar-item" data-page="home"><i class="fas fa-home"></i> Home</button>
         <button class="sidebar-item" data-page="myevents"><i class="fas fa-calendar-plus"></i> My Events</button>
-        <button class="sidebar-item" data-page="following"><i class="fas fa-user-check"></i> Following</button>
         <button class="sidebar-item" data-page="profile"><i class="fas fa-user"></i> Profile</button>
         <button class="sidebar-item" data-page="settings"><i class="fas fa-cog"></i> Settings</button>
         <button class="sidebar-item" data-page="tickets"><i class="fas fa-ticket-alt"></i> My Tickets</button>
@@ -186,8 +185,8 @@
     </div>
     <div class="filters-wrapper"><div class="filters-horizontal" id="filtersContainer"></div></div>
     <div class="events-container">
-        <h2 class="events-title">Upcoming Events</h2>
-        <p class="events-sub">Join the community and live unique experiences</p>
+        <h2 class="events-title" data-betix-i18n="upcomingEvents">Upcoming Events</h2>
+        <p class="events-sub" data-betix-i18n="joinCommunity">Join the community and live unique experiences</p>
         <div id="eventsByCategory"></div>
     </div>
 </div>
