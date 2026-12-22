@@ -414,6 +414,11 @@
                     <span class="profile-badge"><i class="fas fa-star"></i> <span id="profileRatingDisplay">0</span> ratings</span>
                     <span class="profile-badge"><i class="fas fa-trophy"></i> <span id="profileLoyaltyDisplay">0</span> points</span>
                 </div>
+                <div class="betix-bio-editor">
+                    <label for="betixOwnBio" id="betixOwnBioLabel">Bio</label>
+                    <textarea id="betixOwnBio" maxlength="280" placeholder="Tell people about yourself..."></textarea>
+                    <div class="betix-bio-editor-footer"><small>280 characters max</small><button type="button" onclick="saveBetixOwnBio()" id="betixSaveBioBtn">Save bio</button></div>
+                </div>
                 <div class="betix-own-social-stats">
                     <button type="button" onclick="showOwnFollowList('followers')"><strong id="ownFollowerCount">0</strong><span>Followers</span></button>
                     <button type="button" onclick="showOwnFollowList('following')"><strong id="ownFollowingCount">0</strong><span>Following</span></button>
