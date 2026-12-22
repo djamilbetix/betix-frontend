@@ -6606,3 +6606,99 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
   .betix-bio-editor-footer { align-items: flex-start !important; flex-wrap: wrap !important; }
   .betix-own-social-stats { justify-content: center !important; }
 }
+
+
+/* BETIX PC ALIGNMENT — final override */
+@media (min-width: 992px) {
+  body .events-container {
+    display: block !important;
+    width: min(100% - 48px, 1560px) !important;
+    max-width: 1560px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body #eventsByCategory {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+  body #eventsByCategory > .events-grid-centered,
+  body #eventsByCategory .events-grid-centered {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: auto !important;
+    align-items: start !important;
+    justify-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 24px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 0 32px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  body #eventsByCategory .event-card-classic {
+    display: flex !important;
+    flex-direction: column !important;
+    float: none !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-self: stretch !important;
+    align-self: start !important;
+    box-sizing: border-box !important;
+  }
+  body #eventsByCategory .category-header {
+    display: none !important;
+  }
+}
+@media (min-width: 1500px) {
+  body #eventsByCategory .events-grid-centered {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 26px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  body .events-container {
+    width: calc(100% - 32px) !important;
+    max-width: none !important;
+  }
+  body #eventsByCategory .events-grid-centered {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    width: 100% !important;
+  }
+  body #eventsByCategory .event-card-classic {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+}
+@media (max-width: 767px) {
+  body #eventsByCategory .events-grid-centered {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+}
