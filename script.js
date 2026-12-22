@@ -118,7 +118,7 @@ const countryFlags = {
 // ============================================================
 const translations = {
     en: {
-        appName: 'Betix', publishShort: 'Publish', demoEvent: 'Sample event', followOrganizer: 'Follow organizer', followingOrganizer: 'Following', organizerBookings: 'Your bookings with this organizer', followLogin: 'Connect your Pi account to follow organizers', followSaved: 'Organizer followed', followRemoved: 'Organizer unfollowed', followingPage: 'Following', noFollowedEvents: 'No upcoming events from organizers you follow yet.', scanReady: 'Start the camera and scan the QR code on the ticket.', scanStarting: 'Starting camera…', scanVerifying: 'Verifying ticket…', scanValid: 'Ticket valid — admission approved', scanDuplicate: 'Ticket already used — admission denied', scanInvalid: 'Invalid ticket — admission denied', scanExpired: 'Ticket expired or event ended — admission denied', scanUnauthorized: 'You are not authorized to validate tickets for this event.', scanNotFound: 'Ticket not found', scanCameraError: 'Unable to start the camera. Check browser permissions or enter the ticket code manually.', home: 'Home', myEvents: 'My Events', profile: 'Profile', settings: 'Settings',
+        appName: 'Betix', publishShort: 'Publish', demoEvent: 'Demo Event', followOrganizer: 'Follow organizer', followingOrganizer: 'Following', organizerBookings: 'Your bookings with this organizer', followLogin: 'Connect your Pi account to follow organizers', followSaved: 'Organizer followed', followRemoved: 'Organizer unfollowed', followingPage: 'Following', noFollowedEvents: 'No upcoming events from organizers you follow yet.', scanReady: 'Start the camera and scan the QR code on the ticket.', scanStarting: 'Starting camera…', scanVerifying: 'Verifying ticket…', scanValid: 'Ticket valid — admission approved', scanDuplicate: 'Ticket already used — admission denied', scanInvalid: 'Invalid ticket — admission denied', scanExpired: 'Ticket expired or event ended — admission denied', scanUnauthorized: 'You are not authorized to validate tickets for this event.', scanNotFound: 'Ticket not found', scanCameraError: 'Unable to start the camera. Check browser permissions or enter the ticket code manually.', home: 'Home', myEvents: 'My Events', profile: 'Profile', settings: 'Settings',
         myTickets: 'My Tickets', ticketHistory: 'Ticket History', faq: 'FAQ', administration: 'Administration',
         followUs: 'Follow us', notifications: 'Notifications', noNotifications: 'No notifications',
         connectPi: 'Connect Pi', disconnect: 'Disconnect', chooseLanguage: 'Choose Language:',
@@ -281,7 +281,23 @@ const translations = {
         users: "Users",
         activeUsers: "Active users",
         revenue: "Revenue",
-        save: "Save"
+        save: "Save",
+
+        reportProfile: 'Report profile',
+        viewProfile: 'View profile',
+        reportProfilePrompt: 'Why are you reporting this profile?',
+        reportProfileSubmitted: 'Your report has been submitted.',
+        reportProfileFailed: 'Unable to submit the report. Please try again later.',
+        reportReasonOther: 'Other',
+        reportReasonSpam: 'Spam or misleading profile',
+        reportReasonAbuse: 'Harassment or inappropriate content',
+        events: 'Events',
+        noPublishedEvents: 'No events published yet.',
+        betixMember: 'Betix member',
+        profileNotFound: 'Profile not found.',
+        profileLoadError: 'Unable to load profile.',
+        profileActions: 'Profile options',
+        demoEvent: 'Demo Event',
     },
     fr: {
         appName: 'Betix', publishShort: 'Publier', demoEvent: 'Événement de démonstration', followOrganizer: 'Suivre l’organisateur', followingOrganizer: 'Abonné', organizerBookings: 'Vos réservations auprès de cet organisateur', followLogin: 'Connectez votre compte Pi pour suivre les organisateurs', followSaved: 'Organisateur suivi', followRemoved: 'Vous ne suivez plus cet organisateur', followingPage: 'Abonnements', noFollowedEvents: 'Aucun événement à venir des organisateurs que vous suivez.', scanReady: 'Démarrez la caméra et scannez le QR code du ticket.', scanStarting: 'Démarrage de la caméra…', scanVerifying: 'Vérification du ticket…', scanValid: 'Ticket valide — accès autorisé', scanDuplicate: 'Ticket déjà utilisé — accès refusé', scanInvalid: 'Ticket invalide — accès refusé', scanExpired: 'Ticket expiré ou événement terminé — accès refusé', scanUnauthorized: 'Vous n’êtes pas autorisé à valider les tickets de cet événement.', scanNotFound: 'Ticket introuvable', scanCameraError: 'Impossible de démarrer la caméra. Vérifiez les autorisations ou saisissez le code manuellement.', home: 'Accueil', myEvents: 'Mes Événements', profile: 'Profil',
@@ -389,7 +405,23 @@ const translations = {
         revenue: "Revenus",
         logout: "Déconnexion",
         save: "Enregistrer",
-        loading: "Chargement…"
+        loading: "Chargement…",
+
+        reportProfile: 'Signaler le profil',
+        viewProfile: 'Voir le profil',
+        reportProfilePrompt: 'Pourquoi signalez-vous ce profil ?',
+        reportProfileSubmitted: 'Votre signalement a été envoyé.',
+        reportProfileFailed: 'Impossible d’envoyer le signalement. Réessayez plus tard.',
+        reportReasonOther: 'Autre',
+        reportReasonSpam: 'Spam ou profil trompeur',
+        reportReasonAbuse: 'Harcèlement ou contenu inapproprié',
+        events: 'Événements',
+        noPublishedEvents: 'Aucun événement publié pour le moment.',
+        betixMember: 'Membre Betix',
+        profileNotFound: 'Profil introuvable.',
+        profileLoadError: 'Impossible de charger le profil.',
+        profileActions: 'Options du profil',
+        demoEvent: 'Événement de démonstration',
     },
     es: {
         menu: "Menú",
@@ -425,7 +457,23 @@ const translations = {
         myTickets: "Mis entradas",
         home: "Inicio",
         disconnect: "Desconectar",
-        connectPi: "Conectar Pi"
+        connectPi: "Conectar Pi",
+
+        reportProfile: 'Denunciar perfil',
+        viewProfile: 'Ver perfil',
+        reportProfilePrompt: '¿Por qué denuncias este perfil?',
+        reportProfileSubmitted: 'Tu denuncia ha sido enviada.',
+        reportProfileFailed: 'No se pudo enviar la denuncia. Inténtalo más tarde.',
+        reportReasonOther: 'Otro',
+        reportReasonSpam: 'Spam o perfil engañoso',
+        reportReasonAbuse: 'Acoso o contenido inapropiado',
+        events: 'Eventos',
+        noPublishedEvents: 'Aún no hay eventos publicados.',
+        betixMember: 'Miembro de Betix',
+        profileNotFound: 'Perfil no encontrado.',
+        profileLoadError: 'No se pudo cargar el perfil.',
+        profileActions: 'Opciones del perfil',
+        demoEvent: 'Evento de demostración',
     },
     pt: {
         menu: "Menu",
@@ -461,7 +509,23 @@ const translations = {
         myTickets: "Meus bilhetes",
         home: "Início",
         disconnect: "Desconectar",
-        connectPi: "Conectar Pi"
+        connectPi: "Conectar Pi",
+
+        reportProfile: 'Denunciar perfil',
+        viewProfile: 'Ver perfil',
+        reportProfilePrompt: 'Por que está a denunciar este perfil?',
+        reportProfileSubmitted: 'A sua denúncia foi enviada.',
+        reportProfileFailed: 'Não foi possível enviar a denúncia. Tente novamente mais tarde.',
+        reportReasonOther: 'Outro',
+        reportReasonSpam: 'Spam ou perfil enganoso',
+        reportReasonAbuse: 'Assédio ou conteúdo impróprio',
+        events: 'Eventos',
+        noPublishedEvents: 'Ainda não há eventos publicados.',
+        betixMember: 'Membro Betix',
+        profileNotFound: 'Perfil não encontrado.',
+        profileLoadError: 'Não foi possível carregar o perfil.',
+        profileActions: 'Opções do perfil',
+        demoEvent: 'Evento de demonstração',
     },
     de: {
         menu: "Menü",
@@ -497,7 +561,23 @@ const translations = {
         myTickets: "Meine Tickets",
         home: "Startseite",
         disconnect: "Trennen",
-        connectPi: "Pi verbinden"
+        connectPi: "Pi verbinden",
+
+        reportProfile: 'Profil melden',
+        viewProfile: 'Profil ansehen',
+        reportProfilePrompt: 'Warum melden Sie dieses Profil?',
+        reportProfileSubmitted: 'Ihre Meldung wurde gesendet.',
+        reportProfileFailed: 'Meldung konnte nicht gesendet werden. Bitte später erneut versuchen.',
+        reportReasonOther: 'Sonstiges',
+        reportReasonSpam: 'Spam oder irreführendes Profil',
+        reportReasonAbuse: 'Belästigung oder unangemessene Inhalte',
+        events: 'Events',
+        noPublishedEvents: 'Noch keine Events veröffentlicht.',
+        betixMember: 'Betix-Mitglied',
+        profileNotFound: 'Profil nicht gefunden.',
+        profileLoadError: 'Profil konnte nicht geladen werden.',
+        profileActions: 'Profiloptionen',
+        demoEvent: 'Demo-Veranstaltung',
     },
     it: {
         menu: "Menu",
@@ -533,7 +613,23 @@ const translations = {
         myTickets: "I miei biglietti",
         home: "Home",
         disconnect: "Disconnetti",
-        connectPi: "Connetti Pi"
+        connectPi: "Connetti Pi",
+
+        reportProfile: 'Segnala profilo',
+        viewProfile: 'Visualizza profilo',
+        reportProfilePrompt: 'Perché stai segnalando questo profilo?',
+        reportProfileSubmitted: 'La segnalazione è stata inviata.',
+        reportProfileFailed: 'Impossibile inviare la segnalazione. Riprova più tardi.',
+        reportReasonOther: 'Altro',
+        reportReasonSpam: 'Spam o profilo ingannevole',
+        reportReasonAbuse: 'Molestie o contenuti inappropriati',
+        events: 'Eventi',
+        noPublishedEvents: 'Nessun evento pubblicato.',
+        betixMember: 'Membro Betix',
+        profileNotFound: 'Profilo non trovato.',
+        profileLoadError: 'Impossibile caricare il profilo.',
+        profileActions: 'Opzioni del profilo',
+        demoEvent: 'Evento dimostrativo',
     },
     id: {
         menu: "Menu",
@@ -569,7 +665,23 @@ const translations = {
         myTickets: "Tiket saya",
         home: "Beranda",
         disconnect: "Putuskan",
-        connectPi: "Hubungkan Pi"
+        connectPi: "Hubungkan Pi",
+
+        reportProfile: 'Laporkan profil',
+        viewProfile: 'Lihat profil',
+        reportProfilePrompt: 'Mengapa Anda melaporkan profil ini?',
+        reportProfileSubmitted: 'Laporan Anda telah dikirim.',
+        reportProfileFailed: 'Laporan tidak dapat dikirim. Coba lagi nanti.',
+        reportReasonOther: 'Lainnya',
+        reportReasonSpam: 'Spam atau profil menyesatkan',
+        reportReasonAbuse: 'Pelecehan atau konten tidak pantas',
+        events: 'Acara',
+        noPublishedEvents: 'Belum ada acara yang dipublikasikan.',
+        betixMember: 'Anggota Betix',
+        profileNotFound: 'Profil tidak ditemukan.',
+        profileLoadError: 'Profil tidak dapat dimuat.',
+        profileActions: 'Opsi profil',
+        demoEvent: 'Acara Demo',
     },
     zh: {
         menu: "菜单",
@@ -605,7 +717,23 @@ const translations = {
         myTickets: "我的门票",
         home: "首页",
         disconnect: "断开连接",
-        connectPi: "连接 Pi"
+        connectPi: "连接 Pi",
+
+        reportProfile: '举报个人资料',
+        viewProfile: '查看个人资料',
+        reportProfilePrompt: '您为什么要举报此个人资料？',
+        reportProfileSubmitted: '举报已提交。',
+        reportProfileFailed: '无法提交举报，请稍后重试。',
+        reportReasonOther: '其他',
+        reportReasonSpam: '垃圾信息或误导性资料',
+        reportReasonAbuse: '骚扰或不当内容',
+        events: '活动',
+        noPublishedEvents: '尚未发布活动。',
+        betixMember: 'Betix 成员',
+        profileNotFound: '未找到个人资料。',
+        profileLoadError: '无法加载个人资料。',
+        profileActions: '个人资料选项',
+        demoEvent: '演示活动',
     },
     ja: {
         menu: "メニュー",
@@ -641,7 +769,23 @@ const translations = {
         myTickets: "マイチケット",
         home: "ホーム",
         disconnect: "切断",
-        connectPi: "Piに接続"
+        connectPi: "Piに接続",
+
+        reportProfile: 'プロフィールを報告',
+        viewProfile: 'プロフィールを見る',
+        reportProfilePrompt: 'このプロフィールを報告する理由を選んでください。',
+        reportProfileSubmitted: '報告を送信しました。',
+        reportProfileFailed: '報告を送信できませんでした。後でもう一度お試しください。',
+        reportReasonOther: 'その他',
+        reportReasonSpam: 'スパムまたは誤解を招くプロフィール',
+        reportReasonAbuse: '嫌がらせまたは不適切なコンテンツ',
+        events: 'イベント',
+        noPublishedEvents: '公開されたイベントはありません。',
+        betixMember: 'Betixメンバー',
+        profileNotFound: 'プロフィールが見つかりません。',
+        profileLoadError: 'プロフィールを読み込めません。',
+        profileActions: 'プロフィールのオプション',
+        demoEvent: 'デモイベント',
     },
     ko: {
         menu: "메뉴",
@@ -677,7 +821,23 @@ const translations = {
         myTickets: "내 티켓",
         home: "홈",
         disconnect: "연결 해제",
-        connectPi: "Pi 연결"
+        connectPi: "Pi 연결",
+
+        reportProfile: '프로필 신고',
+        viewProfile: '프로필 보기',
+        reportProfilePrompt: '이 프로필을 신고하는 이유는 무엇인가요?',
+        reportProfileSubmitted: '신고가 접수되었습니다.',
+        reportProfileFailed: '신고를 제출할 수 없습니다. 나중에 다시 시도해 주세요.',
+        reportReasonOther: '기타',
+        reportReasonSpam: '스팸 또는 허위 프로필',
+        reportReasonAbuse: '괴롭힘 또는 부적절한 콘텐츠',
+        events: '이벤트',
+        noPublishedEvents: '게시된 이벤트가 없습니다.',
+        betixMember: 'Betix 회원',
+        profileNotFound: '프로필을 찾을 수 없습니다.',
+        profileLoadError: '프로필을 불러올 수 없습니다.',
+        profileActions: '프로필 옵션',
+        demoEvent: '데모 이벤트',
     },
     ru: {
         menu: "Меню",
@@ -713,7 +873,23 @@ const translations = {
         myTickets: "Мои билеты",
         home: "Главная",
         disconnect: "Отключить",
-        connectPi: "Подключить Pi"
+        connectPi: "Подключить Pi",
+
+        reportProfile: 'Пожаловаться на профиль',
+        viewProfile: 'Посмотреть профиль',
+        reportProfilePrompt: 'Почему вы жалуетесь на этот профиль?',
+        reportProfileSubmitted: 'Жалоба отправлена.',
+        reportProfileFailed: 'Не удалось отправить жалобу. Повторите попытку позже.',
+        reportReasonOther: 'Другое',
+        reportReasonSpam: 'Спам или вводящий в заблуждение профиль',
+        reportReasonAbuse: 'Преследование или неприемлемый контент',
+        events: 'События',
+        noPublishedEvents: 'Опубликованных событий пока нет.',
+        betixMember: 'Участник Betix',
+        profileNotFound: 'Профиль не найден.',
+        profileLoadError: 'Не удалось загрузить профиль.',
+        profileActions: 'Параметры профиля',
+        demoEvent: 'Демонстрационное событие',
     },
     ar: {
         menu: "القائمة",
@@ -749,7 +925,23 @@ const translations = {
         myTickets: "تذاكري",
         home: "الرئيسية",
         disconnect: "قطع الاتصال",
-        connectPi: "الاتصال بـ Pi"
+        connectPi: "الاتصال بـ Pi",
+
+        reportProfile: 'الإبلاغ عن الملف الشخصي',
+        viewProfile: 'عرض الملف الشخصي',
+        reportProfilePrompt: 'لماذا تريد الإبلاغ عن هذا الملف؟',
+        reportProfileSubmitted: 'تم إرسال بلاغك.',
+        reportProfileFailed: 'تعذر إرسال البلاغ. حاول مرة أخرى لاحقًا.',
+        reportReasonOther: 'أخرى',
+        reportReasonSpam: 'رسائل مزعجة أو ملف مضلل',
+        reportReasonAbuse: 'مضايقة أو محتوى غير لائق',
+        events: 'الفعاليات',
+        noPublishedEvents: 'لا توجد فعاليات منشورة بعد.',
+        betixMember: 'عضو Betix',
+        profileNotFound: 'لم يتم العثور على الملف الشخصي.',
+        profileLoadError: 'تعذر تحميل الملف الشخصي.',
+        profileActions: 'خيارات الملف الشخصي',
+        demoEvent: 'فعالية تجريبية',
     },
     hi: {
         menu: "मेनू",
@@ -785,16 +977,46 @@ const translations = {
         myTickets: "मेरे टिकट",
         home: "होम",
         disconnect: "डिस्कनेक्ट",
-        connectPi: "Pi कनेक्ट करें"
+        connectPi: "Pi कनेक्ट करें",
+
+        reportProfile: 'प्रोफ़ाइल की रिपोर्ट करें',
+        viewProfile: 'प्रोफ़ाइल देखें',
+        reportProfilePrompt: 'आप इस प्रोफ़ाइल की रिपोर्ट क्यों कर रहे हैं?',
+        reportProfileSubmitted: 'आपकी रिपोर्ट भेज दी गई है।',
+        reportProfileFailed: 'रिपोर्ट भेजने में असमर्थ। कृपया बाद में पुनः प्रयास करें।',
+        reportReasonOther: 'अन्य',
+        reportReasonSpam: 'स्पैम या भ्रामक प्रोफ़ाइल',
+        reportReasonAbuse: 'उत्पीड़न या अनुचित सामग्री',
+        events: 'इवेंट',
+        noPublishedEvents: 'अभी तक कोई इवेंट प्रकाशित नहीं हुआ।',
+        betixMember: 'Betix सदस्य',
+        profileNotFound: 'प्रोफ़ाइल नहीं मिली।',
+        profileLoadError: 'प्रोफ़ाइल लोड नहीं हो सकी।',
+        profileActions: 'प्रोफ़ाइल विकल्प',
+        demoEvent: 'डेमो इवेंट',
     }
 };
 
+const betixExtraTranslations = {'en': {'concert': 'Concert', 'sport': 'Sport', 'conference': 'Conference', 'training': 'Training', 'cinema': 'Cinema', 'festival': 'Festival', 'theatre': 'Theatre', 'dance': 'Dance', 'exhibition': 'Exhibition', 'gala': 'Gala', 'seminar': 'Seminar', 'formation': 'Course', 'subtotal': 'Subtotal', 'serviceFee': 'Service fee (2%)', 'total': 'Total', 'chooseQuantity': 'Choose quantity', 'confirmPurchase': 'Confirm purchase', 'cancel': 'Cancel', 'securePayment': 'Secure Pi payment', 'publishEvent': 'Publish event', 'eventCategory': 'Event category', 'eventTitle': 'Event title', 'eventDescription': 'Event description', 'eventLocation': 'Event location', 'eventDateTime': 'Date and time', 'ticketQuantity': 'Number of tickets', 'chatSupport': 'Betix support', 'chatOnline': 'Online', 'chatPlaceholder': 'Type your message...', 'chatSend': 'Send'}, 'fr': {'concert': 'Concert', 'sport': 'Sport', 'conference': 'Conférence', 'training': 'Formation', 'cinema': 'Cinéma', 'festival': 'Festival', 'theatre': 'Théâtre', 'dance': 'Danse', 'exhibition': 'Exposition', 'gala': 'Gala', 'seminar': 'Séminaire', 'formation': 'Cours', 'subtotal': 'Sous-total', 'serviceFee': 'Frais de service (2 %)', 'total': 'Total', 'chooseQuantity': 'Choisir la quantité', 'confirmPurchase': 'Confirmer l’achat', 'cancel': 'Annuler', 'securePayment': 'Paiement sécurisé en Pi', 'publishEvent': 'Publier l’événement', 'eventCategory': 'Catégorie de l’événement', 'eventTitle': 'Titre de l’événement', 'eventDescription': 'Description de l’événement', 'eventLocation': 'Lieu de l’événement', 'eventDateTime': 'Date et heure', 'ticketQuantity': 'Nombre de billets', 'chatSupport': 'Assistance Betix', 'chatOnline': 'En ligne', 'chatPlaceholder': 'Écrivez votre message…', 'chatSend': 'Envoyer'}, 'es': {'concert': 'Concierto', 'sport': 'Deporte', 'conference': 'Conferencia', 'training': 'Formación', 'cinema': 'Cine', 'festival': 'Festival', 'theatre': 'Teatro', 'dance': 'Danza', 'exhibition': 'Exposición', 'gala': 'Gala', 'seminar': 'Seminario', 'formation': 'Curso', 'subtotal': 'Subtotal', 'serviceFee': 'Tarifa de servicio (2 %)', 'total': 'Total', 'chooseQuantity': 'Elegir cantidad', 'confirmPurchase': 'Confirmar compra', 'cancel': 'Cancelar', 'securePayment': 'Pago seguro con Pi', 'publishEvent': 'Publicar evento', 'eventCategory': 'Categoría del evento', 'eventTitle': 'Título del evento', 'eventDescription': 'Descripción del evento', 'eventLocation': 'Ubicación del evento', 'eventDateTime': 'Fecha y hora', 'ticketQuantity': 'Número de entradas', 'chatSupport': 'Soporte Betix', 'chatOnline': 'En línea', 'chatPlaceholder': 'Escribe tu mensaje…', 'chatSend': 'Enviar'}, 'pt': {'concert': 'Concerto', 'sport': 'Desporto', 'conference': 'Conferência', 'training': 'Formação', 'cinema': 'Cinema', 'festival': 'Festival', 'theatre': 'Teatro', 'dance': 'Dança', 'exhibition': 'Exposição', 'gala': 'Gala', 'seminar': 'Seminário', 'formation': 'Curso', 'subtotal': 'Subtotal', 'serviceFee': 'Taxa de serviço (2%)', 'total': 'Total', 'chooseQuantity': 'Escolher quantidade', 'confirmPurchase': 'Confirmar compra', 'cancel': 'Cancelar', 'securePayment': 'Pagamento seguro em Pi', 'publishEvent': 'Publicar evento', 'eventCategory': 'Categoria do evento', 'eventTitle': 'Título do evento', 'eventDescription': 'Descrição do evento', 'eventLocation': 'Local do evento', 'eventDateTime': 'Data e hora', 'ticketQuantity': 'Número de bilhetes', 'chatSupport': 'Suporte Betix', 'chatOnline': 'Online', 'chatPlaceholder': 'Escreva a sua mensagem…', 'chatSend': 'Enviar'}, 'de': {'concert': 'Konzert', 'sport': 'Sport', 'conference': 'Konferenz', 'training': 'Schulung', 'cinema': 'Kino', 'festival': 'Festival', 'theatre': 'Theater', 'dance': 'Tanz', 'exhibition': 'Ausstellung', 'gala': 'Gala', 'seminar': 'Seminar', 'formation': 'Kurs', 'subtotal': 'Zwischensumme', 'serviceFee': 'Servicegebühr (2 %)', 'total': 'Gesamt', 'chooseQuantity': 'Menge wählen', 'confirmPurchase': 'Kauf bestätigen', 'cancel': 'Abbrechen', 'securePayment': 'Sichere Pi-Zahlung', 'publishEvent': 'Veranstaltung veröffentlichen', 'eventCategory': 'Veranstaltungskategorie', 'eventTitle': 'Veranstaltungstitel', 'eventDescription': 'Veranstaltungsbeschreibung', 'eventLocation': 'Veranstaltungsort', 'eventDateTime': 'Datum und Uhrzeit', 'ticketQuantity': 'Anzahl der Tickets', 'chatSupport': 'Betix Support', 'chatOnline': 'Online', 'chatPlaceholder': 'Nachricht eingeben…', 'chatSend': 'Senden'}, 'it': {'concert': 'Concerto', 'sport': 'Sport', 'conference': 'Conferenza', 'training': 'Formazione', 'cinema': 'Cinema', 'festival': 'Festival', 'theatre': 'Teatro', 'dance': 'Danza', 'exhibition': 'Mostra', 'gala': 'Gala', 'seminar': 'Seminario', 'formation': 'Corso', 'subtotal': 'Subtotale', 'serviceFee': 'Commissione di servizio (2%)', 'total': 'Totale', 'chooseQuantity': 'Scegli la quantità', 'confirmPurchase': 'Conferma acquisto', 'cancel': 'Annulla', 'securePayment': 'Pagamento sicuro in Pi', 'publishEvent': 'Pubblica evento', 'eventCategory': 'Categoria evento', 'eventTitle': 'Titolo evento', 'eventDescription': 'Descrizione evento', 'eventLocation': 'Luogo evento', 'eventDateTime': 'Data e ora', 'ticketQuantity': 'Numero di biglietti', 'chatSupport': 'Assistenza Betix', 'chatOnline': 'Online', 'chatPlaceholder': 'Scrivi il tuo messaggio…', 'chatSend': 'Invia'}, 'id': {'concert': 'Konser', 'sport': 'Olahraga', 'conference': 'Konferensi', 'training': 'Pelatihan', 'cinema': 'Bioskop', 'festival': 'Festival', 'theatre': 'Teater', 'dance': 'Tari', 'exhibition': 'Pameran', 'gala': 'Gala', 'seminar': 'Seminar', 'formation': 'Kursus', 'subtotal': 'Subtotal', 'serviceFee': 'Biaya layanan (2%)', 'total': 'Total', 'chooseQuantity': 'Pilih jumlah', 'confirmPurchase': 'Konfirmasi pembelian', 'cancel': 'Batal', 'securePayment': 'Pembayaran Pi aman', 'publishEvent': 'Terbitkan acara', 'eventCategory': 'Kategori acara', 'eventTitle': 'Judul acara', 'eventDescription': 'Deskripsi acara', 'eventLocation': 'Lokasi acara', 'eventDateTime': 'Tanggal dan waktu', 'ticketQuantity': 'Jumlah tiket', 'chatSupport': 'Dukungan Betix', 'chatOnline': 'Online', 'chatPlaceholder': 'Ketik pesan Anda…', 'chatSend': 'Kirim'}, 'zh': {'concert': '音乐会', 'sport': '体育', 'conference': '会议', 'training': '培训', 'cinema': '电影', 'festival': '节日', 'theatre': '戏剧', 'dance': '舞蹈', 'exhibition': '展览', 'gala': '晚会', 'seminar': '研讨会', 'formation': '课程', 'subtotal': '小计', 'serviceFee': '服务费（2%）', 'total': '总计', 'chooseQuantity': '选择数量', 'confirmPurchase': '确认购买', 'cancel': '取消', 'securePayment': 'Pi 安全支付', 'publishEvent': '发布活动', 'eventCategory': '活动类别', 'eventTitle': '活动标题', 'eventDescription': '活动描述', 'eventLocation': '活动地点', 'eventDateTime': '日期和时间', 'ticketQuantity': '门票数量', 'chatSupport': 'Betix 客服', 'chatOnline': '在线', 'chatPlaceholder': '输入您的消息…', 'chatSend': '发送'}, 'ja': {'concert': 'コンサート', 'sport': 'スポーツ', 'conference': '会議', 'training': '研修', 'cinema': '映画', 'festival': 'フェスティバル', 'theatre': '演劇', 'dance': 'ダンス', 'exhibition': '展示会', 'gala': 'ガラ', 'seminar': 'セミナー', 'formation': '講座', 'subtotal': '小計', 'serviceFee': 'サービス料（2%）', 'total': '合計', 'chooseQuantity': '枚数を選択', 'confirmPurchase': '購入を確定', 'cancel': 'キャンセル', 'securePayment': 'Pi安全決済', 'publishEvent': 'イベントを公開', 'eventCategory': 'イベントカテゴリ', 'eventTitle': 'イベント名', 'eventDescription': 'イベント説明', 'eventLocation': '開催場所', 'eventDateTime': '日時', 'ticketQuantity': 'チケット枚数', 'chatSupport': 'Betixサポート', 'chatOnline': 'オンライン', 'chatPlaceholder': 'メッセージを入力…', 'chatSend': '送信'}, 'ko': {'concert': '콘서트', 'sport': '스포츠', 'conference': '컨퍼런스', 'training': '교육', 'cinema': '영화', 'festival': '축제', 'theatre': '연극', 'dance': '댄스', 'exhibition': '전시회', 'gala': '갈라', 'seminar': '세미나', 'formation': '강좌', 'subtotal': '소계', 'serviceFee': '서비스 수수료 (2%)', 'total': '합계', 'chooseQuantity': '수량 선택', 'confirmPurchase': '구매 확인', 'cancel': '취소', 'securePayment': '안전한 Pi 결제', 'publishEvent': '이벤트 게시', 'eventCategory': '이벤트 카테고리', 'eventTitle': '이벤트 제목', 'eventDescription': '이벤트 설명', 'eventLocation': '이벤트 장소', 'eventDateTime': '날짜 및 시간', 'ticketQuantity': '티켓 수량', 'chatSupport': 'Betix 지원', 'chatOnline': '온라인', 'chatPlaceholder': '메시지를 입력하세요…', 'chatSend': '보내기'}, 'ru': {'concert': 'Концерт', 'sport': 'Спорт', 'conference': 'Конференция', 'training': 'Обучение', 'cinema': 'Кино', 'festival': 'Фестиваль', 'theatre': 'Театр', 'dance': 'Танцы', 'exhibition': 'Выставка', 'gala': 'Гала-вечер', 'seminar': 'Семинар', 'formation': 'Курс', 'subtotal': 'Промежуточный итог', 'serviceFee': 'Сервисный сбор (2%)', 'total': 'Итого', 'chooseQuantity': 'Выберите количество', 'confirmPurchase': 'Подтвердить покупку', 'cancel': 'Отмена', 'securePayment': 'Безопасная оплата Pi', 'publishEvent': 'Опубликовать событие', 'eventCategory': 'Категория события', 'eventTitle': 'Название события', 'eventDescription': 'Описание события', 'eventLocation': 'Место проведения', 'eventDateTime': 'Дата и время', 'ticketQuantity': 'Количество билетов', 'chatSupport': 'Поддержка Betix', 'chatOnline': 'В сети', 'chatPlaceholder': 'Введите сообщение…', 'chatSend': 'Отправить'}, 'ar': {'concert': 'حفلة موسيقية', 'sport': 'رياضة', 'conference': 'مؤتمر', 'training': 'تدريب', 'cinema': 'سينما', 'festival': 'مهرجان', 'theatre': 'مسرح', 'dance': 'رقص', 'exhibition': 'معرض', 'gala': 'حفل', 'seminar': 'ندوة', 'formation': 'دورة', 'subtotal': 'المجموع الفرعي', 'serviceFee': 'رسوم الخدمة (2%)', 'total': 'الإجمالي', 'chooseQuantity': 'اختر الكمية', 'confirmPurchase': 'تأكيد الشراء', 'cancel': 'إلغاء', 'securePayment': 'دفع آمن بعملة Pi', 'publishEvent': 'نشر الفعالية', 'eventCategory': 'فئة الفعالية', 'eventTitle': 'عنوان الفعالية', 'eventDescription': 'وصف الفعالية', 'eventLocation': 'موقع الفعالية', 'eventDateTime': 'التاريخ والوقت', 'ticketQuantity': 'عدد التذاكر', 'chatSupport': 'دعم Betix', 'chatOnline': 'متصل', 'chatPlaceholder': 'اكتب رسالتك…', 'chatSend': 'إرسال'}, 'hi': {'concert': 'संगीत कार्यक्रम', 'sport': 'खेल', 'conference': 'सम्मेलन', 'training': 'प्रशिक्षण', 'cinema': 'सिनेमा', 'festival': 'महोत्सव', 'theatre': 'रंगमंच', 'dance': 'नृत्य', 'exhibition': 'प्रदर्शनी', 'gala': 'समारोह', 'seminar': 'सेमिनार', 'formation': 'पाठ्यक्रम', 'subtotal': 'उप-योग', 'serviceFee': 'सेवा शुल्क (2%)', 'total': 'कुल', 'chooseQuantity': 'मात्रा चुनें', 'confirmPurchase': 'खरीद की पुष्टि करें', 'cancel': 'रद्द करें', 'securePayment': 'सुरक्षित Pi भुगतान', 'publishEvent': 'कार्यक्रम प्रकाशित करें', 'eventCategory': 'कार्यक्रम श्रेणी', 'eventTitle': 'कार्यक्रम का शीर्षक', 'eventDescription': 'कार्यक्रम का विवरण', 'eventLocation': 'कार्यक्रम का स्थान', 'eventDateTime': 'दिनांक और समय', 'ticketQuantity': 'टिकटों की संख्या', 'chatSupport': 'Betix सहायता', 'chatOnline': 'ऑनलाइन', 'chatPlaceholder': 'अपना संदेश लिखें…', 'chatSend': 'भेजें'}};
+
 let currentLang = 'en';
 function t(key) {
-    let lang = currentLang || 'en';
+    const lang = currentLang || 'en';
+    if (betixExtraTranslations[lang] && betixExtraTranslations[lang][key] !== undefined) return betixExtraTranslations[lang][key];
     if (translations[lang] && translations[lang][key] !== undefined) return translations[lang][key];
+    if (betixExtraTranslations.en && betixExtraTranslations.en[key] !== undefined) return betixExtraTranslations.en[key];
     if (translations.en && translations.en[key] !== undefined) return translations.en[key];
     return key;
+}
+
+function categoryTranslationKey(category) {
+    const normalized = String(category || '').trim().toLowerCase();
+    const map = {concert:'concert', concerts:'concert', sport:'sport', sports:'sport', football:'sport', conference:'conference', training:'training', cinema:'cinema', festival:'festival', theatre:'theatre', theater:'theatre', dance:'dance', exhibition:'exhibition', gala:'gala', seminar:'seminar', formation:'formation', course:'formation'};
+    return map[normalized] || null;
+}
+function translateCategory(category) {
+    const key = categoryTranslationKey(category);
+    return key ? t(key) : String(category || '');
 }
 
 // ============================================================
@@ -2178,7 +2400,7 @@ function renderEventCard(event) {
 
     return '<div class="event-card-classic" data-id="' + event.id + '">' +
         '<div class="poster-wrapper-classic">' +
-            '<span class="category-badge-classic">' + escapeHtml(event.category) + '</span>' + (event.isDemo ? '<span class="event-demo-badge">' + t('demoEvent') + '</span>' : '') +
+            '<span class="category-badge-classic">' + escapeHtml(translateCategory(event.category)) + '</span>' + (event.isDemo ? '<span class="event-demo-badge">' + t('demoEvent') + '</span>' : '') +
             carouselHtml +
             imageCountHtml +
         '</div>' +
@@ -2190,7 +2412,7 @@ function renderEventCard(event) {
             '<div class="event-tickets-price-row">' + ticketsLabelHtml + priceRightHtml + '</div>' +
             '<div class="event-purchase-actions">' + buyButtonHtml +
             '<button type="button" class="btn-share-event" aria-label="Share event" title="Share event" onclick="event.stopPropagation(); shareEvent(\'' + String(event.id).replace(/'/g, '\\u0027') + '\')"><i class="fas fa-share-alt"></i></button></div>' +
-            '<div class="event-organizer-classic"><span class="org-icon"><i class="fas fa-user"></i></span> ' + t('by') + ' <button type="button" class="betix-profile-link" onclick="event.stopPropagation();openPublicProfile(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + escapeHtml(organizerDisplay) + '</button></div>' +
+            '<div class="event-organizer-classic"><span class="org-icon"><i class="fas fa-user"></i></span> ' + t('by') + ' <button type="button" class="betix-profile-link" onclick="event.stopPropagation();openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + escapeHtml(organizerDisplay) + '</button></div>' +
             (publishDateDisplay ? '<div class="event-publish-date"><i class="far fa-clock"></i> ' + publishDateDisplay : '') +
         '</div>' +
     '</div>';
@@ -2357,7 +2579,7 @@ function _openEventDetails(event) {
     content.innerHTML = '<div class="event-detail-header">' +
         '<button class="back-btn-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('back') + '"><i class="fas fa-arrow-left"></i></button>' +
         '<span class="detail-title">' + escapeHtml(event.title) + '</span>' +
-        '<span class="detail-category">' + escapeHtml(event.category) + '</span>' + (event.isDemo ? '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' : '') +
+        '<span class="detail-category">' + escapeHtml(translateCategory(event.category)) + '</span>' + (event.isDemo ? '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' : '') +
         '<button class="modal-close-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('close') + '"><i class="fas fa-times"></i></button>' +
     '</div>' +
     carouselHtml +
@@ -2388,7 +2610,7 @@ function _openEventDetails(event) {
             '<button type="button" class="event-follow-btn" id="followOrganizerBtn" onclick="toggleOrganizerFollow(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + t('followOrganizer') + '</button>' +
         '</div>' +
         '<div class="event-detail-meta">' +
-            '<button type="button" class="betix-profile-link" onclick="openPublicProfile(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
+            '<button type="button" class="betix-profile-link" onclick="openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
             '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
         '</div>' +
     '</div>' +
@@ -3902,6 +4124,42 @@ function updateUITranslations() {
     document.querySelectorAll('[data-betix-i18n-placeholder]').forEach(el => {
         el.placeholder = t(el.getAttribute('data-betix-i18n-placeholder'));
     });
+    // Translate event categories while preserving their stored values.
+    const categorySelect = document.getElementById('eventCategory');
+    if (categorySelect) Array.from(categorySelect.options).forEach(option => { if (!option.dataset.originalCategory) option.dataset.originalCategory = option.value || option.textContent; option.textContent = translateCategory(option.dataset.originalCategory); });
+    const categoryLabel = document.querySelector('#eventForm .form-group select#eventCategory')?.closest('.form-group')?.querySelector('label');
+    if (categoryLabel) categoryLabel.textContent = t('eventCategory');
+    const publishHeading = document.querySelector('#publishPage .events-title, #publishPage h2, #createEventPage h2');
+    if (publishHeading) publishHeading.textContent = t('publishEvent');
+    const quantityHeading = document.querySelector('.quantity-popup-header h3');
+    if (quantityHeading) quantityHeading.textContent = t('chooseQuantity');
+    const confirmHeading = document.querySelector('.confirm-purchase-header h3');
+    if (confirmHeading) confirmHeading.textContent = t('confirmPurchase');
+    const qtyPopup = document.querySelector('.quantity-popup');
+    if (qtyPopup) {
+        const rows = qtyPopup.querySelectorAll('.quantity-receipt .receipt-row span:first-child');
+        if (rows[0]) rows[0].textContent = t('subtotal');
+        if (rows[1]) rows[1].textContent = t('serviceFee');
+        if (rows[2]) rows[2].textContent = t('total');
+        const cancelBtn = qtyPopup.querySelector('.quantity-popup-footer .btn-secondary-modal'); if (cancelBtn) cancelBtn.textContent = t('cancel');
+        const confirmBtn = document.getElementById('confirmBuyBtn'); if (confirmBtn) confirmBtn.innerHTML = '<i class="fas fa-lock"></i> ' + t('confirmPurchase');
+    }
+    const confirmPopup = document.querySelector('.confirm-purchase-popup');
+    if (confirmPopup) {
+        const rows = confirmPopup.querySelectorAll('.confirm-purchase-receipt .receipt-row span:first-child');
+        if (rows[0]) rows[0].textContent = t('subtotal');
+        if (rows[1]) rows[1].textContent = t('serviceFee');
+        if (rows[2]) rows[2].textContent = t('total');
+        const buttons = confirmPopup.querySelectorAll('.confirm-purchase-footer button');
+        if (buttons[0]) buttons[0].textContent = t('cancel');
+        if (buttons[1]) buttons[1].textContent = t('confirmPurchase');
+    }
+    const chatBtn = document.getElementById('chatFloatBtn');
+    if (chatBtn) { chatBtn.setAttribute('aria-label', t('chatSupport')); chatBtn.setAttribute('title', t('chatSupport')); }
+    const chatInput = document.getElementById('chatInput'); if (chatInput) chatInput.placeholder = t('chatPlaceholder');
+    const chatSend = document.getElementById('chatSendBtn'); if (chatSend) chatSend.textContent = t('chatSend');
+    const chatLogo = document.querySelector('.chat-logo'); if (chatLogo) chatLogo.textContent = t('chatSupport');
+    const chatStatus = document.querySelector('.chat-status'); if (chatStatus) chatStatus.textContent = t('chatOnline');
     const footerTitles = document.querySelectorAll('.footer-col h4');
     if (footerTitles.length >= 3) {
         footerTitles[0].textContent = t('footerTitleInfo');
@@ -4217,6 +4475,60 @@ async function loadFollowingEvents() {
 
 
 
+function closeProfileActionMenu() {
+    const menu = document.getElementById('betixProfileActionMenu');
+    if (menu) menu.remove();
+}
+
+function openProfileActionMenu(anchor, memberId) {
+    const id = String(memberId || '').trim();
+    if (!id) return;
+    closeProfileActionMenu();
+    const menu = document.createElement('div');
+    menu.id = 'betixProfileActionMenu';
+    menu.className = 'betix-profile-action-menu';
+    menu.setAttribute('role', 'menu');
+    menu.innerHTML = `<button type="button" role="menuitem" onclick="reportPublicProfile(decodeURIComponent('${encodeURIComponent(id)}'))"><i class="fas fa-flag"></i><span>${escapeHtml(t('reportProfile'))}</span></button><button type="button" role="menuitem" onclick="closeProfileActionMenu();openPublicProfile(decodeURIComponent('${encodeURIComponent(id)}'))"><i class="fas fa-user"></i><span>${escapeHtml(t('viewProfile'))}</span></button>`;
+    document.body.appendChild(menu);
+    const rect = anchor.getBoundingClientRect();
+    const width = Math.min(230, window.innerWidth - 24);
+    menu.style.width = width + 'px';
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + 'px';
+    menu.style.top = Math.min(window.innerHeight - menu.offsetHeight - 12, rect.bottom + 8) + 'px';
+    const dismiss = (event) => {
+        if (!menu.contains(event.target) && event.target !== anchor) {
+            closeProfileActionMenu();
+            document.removeEventListener('click', dismiss, true);
+            document.removeEventListener('keydown', onKey);
+        }
+    };
+    const onKey = (event) => { if (event.key === 'Escape') { closeProfileActionMenu(); document.removeEventListener('click', dismiss, true); document.removeEventListener('keydown', onKey); } };
+    setTimeout(() => document.addEventListener('click', dismiss, true), 0);
+    document.addEventListener('keydown', onKey);
+}
+
+async function reportPublicProfile(memberId) {
+    closeProfileActionMenu();
+    const reporter = currentUser.piUid || currentUser.wallet;
+    if (!reporter) { showToast('Betix', t('followLogin'), 'warning'); return; }
+    const reason = window.prompt(t('reportProfilePrompt') + '\n1. ' + t('reportReasonSpam') + '\n2. ' + t('reportReasonAbuse') + '\n3. ' + t('reportReasonOther'), '1');
+    if (reason === null) return;
+    const reasons = { '1': 'spam', '2': 'abuse', '3': 'other' };
+    const selectedReason = reasons[String(reason).trim()] || 'other';
+    try {
+        const { error } = await supabaseClient.from('profile_reports').insert({
+            reporter_pi_uid: String(reporter),
+            reported_pi_uid: String(memberId),
+            reason: selectedReason
+        });
+        if (error) throw error;
+        showToast('Betix', t('reportProfileSubmitted'), 'success');
+    } catch (error) {
+        console.error('Profile report failed:', error);
+        showToast('Betix', t('reportProfileFailed'), 'error');
+    }
+}
+
 async function openPublicProfile(memberId) {
     const id = String(memberId || '').trim();
     if (!id) return;
@@ -4224,14 +4536,14 @@ async function openPublicProfile(memberId) {
     const modal = document.createElement('div');
     modal.id = 'betixPublicProfileModal';
     modal.className = 'betix-public-profile-backdrop';
-    modal.innerHTML = `<section class="betix-public-profile"><button class="betix-public-profile-close" onclick="closePublicProfile()">×</button><div class="betix-public-profile-cover"></div><div class="betix-public-profile-body"><p>Loading profile…</p></div></section>`;
+    modal.innerHTML = `<section class="betix-public-profile"><button class="betix-public-profile-close" onclick="closePublicProfile()">×</button><div class="betix-public-profile-cover"></div><div class="betix-public-profile-body"><p>${escapeHtml(t('loading'))}</p></div></section>`;
     modal.addEventListener('click', e => { if (e.target === modal) closePublicProfile(); });
     document.body.appendChild(modal);
     try {
         const {data: u, error: ue} = await supabaseClient.from('public_profiles')
             .select('pi_uid,username,first_name,last_name,country,created_at').eq('pi_uid', id).maybeSingle();
         if (ue) throw ue;
-        if (!u) throw new Error('Profile not found.');
+        if (!u) throw new Error(t('profileNotFound'));
         const [{data: followers,error:fe},{data: following,error:ge},{data: posts,error:pe}] = await Promise.all([
             supabaseClient.from('organizer_follows').select('follower_pi_uid').eq('organizer_pi_uid',id),
             supabaseClient.from('organizer_follows').select('organizer_pi_uid').eq('follower_pi_uid',id),
@@ -4256,15 +4568,15 @@ async function openPublicProfile(memberId) {
         const safeId = encodeURIComponent(id);
         modal.querySelector('.betix-public-profile-body').innerHTML =
             `<div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><h2>${escapeHtml(name)}</h2>` +
-            `<p class="betix-public-handle">@${escapeHtml(u.username || u.pi_uid)}</p><p class="betix-public-location">${escapeHtml(u.country || 'Betix member')}</p>` +
-            `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${(followers || []).length}</strong><span>Followers</span></button>` +
-            `<button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'following')"><strong>${(following || []).length}</strong><span>Following</span></button>` +
-            `<div><strong>${(posts || []).length}</strong><span>Events</span></div></div>` +
-            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? 'Following' : 'Follow'}</button>` : '') +
-            `<h3>Published events</h3><div class="betix-public-posts">${cards || '<p>No events published yet.</p>'}</div>`;
+            `<p class="betix-public-handle">@${escapeHtml(u.username || u.pi_uid)}</p><p class="betix-public-location">${escapeHtml(u.country || t('betixMember'))}</p>` +
+            `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${(followers || []).length}</strong><span>${escapeHtml(t('followers'))}</span></button>` +
+            `<button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'following')"><strong>${(following || []).length}</strong><span>${escapeHtml(t('following'))}</span></button>` +
+            `<div><strong>${(posts || []).length}</strong><span>${escapeHtml(t('events'))}</span></div></div>` +
+            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? t('following') : t('follow')}</button>` : '') +
+            `<h3>${escapeHtml(t('publishedEvents'))}</h3><div class="betix-public-posts">${cards || ('<p>' + escapeHtml(t('noPublishedEvents')) + '</p>')}</div>`;
     } catch (e) {
         console.error('Public profile error:', e);
-        modal.querySelector('.betix-public-profile-body').innerHTML = `<p class="betix-public-empty">${escapeHtml(e.message || 'Unable to load profile.')}</p>`;
+        modal.querySelector('.betix-public-profile-body').innerHTML = `<p class="betix-public-empty">${escapeHtml(e.message || t('profileLoadError'))}</p>`;
     }
 }
 function closePublicProfile() {
