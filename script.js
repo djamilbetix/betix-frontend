@@ -1003,9 +1003,6 @@ let currentLang = 'en';
 const betixLocaleCompletion = {"en": {"bio": "Bio", "editBio": "Edit bio", "saveBio": "Save bio", "bioPlaceholder": "Tell people about yourself...", "joinedBetix": "Joined Betix", "followers": "Followers", "following": "Following", "publishedEvents": "Published events", "demoEvent": "Demo Event", "concert": "Concert", "sport": "Sport", "conference": "Conference", "training": "Training", "cinema": "Cinema", "festival": "Festival", "theatre": "Theatre", "dance": "Dance", "exhibition": "Exhibition", "gala": "Gala", "seminar": "Seminar", "formation": "Course"}, "fr": {"bio": "Biographie", "editBio": "Modifier la bio", "saveBio": "Enregistrer la bio", "bioPlaceholder": "Présentez-vous en quelques mots...", "joinedBetix": "A rejoint Betix", "followers": "Abonnés", "following": "Abonnements", "publishedEvents": "Événements publiés", "demoEvent": "Événement démo", "concert": "Concert", "sport": "Sport", "conference": "Conférence", "training": "Formation", "cinema": "Cinéma", "festival": "Festival", "theatre": "Théâtre", "dance": "Danse", "exhibition": "Exposition", "gala": "Gala", "seminar": "Séminaire", "formation": "Cours"}, "es": {"bio": "Biografía", "editBio": "Editar biografía", "saveBio": "Guardar biografía", "bioPlaceholder": "Cuéntales algo sobre ti...", "joinedBetix": "Se unió a Betix", "followers": "Seguidores", "following": "Siguiendo", "publishedEvents": "Eventos publicados", "demoEvent": "Evento de demostración", "concert": "Concierto", "sport": "Deporte", "conference": "Conferencia", "training": "Formación", "cinema": "Cine", "festival": "Festival", "theatre": "Teatro", "dance": "Danza", "exhibition": "Exposición", "gala": "Gala", "seminar": "Seminario", "formation": "Curso"}, "pt": {"bio": "Biografia", "editBio": "Editar biografia", "saveBio": "Guardar biografia", "bioPlaceholder": "Conte um pouco sobre você...", "joinedBetix": "Entrou no Betix", "followers": "Seguidores", "following": "A seguir", "publishedEvents": "Eventos publicados", "demoEvent": "Evento de demonstração", "concert": "Concerto", "sport": "Desporto", "conference": "Conferência", "training": "Formação", "cinema": "Cinema", "festival": "Festival", "theatre": "Teatro", "dance": "Dança", "exhibition": "Exposição", "gala": "Gala", "seminar": "Seminário", "formation": "Curso"}, "de": {"bio": "Biografie", "editBio": "Biografie bearbeiten", "saveBio": "Biografie speichern", "bioPlaceholder": "Erzähle etwas über dich...", "joinedBetix": "Bei Betix seit", "followers": "Follower", "following": "Folge ich", "publishedEvents": "Veröffentlichte Events", "demoEvent": "Demo-Veranstaltung", "concert": "Konzert", "sport": "Sport", "conference": "Konferenz", "training": "Schulung", "cinema": "Kino", "festival": "Festival", "theatre": "Theater", "dance": "Tanz", "exhibition": "Ausstellung", "gala": "Gala", "seminar": "Seminar", "formation": "Kurs"}, "it": {"bio": "Biografia", "editBio": "Modifica biografia", "saveBio": "Salva biografia", "bioPlaceholder": "Racconta qualcosa di te...", "joinedBetix": "Iscritto a Betix", "followers": "Follower", "following": "Seguiti", "publishedEvents": "Eventi pubblicati", "demoEvent": "Evento demo", "concert": "Concerto", "sport": "Sport", "conference": "Conferenza", "training": "Formazione", "cinema": "Cinema", "festival": "Festival", "theatre": "Teatro", "dance": "Danza", "exhibition": "Mostra", "gala": "Gala", "seminar": "Seminario", "formation": "Corso"}, "id": {"bio": "Bio", "editBio": "Edit bio", "saveBio": "Simpan bio", "bioPlaceholder": "Ceritakan tentang diri Anda...", "joinedBetix": "Bergabung dengan Betix", "followers": "Pengikut", "following": "Mengikuti", "publishedEvents": "Acara yang diterbitkan", "demoEvent": "Acara Demo", "concert": "Konser", "sport": "Olahraga", "conference": "Konferensi", "training": "Pelatihan", "cinema": "Film", "festival": "Festival", "theatre": "Teater", "dance": "Tari", "exhibition": "Pameran", "gala": "Gala", "seminar": "Seminar", "formation": "Kursus"}, "zh": {"bio": "个人简介", "editBio": "编辑简介", "saveBio": "保存简介", "bioPlaceholder": "介绍一下你自己...", "joinedBetix": "加入 Betix 时间", "followers": "粉丝", "following": "关注", "publishedEvents": "已发布活动", "demoEvent": "演示活动", "concert": "音乐会", "sport": "体育", "conference": "会议", "training": "培训", "cinema": "电影", "festival": "节日", "theatre": "戏剧", "dance": "舞蹈", "exhibition": "展览", "gala": "晚会", "seminar": "研讨会", "formation": "课程"}, "ja": {"bio": "自己紹介", "editBio": "自己紹介を編集", "saveBio": "自己紹介を保存", "bioPlaceholder": "あなたについて紹介してください...", "joinedBetix": "Betix参加日", "followers": "フォロワー", "following": "フォロー中", "publishedEvents": "公開したイベント", "demoEvent": "デモイベント", "concert": "コンサート", "sport": "スポーツ", "conference": "会議", "training": "トレーニング", "cinema": "映画", "festival": "フェスティバル", "theatre": "演劇", "dance": "ダンス", "exhibition": "展示会", "gala": "ガラ", "seminar": "セミナー", "formation": "講座"}, "ko": {"bio": "소개", "editBio": "소개 수정", "saveBio": "소개 저장", "bioPlaceholder": "자신을 소개해 주세요...", "joinedBetix": "Betix 가입일", "followers": "팔로워", "following": "팔로잉", "publishedEvents": "게시한 이벤트", "demoEvent": "데모 이벤트", "concert": "콘서트", "sport": "스포츠", "conference": "컨퍼런스", "training": "교육", "cinema": "영화", "festival": "축제", "theatre": "연극", "dance": "댄스", "exhibition": "전시회", "gala": "갈라", "seminar": "세미나", "formation": "강좌"}, "ru": {"bio": "О себе", "editBio": "Изменить описание", "saveBio": "Сохранить описание", "bioPlaceholder": "Расскажите о себе...", "joinedBetix": "Дата регистрации в Betix", "followers": "Подписчики", "following": "Подписки", "publishedEvents": "Опубликованные события", "demoEvent": "Демо-событие", "concert": "Концерт", "sport": "Спорт", "conference": "Конференция", "training": "Обучение", "cinema": "Кино", "festival": "Фестиваль", "theatre": "Театр", "dance": "Танцы", "exhibition": "Выставка", "gala": "Гала", "seminar": "Семинар", "formation": "Курс"}, "ar": {"bio": "نبذة شخصية", "editBio": "تعديل النبذة", "saveBio": "حفظ النبذة", "bioPlaceholder": "عرّف الآخرين بنفسك...", "joinedBetix": "تاريخ الانضمام إلى Betix", "followers": "المتابعون", "following": "المتابَعون", "publishedEvents": "الفعاليات المنشورة", "demoEvent": "فعالية تجريبية", "concert": "حفلة موسيقية", "sport": "رياضة", "conference": "مؤتمر", "training": "تدريب", "cinema": "سينما", "festival": "مهرجان", "theatre": "مسرح", "dance": "رقص", "exhibition": "معرض", "gala": "حفل", "seminar": "ندوة", "formation": "دورة"}, "hi": {"bio": "परिचय", "editBio": "परिचय संपादित करें", "saveBio": "परिचय सहेजें", "bioPlaceholder": "अपने बारे में बताएं...", "joinedBetix": "Betix से जुड़ने की तारीख", "followers": "फ़ॉलोअर्स", "following": "फ़ॉलो कर रहे हैं", "publishedEvents": "प्रकाशित कार्यक्रम", "demoEvent": "डेमो इवेंट", "concert": "संगीत कार्यक्रम", "sport": "खेल", "conference": "सम्मेलन", "training": "प्रशिक्षण", "cinema": "सिनेमा", "festival": "महोत्सव", "theatre": "रंगमंच", "dance": "नृत्य", "exhibition": "प्रदर्शनी", "gala": "गाला", "seminar": "सेमिनार", "formation": "कोर्स"}};
 Object.keys(betixLocaleCompletion).forEach(lang => { betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixLocaleCompletion[lang]); });
 
-
-const betixProfileLabels = {"en": {"userName": "User name", "bioMax": "280 characters max", "myEvents": "My Events", "myTickets": "My Tickets", "history": "History", "rated": "Rated", "menu": "Menu"}, "fr": {"userName": "Nom d’utilisateur", "bioMax": "280 caractères maximum", "myEvents": "Mes événements", "myTickets": "Mes billets", "history": "Historique", "rated": "Évaluations", "menu": "Menu"}, "es": {"userName": "Nombre de usuario", "bioMax": "Máximo 280 caracteres", "myEvents": "Mis eventos", "myTickets": "Mis entradas", "history": "Historial", "rated": "Valorados", "menu": "Menú"}, "pt": {"userName": "Nome de usuário", "bioMax": "Máximo de 280 caracteres", "myEvents": "Meus eventos", "myTickets": "Meus bilhetes", "history": "Histórico", "rated": "Avaliados", "menu": "Menu"}, "de": {"userName": "Benutzername", "bioMax": "Maximal 280 Zeichen", "myEvents": "Meine Events", "myTickets": "Meine Tickets", "history": "Verlauf", "rated": "Bewertet", "menu": "Menü"}, "it": {"userName": "Nome utente", "bioMax": "Massimo 280 caratteri", "myEvents": "I miei eventi", "myTickets": "I miei biglietti", "history": "Cronologia", "rated": "Valutati", "menu": "Menu"}, "id": {"userName": "Nama pengguna", "bioMax": "Maksimal 280 karakter", "myEvents": "Acara saya", "myTickets": "Tiket saya", "history": "Riwayat", "rated": "Dinilai", "menu": "Menu"}, "zh": {"userName": "用户名", "bioMax": "最多 280 个字符", "myEvents": "我的活动", "myTickets": "我的门票", "history": "历史记录", "rated": "已评价", "menu": "菜单"}, "ja": {"userName": "ユーザー名", "bioMax": "最大280文字", "myEvents": "マイイベント", "myTickets": "マイチケット", "history": "履歴", "rated": "評価済み", "menu": "メニュー"}, "ko": {"userName": "사용자 이름", "bioMax": "최대 280자", "myEvents": "내 이벤트", "myTickets": "내 티켓", "history": "기록", "rated": "평가함", "menu": "메뉴"}, "ru": {"userName": "Имя пользователя", "bioMax": "Максимум 280 символов", "myEvents": "Мои события", "myTickets": "Мои билеты", "history": "История", "rated": "Оценено", "menu": "Меню"}, "ar": {"userName": "اسم المستخدم", "bioMax": "280 حرفًا كحد أقصى", "myEvents": "فعالياتي", "myTickets": "تذاكري", "history": "السجل", "rated": "تم التقييم", "menu": "القائمة"}, "hi": {"userName": "उपयोगकर्ता नाम", "bioMax": "अधिकतम 280 अक्षर", "myEvents": "मेरे कार्यक्रम", "myTickets": "मेरे टिकट", "history": "इतिहास", "rated": "रेट किए गए", "menu": "मेन्यू"}};
-Object.keys(betixProfileLabels).forEach(lang => { betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixProfileLabels[lang]); });
 function t(key) {
     const lang = currentLang || 'en';
     if (betixExtraTranslations[lang] && betixExtraTranslations[lang][key] !== undefined) return betixExtraTranslations[lang][key];
@@ -1015,32 +1012,14 @@ function t(key) {
     return key;
 }
 
-const BETIX_CATEGORY_LABELS = {
-  en:{concert:'Concert',sport:'Sport',conference:'Conference',training:'Training',cinema:'Cinema',festival:'Festival',theatre:'Theatre',dance:'Dance',exhibition:'Exhibition',gala:'Gala',seminar:'Seminar',formation:'Course'},
-  fr:{concert:'Concert',sport:'Sport',conference:'Conférence',training:'Formation',cinema:'Cinéma',festival:'Festival',theatre:'Théâtre',dance:'Danse',exhibition:'Exposition',gala:'Gala',seminar:'Séminaire',formation:'Cours'},
-  es:{concert:'Concierto',sport:'Deporte',conference:'Conferencia',training:'Formación',cinema:'Cine',festival:'Festival',theatre:'Teatro',dance:'Danza',exhibition:'Exposición',gala:'Gala',seminar:'Seminario',formation:'Curso'},
-  pt:{concert:'Concerto',sport:'Desporto',conference:'Conferência',training:'Formação',cinema:'Cinema',festival:'Festival',theatre:'Teatro',dance:'Dança',exhibition:'Exposição',gala:'Gala',seminar:'Seminário',formation:'Curso'},
-  de:{concert:'Konzert',sport:'Sport',conference:'Konferenz',training:'Schulung',cinema:'Kino',festival:'Festival',theatre:'Theater',dance:'Tanz',exhibition:'Ausstellung',gala:'Gala',seminar:'Seminar',formation:'Kurs'},
-  it:{concert:'Concerto',sport:'Sport',conference:'Conferenza',training:'Formazione',cinema:'Cinema',festival:'Festival',theatre:'Teatro',dance:'Danza',exhibition:'Mostra',gala:'Gala',seminar:'Seminario',formation:'Corso'},
-  id:{concert:'Konser',sport:'Olahraga',conference:'Konferensi',training:'Pelatihan',cinema:'Film',festival:'Festival',theatre:'Teater',dance:'Tari',exhibition:'Pameran',gala:'Gala',seminar:'Seminar',formation:'Kursus'},
-  zh:{concert:'音乐会',sport:'体育',conference:'会议',training:'培训',cinema:'电影',festival:'节日',theatre:'戏剧',dance:'舞蹈',exhibition:'展览',gala:'晚会',seminar:'研讨会',formation:'课程'},
-  ja:{concert:'コンサート',sport:'スポーツ',conference:'会議',training:'研修',cinema:'映画',festival:'フェスティバル',theatre:'演劇',dance:'ダンス',exhibition:'展示会',gala:'ガラ',seminar:'セミナー',formation:'コース'},
-  ko:{concert:'콘서트',sport:'스포츠',conference:'회의',training:'교육',cinema:'영화',festival:'축제',theatre:'연극',dance:'댄스',exhibition:'전시회',gala:'갈라',seminar:'세미나',formation:'강좌'},
-  ru:{concert:'Концерт',sport:'Спорт',conference:'Конференция',training:'Обучение',cinema:'Кино',festival:'Фестиваль',theatre:'Театр',dance:'Танцы',exhibition:'Выставка',gala:'Гала-вечер',seminar:'Семинар',formation:'Курс'},
-  ar:{concert:'حفل موسيقي',sport:'رياضة',conference:'مؤتمر',training:'تدريب',cinema:'سينما',festival:'مهرجان',theatre:'مسرح',dance:'رقص',exhibition:'معرض',gala:'حفل',seminar:'ندوة',formation:'دورة'},
-  hi:{concert:'संगीत कार्यक्रम',sport:'खेल',conference:'सम्मेलन',training:'प्रशिक्षण',cinema:'सिनेमा',festival:'महोत्सव',theatre:'थिएटर',dance:'नृत्य',exhibition:'प्रदर्शनी',gala:'गाला',seminar:'सेमिनार',formation:'पाठ्यक्रम'}
-};
 function categoryTranslationKey(category) {
     const normalized = String(category || '').trim().toLowerCase();
-    const map = {concert:'concert',concerts:'concert',music:'concert',sport:'sport',sports:'sport',football:'sport',conference:'conference',conferences:'conference',training:'training',cinema:'cinema',movie:'cinema',festival:'festival',theatre:'theatre',theater:'theatre',dance:'dance',exhibition:'exhibition',gala:'gala',seminar:'seminar',formation:'formation',course:'formation'};
+    const map = {concert:'concert', concerts:'concert', sport:'sport', sports:'sport', football:'sport', conference:'conference', training:'training', cinema:'cinema', festival:'festival', theatre:'theatre', theater:'theatre', dance:'dance', exhibition:'exhibition', gala:'gala', seminar:'seminar', formation:'formation', course:'formation'};
     return map[normalized] || null;
 }
 function translateCategory(category) {
     const key = categoryTranslationKey(category);
-    if (!key) return String(category || '');
-    const lang = String(currentLang || 'en').toLowerCase().split('-')[0];
-    return (BETIX_CATEGORY_LABELS[lang] && BETIX_CATEGORY_LABELS[lang][key]) ||
-           (BETIX_CATEGORY_LABELS.en[key]) || String(category || '');
+    return key ? t(key) : String(category || '');
 }
 
 // ============================================================
@@ -2495,7 +2474,6 @@ function handleEventCardClick(e) {
 function renderEventsByCategory() {
     const container = document.getElementById('eventsByCategory');
     if (!container) return;
-
     const filtered = events.filter(e => {
         if (isEventPast(e) || e.status === 'cancelled') return false;
         const title = String(e.title || '').toLowerCase();
@@ -2505,33 +2483,15 @@ function renderEventsByCategory() {
         const matchSearch = title.includes(searchQuery) || location.includes(searchQuery);
         return matchCategory && matchCountry && matchSearch;
     });
-
-    if (filtered.length === 0) {
-        container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--gray);">' + t('noEvents') + '</p>';
-        return;
-    }
-
-    // Keep category order predictable, then sort each category by event date.
-    // A single grid prevents isolated category sections from leaving large empty columns.
-    const categoryOrder = ['Concert','Sport','Conference','Training','Cinema','Festival','Theatre','Dance','Exhibition','Gala','Seminar','Formation'];
-    const sorted = filtered.slice().sort((a, b) => {
-        const ai = categoryOrder.indexOf(a.category);
-        const bi = categoryOrder.indexOf(b.category);
-        const categoryDiff = (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
-        if (categoryDiff !== 0) return categoryDiff;
-        return new Date(a.date || 0) - new Date(b.date || 0);
-    });
-
-    container.innerHTML = '<div class="events-grid-centered">' +
-        sorted.map(event => renderEventCard(event)).join('') +
-        '</div>';
-
-    container.removeEventListener('click', handleEventCardClick);
-    container.addEventListener('click', handleEventCardClick);
-    setTimeout(() => {
-        applyStaggeredAnimation('#eventsByCategory .events-grid-centered');
-        initCarouselIndicators();
-    }, 50);
+    if (filtered.length === 0) { container.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--gray);">' + t('noEvents') + '</p>'; return; }
+    const cats = ['Concert','Sport','Conference','Training','Cinema','Festival','Theatre','Dance','Exhibition','Gala','Seminar','Formation'];
+    let html = '';
+    if (currentFilter !== 'All') {
+        html = '<div class="category-section"><div class="events-grid-centered">'; filtered.forEach(e => html += renderEventCard(e)); html += '</div></div>';
+    } else cats.forEach(cat => { const catEvents = filtered.filter(e => e.category === cat); if (catEvents.length) { html += '<div class="category-section"><div class="category-header">' + cat + '</div><div class="events-grid-centered">'; catEvents.forEach(e => html += renderEventCard(e)); html += '</div></div>'; } });
+    container.innerHTML = html;
+    container.removeEventListener('click', handleEventCardClick); container.addEventListener('click', handleEventCardClick);
+    setTimeout(() => { applyStaggeredAnimation('#eventsByCategory .events-grid-centered'); initCarouselIndicators(); }, 50);
 }
 
 // ============================================================
@@ -2648,6 +2608,10 @@ function _openEventDetails(event) {
             '</div>' +
         '</div>' +
         (event.conditions ? '<div class="event-detail-conditions"><h4>' + t('conditions') + '</h4>' + conditionsHtml + '</div>' : '') +
+        '<div class="event-follow-panel" data-organizer="' + escapeHtml(event.organizerPiUid || event.organizer || '') + '">' +
+            '<div class="event-follow-meta"><strong>' + escapeHtml(organizerDisplay) + '</strong><span id="organizerBookingCount">' + t('organizerBookings') + ': ' + getOrganizerBookingCount(event.organizerPiUid || event.organizer) + '</span><span id="organizerFollowerCount"> </span></div>' +
+            '<button type="button" class="event-follow-btn" id="followOrganizerBtn" onclick="toggleOrganizerFollow(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + t('followOrganizer') + '</button>' +
+        '</div>' +
         '<div class="event-detail-meta">' +
             '<button type="button" class="betix-profile-link" onclick="openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
             '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
@@ -2665,6 +2629,7 @@ function _openEventDetails(event) {
     modal.classList.add('show');
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    loadOrganizerFollowState(event.organizerPiUid || event.organizer || '');
     setTimeout(() => { const body = document.querySelector('.event-detail-body'); if (body) body.scrollTop = 0; }, 100);
 
     const track = document.getElementById('track-detail-' + event.id);
@@ -3684,7 +3649,6 @@ async function connectToPi() {
                 const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
                 if (auth && auth.user) {
                     piUser = auth.user;
-                    currentUser.username = piUser.username;
                     currentUser.wallet = piUser.username;
                     currentUser.piUid = piUser.username;
                     currentUser.name = piUser.username;
@@ -4147,16 +4111,6 @@ function updateUITranslations() {
     document.querySelector('#navMenu span') && (document.querySelector('#navMenu span').textContent = 'Menu');
     const backLabel = document.querySelector('.back-btn .back-btn-label');
     if (backLabel) backLabel.textContent = t('back');
-    const profileUsernameLabel = document.getElementById('profileUsernameLabel');
-    if (profileUsernameLabel) profileUsernameLabel.textContent = t('userName');
-    const ownBioLabel = document.getElementById('betixOwnBioLabel');
-    if (ownBioLabel) ownBioLabel.textContent = t('bio');
-    const ownBioField = document.getElementById('betixOwnBio');
-    if (ownBioField) ownBioField.placeholder = t('bioPlaceholder');
-    const ownBioSave = document.getElementById('betixSaveBioBtn');
-    if (ownBioSave) ownBioSave.textContent = t('saveBio');
-    const ownBioMax = document.querySelector('.betix-bio-editor-footer small');
-    if (ownBioMax) ownBioMax.textContent = t('bioMax');
     const setText = (selector, key) => {
         document.querySelectorAll(selector).forEach(el => { el.textContent = t(key); });
     };
@@ -4174,7 +4128,6 @@ function updateUITranslations() {
     document.querySelectorAll('[data-betix-i18n-placeholder]').forEach(el => {
         el.placeholder = t(el.getAttribute('data-betix-i18n-placeholder'));
     });
-    if (typeof initFilters === 'function') initFilters();
     // Translate event categories while preserving their stored values.
     const categorySelect = document.getElementById('eventCategory');
     if (categorySelect) Array.from(categorySelect.options).forEach(option => { if (!option.dataset.originalCategory) option.dataset.originalCategory = option.value || option.textContent; option.textContent = translateCategory(option.dataset.originalCategory); });
@@ -5007,7 +4960,7 @@ function initFilters() {
     const cats = ['All', 'Concert', 'Sport', 'Conference', 'Training', 'Cinema', 'Festival', 'Theatre', 'Dance', 'Exhibition', 'Gala', 'Seminar', 'Formation'];
     const container = document.getElementById('filtersContainer');
     if (!container) return;
-    container.innerHTML = cats.map(c => '<div class="filter-chip ' + (c === currentFilter ? 'active' : '') + '" data-category="' + c + '">' + (c === 'All' ? t('all') : translateCategory(c)) + '</div>').join('');
+    container.innerHTML = cats.map(c => '<div class="filter-chip ' + (c === currentFilter ? 'active' : '') + '" data-category="' + c + '">' + (c === 'All' ? t('all') : c) + '</div>').join('');
     document.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', function() { currentFilter = this.dataset.category; initFilters(); renderEventsByCategory(); }));
 }
 
@@ -5017,7 +4970,7 @@ function updateUserInfo() {
     document.getElementById('profileNameDisplay') && (document.getElementById('profileNameDisplay').textContent = displayName);
     document.getElementById('sidebarWallet') && (document.getElementById('sidebarWallet').textContent = currentUser.wallet ? 'Connected' : t('notConnected'));
     document.getElementById('sidebarAvatarText') && (document.getElementById('sidebarAvatarText').textContent = (displayName || 'U')[0].toUpperCase());
-    document.getElementById('profileWalletDisplay') && (document.getElementById('profileWalletDisplay').textContent = currentUser.username || (piUser && piUser.username) || currentUser.wallet || t('notConnected'));
+    document.getElementById('profileWalletDisplay') && (document.getElementById('profileWalletDisplay').textContent = currentUser.wallet || t('notConnected'));
     document.getElementById('memberSince') && (document.getElementById('memberSince').textContent = currentUser.memberSince || '2026');
     updateConnectButtons();
     updateSidebarNotifBadge();
@@ -5542,7 +5495,7 @@ async function initApp() {
     try {
         showEventSkeletons(6);
         const savedUser = localStorage.getItem('betix_user');
-        if (savedUser) try { const userData = JSON.parse(savedUser); if (userData.wallet || userData.piUid) { currentUser = userData; piUser = { username: userData.username || userData.wallet || userData.piUid }; currentUser.username = piUser.username; } } catch(e) {}
+        if (savedUser) try { const userData = JSON.parse(savedUser); if (userData.wallet || userData.piUid) { currentUser = userData; piUser = { username: userData.wallet || userData.piUid }; } } catch(e) {}
         
         const localProfile = loadLocalProfile();
         Object.keys(localProfile).forEach(key => {
