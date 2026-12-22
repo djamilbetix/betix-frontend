@@ -6374,3 +6374,67 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
   .event-detail-header .detail-title{margin:0 2px;text-align:left}
   .event-detail-grid{grid-template-columns:1fr 1fr;gap:14px 12px;padding:14px}
 }
+
+/* BETIX EVENT DETAIL — spacious desktop layout and clean mobile header */
+.event-detail-modal .modal-content{
+  width:min(1000px,96vw);max-width:1000px;max-height:94vh;padding:0;
+  border-radius:22px;overflow:hidden;display:flex;flex-direction:column;
+}
+.event-detail-header{
+  display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:14px;
+  padding:18px 24px;background:linear-gradient(120deg,#0b1f5c,#1c315c);
+}
+.event-detail-header-actions{display:flex;flex-direction:column;gap:8px;align-items:center}
+.event-detail-heading{min-width:0;display:flex;flex-direction:column;gap:10px}
+.event-detail-header .detail-title{
+  display:block;min-width:0;margin:0;text-align:left;white-space:normal;overflow:visible;
+  overflow-wrap:anywhere;text-overflow:clip;font-size:clamp(1.15rem,2.4vw,1.8rem);line-height:1.2;font-weight:850;
+}
+.event-detail-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.event-detail-header .detail-category{font-size:.72rem;padding:6px 12px}
+.event-detail-header .event-demo-badge{margin:0!important;white-space:nowrap}
+.event-detail-modal .event-carousel-wrapper{
+  width:100%;height:clamp(280px,55vh,560px);min-height:280px;max-height:560px;
+  background:#080f22;display:block;
+}
+.event-detail-modal .event-carousel{height:100%;width:100%;}
+.event-detail-modal .carousel-track,.event-detail-modal .carousel-slide{height:100%;}
+.event-detail-modal .carousel-slide img{
+  width:100%;height:100%;object-fit:contain;object-position:center;background:#080f22;
+}
+.event-detail-modal .carousel-dots{bottom:16px;z-index:4}
+.event-detail-modal .carousel-counter{bottom:14px;right:16px;z-index:4}
+.event-detail-body{max-height:none;min-height:0;overflow-y:auto;padding:24px clamp(18px,4vw,42px) 20px;flex:1}
+.event-detail-grid{gap:18px 26px;padding:22px;border-radius:16px}
+.event-detail-grid .grid-item{font-size:.98rem}
+.event-detail-grid .detail-field-label{font-size:.76rem;letter-spacing:.06em}
+.event-detail-grid .detail-field-value{font-size:1rem;line-height:1.45}
+.event-detail-footer{padding:14px clamp(18px,4vw,42px);background:#fff;border-top:1px solid #e8edf4;}
+.event-detail-footer .detail-buy-btn{max-width:520px;display:block;margin:0 auto;border-radius:13px;padding:15px 20px}
+.betix-event-image-viewer{position:fixed;inset:0;z-index:100500;background:rgba(3,8,20,.96);display:none;align-items:center;justify-content:center;padding:56px 64px 72px}
+.betix-event-image-viewer.is-open{display:flex}
+.betix-gallery-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 16px 60px rgba(0,0,0,.35)}
+.betix-event-image-viewer button{position:absolute;border:0;border-radius:50%;width:48px;height:48px;background:rgba(255,255,255,.16);color:#fff;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.betix-event-image-viewer button:hover{background:rgba(255,255,255,.28)}
+.betix-event-image-viewer .betix-gallery-close{top:18px;right:18px}
+.betix-event-image-viewer .betix-gallery-prev{left:16px;top:50%;transform:translateY(-50%)}
+.betix-event-image-viewer .betix-gallery-next{right:16px;top:50%;transform:translateY(-50%)}
+.betix-gallery-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(255,255,255,.14);padding:7px 14px;border-radius:20px;font-size:.9rem;font-weight:700}
+@media(max-width:600px){
+ .event-detail-modal .modal-content{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0}
+ .event-detail-header{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:14px 12px}
+ .event-detail-header-actions{gap:7px}
+ .event-detail-header .back-btn-detail,.event-detail-header .modal-close-detail{width:34px;height:34px;flex:0 0 34px}
+ .event-detail-header .detail-title{font-size:1.12rem;line-height:1.25}
+ .event-detail-tags{gap:6px}
+ .event-detail-header .detail-category{font-size:.65rem;padding:5px 9px}
+ .event-detail-modal .event-carousel-wrapper{height:42vh;min-height:260px;max-height:440px}
+ .event-detail-body{padding:18px 14px 16px}
+ .event-detail-grid{grid-template-columns:1fr 1fr;gap:16px 12px;padding:15px}
+ .event-detail-grid .detail-field-value{font-size:.9rem}
+ .event-detail-footer{padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+ .betix-event-image-viewer{padding:58px 12px 72px}
+ .betix-event-image-viewer button{width:42px;height:42px}
+ .betix-event-image-viewer .betix-gallery-prev{left:8px}
+ .betix-event-image-viewer .betix-gallery-next{right:8px}
+}
