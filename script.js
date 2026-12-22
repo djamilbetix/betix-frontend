@@ -2645,10 +2645,6 @@ function _openEventDetails(event) {
             '</div>' +
         '</div>' +
         (event.conditions ? '<div class="event-detail-conditions"><h4>' + t('conditions') + '</h4>' + conditionsHtml + '</div>' : '') +
-        '<div class="event-follow-panel" data-organizer="' + escapeHtml(event.organizerPiUid || event.organizer || '') + '">' +
-            '<div class="event-follow-meta"><strong>' + escapeHtml(organizerDisplay) + '</strong><span id="organizerBookingCount">' + t('organizerBookings') + ': ' + getOrganizerBookingCount(event.organizerPiUid || event.organizer) + '</span><span id="organizerFollowerCount"> </span></div>' +
-            '<button type="button" class="event-follow-btn" id="followOrganizerBtn" onclick="toggleOrganizerFollow(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + t('followOrganizer') + '</button>' +
-        '</div>' +
         '<div class="event-detail-meta">' +
             '<button type="button" class="betix-profile-link" onclick="openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
             '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
@@ -2666,7 +2662,6 @@ function _openEventDetails(event) {
     modal.classList.add('show');
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
-    loadOrganizerFollowState(event.organizerPiUid || event.organizer || '');
     setTimeout(() => { const body = document.querySelector('.event-detail-body'); if (body) body.scrollTop = 0; }, 100);
 
     const track = document.getElementById('track-detail-' + event.id);
