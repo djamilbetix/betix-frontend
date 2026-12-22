@@ -2369,19 +2369,6 @@ function renderEventCard(event) {
     if (organizerDisplay.length > 20) organizerDisplay = organizerDisplay.substring(0, 18) + '...';
     if (!organizerDisplay.startsWith('@')) organizerDisplay = '@' + organizerDisplay;
 
-    let publishDateDisplay = '';
-    if (event.createdAt) {
-        const pd = new Date(event.createdAt), now = new Date();
-        const diffMs = now - pd, diffMins = Math.floor(diffMs / 60000), diffHours = Math.floor(diffMs / 3600000), diffDays = Math.floor(diffMs / 86400000), diffWeeks = Math.floor(diffDays / 7), diffMonths = Math.floor(diffDays / 30), diffYears = Math.floor(diffDays / 365);
-        if (diffMins < 1) publishDateDisplay = 'Just now';
-        else if (diffMins < 60) publishDateDisplay = diffMins + ' min ago';
-        else if (diffHours < 24) publishDateDisplay = diffHours + ' h ago';
-        else if (diffDays < 7) publishDateDisplay = diffDays + ' d ago';
-        else if (diffWeeks < 4) publishDateDisplay = diffWeeks + ' w ago';
-        else if (diffMonths < 12) publishDateDisplay = diffMonths + ' month ago';
-        else publishDateDisplay = pd.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-    }
-
     const ratingStars = Array.from({ length: 5 }, (_, i) => i < Math.floor(avgRating) ? '★' : '☆').join('');
     const ratingDisplay = ratings.filter(r => r.eventId === event.id).length > 0 ? '<span class="stars">' + ratingStars + '</span> ' + avgRating.toFixed(1) + ' (' + ratings.filter(r => r.eventId === event.id).length + ')' : '';
     const remainingTickets = event.standardLeft !== undefined ? event.standardLeft : (event.standardSeats || 0);
@@ -2431,7 +2418,6 @@ function renderEventCard(event) {
             '<div class="event-purchase-actions">' + buyButtonHtml +
             '<button type="button" class="btn-share-event" aria-label="Share event" title="Share event" onclick="event.stopPropagation(); shareEvent(\'' + String(event.id).replace(/'/g, '\\u0027') + '\')"><i class="fas fa-share-alt"></i></button></div>' +
             '<div class="event-organizer-classic"><span class="org-icon"><i class="fas fa-user"></i></span> ' + t('by') + ' <button type="button" class="betix-profile-link" onclick="event.stopPropagation();openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + escapeHtml(organizerDisplay) + '</button></div>' +
-            (publishDateDisplay ? '<div class="event-publish-date"><i class="far fa-clock"></i> ' + publishDateDisplay : '') +
         '</div>' +
     '</div>';
 }
@@ -2604,10 +2590,10 @@ function _openEventDetails(event) {
     '<div class="event-detail-body">' +
         (event.description ? '<div class="event-detail-about"><p>' + escapeHtml(event.description) + '</p></div>' : '') +
         '<div class="event-detail-grid">' +
-            '<div class="grid-item"><i class="fas fa-map-marker-alt"></i> ' + countryFlag + ' ' + escapeHtml(countryDisplay) + (event.location ? ', ' + escapeHtml(event.location) : '') + '</div>' +
-            '<div class="grid-item"><i class="fas fa-calendar-day"></i> ' + dateFormatted + '</div>' +
-            '<div class="grid-item"><i class="fas fa-clock"></i> ' + timeFormatted + '</div>' +
-            (durationDisplay ? '<div class="grid-item"><i class="fas fa-hourglass-half"></i> ' + durationDisplay + '</div>' : '') +
+            '<div class="grid-item"><span class="detail-field-label">' + t('location') + '</span><span class="detail-field-value"><i class="fas fa-map-marker-alt"></i> ' + countryFlag + ' ' + escapeHtml(countryDisplay) + (event.location ? ', ' + escapeHtml(event.location) : '') + '</span></div>' +
+            '<div class="grid-item"><span class="detail-field-label">' + t('dateTime') + '</span><span class="detail-field-value"><i class="fas fa-calendar-day"></i> ' + dateFormatted + '</span></div>' +
+            '<div class="grid-item"><span class="detail-field-label">Time</span><span class="detail-field-value"><i class="fas fa-clock"></i> ' + timeFormatted + '</span></div>' +
+            (durationDisplay ? '<div class="grid-item"><span class="detail-field-label">' + t('duration') + '</span><span class="detail-field-value"><i class="fas fa-hourglass-half"></i> ' + durationDisplay + '</span></div>' : '') +
             '<div class="grid-item">' +
                 '<span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
                     '<span class="price-label-badge" style="background:#0B1F5C; color:white; padding:1px 8px; border-radius:12px; font-weight:700; font-size:0.6rem;">Price</span>' +
@@ -2625,7 +2611,6 @@ function _openEventDetails(event) {
         (event.conditions ? '<div class="event-detail-conditions"><h4>' + t('conditions') + '</h4>' + conditionsHtml + '</div>' : '') +
         '<div class="event-detail-meta">' +
             '<button type="button" class="betix-profile-link" onclick="openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
-            '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
         '</div>' +
     '</div>' +
     '<div class="event-detail-footer">' +
@@ -4602,13 +4587,13 @@ async function openPublicProfile(memberId) {
         }).join('');
         const safeId = encodeURIComponent(id);
         modal.querySelector('.betix-public-profile-body').innerHTML =
-            `<div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><h2>${escapeHtml(name)}</h2>` +
-            `<p class="betix-public-handle">@${escapeHtml(u.username || u.pi_uid)}</p><p class="betix-public-location">${escapeHtml(u.country || t('betixMember'))}</p>` +
+            `<div class="betix-public-profile-top"><div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><div class="betix-public-identity"><h2>${escapeHtml(name)}</h2><p class="betix-public-handle">@${escapeHtml(u.username || u.pi_uid)}</p></div>` +
+            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? t('following') : t('follow')}</button>` : '') +
+            `</div><p class="betix-public-location">${escapeHtml(u.country || t('betixMember'))}</p>` +
             `<section class="betix-public-bio"><h3>${escapeHtml(t('bio'))}</h3><p>${escapeHtml(profileBio || t('bioPlaceholder'))}</p>${joinedText ? `<small>${escapeHtml(t('joinedBetix'))}: ${escapeHtml(joinedText)}</small>` : ''}</section>` +
             `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${(followers || []).length}</strong><span>${escapeHtml(t('followers'))}</span></button>` +
             `<button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'following')"><strong>${(following || []).length}</strong><span>${escapeHtml(t('following'))}</span></button>` +
             `<div><strong>${(posts || []).length}</strong><span>${escapeHtml(t('events'))}</span></div></div>` +
-            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? t('following') : t('follow')}</button>` : '') +
             `<h3>${escapeHtml(t('publishedEvents'))}</h3><div class="betix-public-posts">${cards || ('<p>' + escapeHtml(t('noPublishedEvents')) + '</p>')}</div>`;
     } catch (e) {
         console.error('Public profile error:', e);
