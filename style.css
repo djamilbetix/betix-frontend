@@ -6309,3 +6309,58 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
 .betix-public-bio h3{margin:0 0 7px;font-size:1rem;color:#15275e}
 .betix-public-bio p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#30394a}
 .betix-public-bio small{color:#6b7280}
+
+
+/* BETIX PC GRID FIX — all category cards share one aligned grid */
+@media (min-width: 992px) {
+  #eventsByCategory {
+    display:block !important;
+    width:100% !important;
+    max-width:1500px !important;
+    margin:0 auto !important;
+    padding:0 28px 36px !important;
+    box-sizing:border-box !important;
+    overflow:visible !important;
+  }
+  #eventsByCategory > .events-grid-centered {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+    justify-content:stretch !important;
+    gap:24px !important;
+    width:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+  #eventsByCategory .event-card-classic {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:none !important;
+    height:100% !important;
+    margin:0 !important;
+    justify-self:stretch !important;
+    align-self:stretch !important;
+  }
+}
+@media (min-width:1500px) {
+  #eventsByCategory > .events-grid-centered {
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:26px !important;
+  }
+}
+@media (min-width:768px) and (max-width:991px) {
+  #eventsByCategory > .events-grid-centered {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:20px !important;
+  }
+}
+@media (max-width:767px) {
+  #eventsByCategory > .events-grid-centered {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:16px !important;
+  }
+}
