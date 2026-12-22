@@ -2581,10 +2581,13 @@ function _openEventDetails(event) {
     }
 
     content.innerHTML = '<div class="event-detail-header">' +
-        '<button class="back-btn-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('back') + '"><i class="fas fa-arrow-left"></i></button>' +
-        '<span class="detail-title">' + escapeHtml(event.title) + '</span>' +
-        '<span class="detail-category">' + escapeHtml(translateCategory(event.category)) + '</span>' + (event.isDemo ? '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' : '') +
-        '<button class="modal-close-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('close') + '"><i class="fas fa-times"></i></button>' +
+        '<div class="event-detail-header-actions">' +
+          '<button class="back-btn-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('back') + '"><i class="fas fa-arrow-left"></i></button>' +
+          '<button class="modal-close-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('close') + '"><i class="fas fa-times"></i></button>' +
+        '</div>' +
+        '<div class="event-detail-heading"><h2 class="detail-title">' + escapeHtml(event.title) + '</h2>' +
+          '<div class="event-detail-tags"><span class="detail-category">' + escapeHtml(translateCategory(event.category)) + '</span>' + (event.isDemo ? '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' : '') + '</div>' +
+        '</div>' +
     '</div>' +
     carouselHtml +
     '<div class="event-detail-body">' +
@@ -2641,8 +2644,66 @@ function _openEventDetails(event) {
         };
         track._scrollHandler = handler;
         track.addEventListener('scroll', handler);
+        track.querySelectorAll('.carousel-slide img').forEach((img, index) => {
+            img.style.pointerEvents = 'auto';
+            img.style.cursor = 'zoom-in';
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', 'View image ' + (index + 1) + ' of ' + images.length);
+            img.addEventListener('click', () => openEventImageViewer(images, index));
+        });
         setTimeout(() => updateCarouselIndicators(track), 100);
     }
+}
+
+// Full-screen event photo viewer. Every image attached to the publication is navigable.
+let eventImageViewerIndex = 0;
+let eventImageViewerItems = [];
+function openEventImageViewer(items, startIndex) {
+    eventImageViewerItems = Array.isArray(items) ? items.filter(Boolean) : [];
+    if (!eventImageViewerItems.length) return;
+    eventImageViewerIndex = Math.max(0, Math.min(Number(startIndex) || 0, eventImageViewerItems.length - 1));
+    let viewer = document.getElementById('betixEventImageViewer');
+    if (!viewer) {
+        viewer = document.createElement('div');
+        viewer.id = 'betixEventImageViewer';
+        viewer.className = 'betix-event-image-viewer';
+        viewer.innerHTML = '<button type="button" class="betix-gallery-close" aria-label="Close"><i class="fas fa-times"></i></button>' +
+          '<button type="button" class="betix-gallery-prev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>' +
+          '<img class="betix-gallery-image" alt="Event photo">' +
+          '<button type="button" class="betix-gallery-next" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>' +
+          '<div class="betix-gallery-counter"></div>';
+        document.body.appendChild(viewer);
+        viewer.querySelector('.betix-gallery-close').addEventListener('click', closeEventImageViewer);
+        viewer.querySelector('.betix-gallery-prev').addEventListener('click', () => stepEventImageViewer(-1));
+        viewer.querySelector('.betix-gallery-next').addEventListener('click', () => stepEventImageViewer(1));
+        viewer.addEventListener('click', e => { if (e.target === viewer) closeEventImageViewer(); });
+    }
+    updateEventImageViewer();
+    viewer.classList.add('is-open');
+    document.addEventListener('keydown', handleEventImageViewerKeydown);
+}
+function updateEventImageViewer() {
+    const viewer = document.getElementById('betixEventImageViewer');
+    if (!viewer || !eventImageViewerItems.length) return;
+    viewer.querySelector('.betix-gallery-image').src = eventImageViewerItems[eventImageViewerIndex];
+    viewer.querySelector('.betix-gallery-counter').textContent = (eventImageViewerIndex + 1) + ' / ' + eventImageViewerItems.length;
+    viewer.querySelector('.betix-gallery-prev').hidden = eventImageViewerItems.length < 2;
+    viewer.querySelector('.betix-gallery-next').hidden = eventImageViewerItems.length < 2;
+}
+function stepEventImageViewer(direction) {
+    if (!eventImageViewerItems.length) return;
+    eventImageViewerIndex = (eventImageViewerIndex + direction + eventImageViewerItems.length) % eventImageViewerItems.length;
+    updateEventImageViewer();
+}
+function closeEventImageViewer() {
+    const viewer = document.getElementById('betixEventImageViewer');
+    if (viewer) viewer.classList.remove('is-open');
+    document.removeEventListener('keydown', handleEventImageViewerKeydown);
+}
+function handleEventImageViewerKeydown(e) {
+    if (e.key === 'Escape') closeEventImageViewer();
+    if (e.key === 'ArrowLeft') stepEventImageViewer(-1);
+    if (e.key === 'ArrowRight') stepEventImageViewer(1);
 }
 
 // ============================================================
@@ -4543,63 +4604,103 @@ async function reportPublicProfile(memberId) {
 }
 
 async function openPublicProfile(memberId) {
-    const id = String(memberId || '').trim();
-    if (!id) return;
+    const requestedId = String(memberId || '').trim();
+    if (!requestedId) {
+        showToast('Betix', t('profileNotFound'), 'warning');
+        return;
+    }
     closePublicProfile();
     const modal = document.createElement('div');
     modal.id = 'betixPublicProfileModal';
     modal.className = 'betix-public-profile-backdrop';
-    modal.innerHTML = `<section class="betix-public-profile"><button class="betix-public-profile-close" onclick="closePublicProfile()">×</button><div class="betix-public-profile-cover"></div><div class="betix-public-profile-body"><p>${escapeHtml(t('loading'))}</p></div></section>`;
+    modal.innerHTML = `<section class="betix-public-profile"><button class="betix-public-profile-close" onclick="closePublicProfile()" aria-label="${escapeHtml(t('close'))}">×</button><div class="betix-public-profile-cover"></div><div class="betix-public-profile-body"><p>${escapeHtml(t('loading'))}</p></div></section>`;
     modal.addEventListener('click', e => { if (e.target === modal) closePublicProfile(); });
     document.body.appendChild(modal);
+
     try {
-        const {data: u, error: ue} = await supabaseClient.from('public_profiles')
-            .select('pi_uid,username,first_name,last_name,country,created_at').eq('pi_uid', id).maybeSingle();
-        if (ue) throw ue;
-        if (!u) throw new Error(t('profileNotFound'));
-        const [{data: followers,error:fe},{data: following,error:ge},{data: posts,error:pe}] = await Promise.all([
-            supabaseClient.from('organizer_follows').select('follower_pi_uid').eq('organizer_pi_uid',id),
-            supabaseClient.from('organizer_follows').select('organizer_pi_uid').eq('follower_pi_uid',id),
-            supabaseClient.from('events').select('id,title,event_date,location,image_url').eq('organizer_pi_uid',id).order('event_date',{ascending:true})
+        // Home event cards can carry either a Pi UID or a username. Resolve both
+        // forms to the canonical Pi UID before loading profile/follow data.
+        let u = null;
+        let profileError = null;
+        const profileFields = 'pi_uid,username,first_name,last_name,country,created_at';
+        const byPiUid = await supabaseClient.from('public_profiles').select(profileFields).eq('pi_uid', requestedId).maybeSingle();
+        if (byPiUid.error) profileError = byPiUid.error;
+        else u = byPiUid.data;
+        if (!u) {
+            const byUsername = await supabaseClient.from('public_profiles').select(profileFields).eq('username', requestedId).maybeSingle();
+            if (!byUsername.error && byUsername.data) u = byUsername.data;
+            else if (byUsername.error) profileError = byUsername.error;
+        }
+        // Some installations expose the profile in `users` before the public
+        // profile view is populated. Use it as a safe fallback.
+        if (!u) {
+            const byUser = await supabaseClient.from('users')
+                .select('pi_uid,username,first_name,last_name,country,created_at,bio')
+                .eq('pi_uid', requestedId).maybeSingle();
+            if (!byUser.error && byUser.data) u = byUser.data;
+            else if (byUser.error) profileError = byUser.error;
+        }
+        if (!u || !u.pi_uid) throw new Error(t('profileNotFound'));
+        const id = String(u.pi_uid);
+
+        // Profile display must remain available even if optional follow-count
+        // queries fail (for example, before the follow-table migration).
+        let followers = [], following = [], profileBio = u.bio || '';
+        const [followersResult, followingResult, bioResult] = await Promise.all([
+            supabaseClient.from('organizer_follows').select('follower_pi_uid').eq('organizer_pi_uid', id),
+            supabaseClient.from('organizer_follows').select('organizer_pi_uid').eq('follower_pi_uid', id),
+            supabaseClient.from('users').select('bio').eq('pi_uid', id).maybeSingle()
         ]);
-        if (fe) throw fe; if (ge) throw ge; if (pe) throw pe;
+        if (!followersResult.error) followers = followersResult.data || [];
+        if (!followingResult.error) following = followingResult.data || [];
+        if (!bioResult.error && bioResult.data && bioResult.data.bio) profileBio = bioResult.data.bio;
+
+        // Use the already-loaded event collection first; this keeps profile
+        // navigation working consistently from the home feed and event detail.
+        let posts = (Array.isArray(events) ? events : []).filter(ev =>
+            String(ev.organizerPiUid || ev.organizer || '') === id
+        );
+        if (!posts.length) {
+            const postsResult = await supabaseClient.from('events')
+                .select('id,title,event_date,location,image_url,organizer_pi_uid')
+                .eq('organizer_pi_uid', id).order('event_date', {ascending:true});
+            if (!postsResult.error) posts = postsResult.data || [];
+        }
+
         const viewer = currentUser.piUid || currentUser.wallet;
         let followed = false;
-        if (viewer) {
-            const {data:r,error:re} = await supabaseClient.from('organizer_follows').select('id')
-                .eq('follower_pi_uid',viewer).eq('organizer_pi_uid',id).maybeSingle();
-            if (re) throw re;
-            followed = !!r;
+        if (viewer && String(viewer) !== id) {
+            const followResult = await supabaseClient.from('organizer_follows').select('id')
+                .eq('follower_pi_uid', viewer).eq('organizer_pi_uid', id).maybeSingle();
+            if (!followResult.error) followed = !!followResult.data;
         }
-        const name = [u.first_name,u.last_name].filter(Boolean).join(' ').trim() || u.username || u.pi_uid;
-        let profileBio = '';
-        try {
-            const {data: bioRow, error: bioError} = await supabaseClient.from('users').select('bio').eq('pi_uid', id).maybeSingle();
-            if (!bioError && bioRow && bioRow.bio) profileBio = bioRow.bio;
-        } catch (bioErr) { console.warn('Profile bio unavailable:', bioErr); }
+        const name = [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || u.username || id;
         const joinedText = u.created_at ? new Date(u.created_at).toLocaleDateString(currentLang || 'en', {year:'numeric',month:'long',day:'numeric'}) : '';
-
-        const cards = (posts || []).map(ev => {
+        const cards = posts.map(ev => {
             const eventId = encodeURIComponent(String(ev.id));
+            const eventDate = ev.event_date || ev.date;
+            const image = ev.image_url || ev.coverImage || (Array.isArray(ev.images) ? ev.images[0] : '');
             return `<button class="betix-public-post" onclick="closePublicProfile();openEventDetails(decodeURIComponent('${eventId}'))">` +
-                (ev.image_url ? `<img src="${escapeHtml(ev.image_url)}" alt="">` : `<span class="betix-public-post-placeholder"><i class="fas fa-calendar"></i></span>`) +
-                `<span><strong>${escapeHtml(ev.title || 'Event')}</strong><small>${escapeHtml(ev.event_date ? new Date(ev.event_date).toLocaleDateString() : 'Date TBD')} · ${escapeHtml(ev.location || '')}</small></span></button>`;
+                (image ? `<img src="${escapeHtml(image)}" alt="">` : `<span class="betix-public-post-placeholder"><i class="fas fa-calendar"></i></span>`) +
+                `<span><strong>${escapeHtml(ev.title || 'Event')}</strong><small>${escapeHtml(eventDate && !isNaN(new Date(eventDate).getTime()) ? new Date(eventDate).toLocaleDateString() : 'Date TBD')} · ${escapeHtml(ev.location || '')}</small></span></button>`;
         }).join('');
         const safeId = encodeURIComponent(id);
         modal.querySelector('.betix-public-profile-body').innerHTML =
-            `<div class="betix-public-profile-top"><div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><div class="betix-public-identity"><h2>${escapeHtml(name)}</h2><p class="betix-public-handle">@${escapeHtml(u.username || u.pi_uid)}</p></div>` +
-            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? t('following') : t('follow')}</button>` : '') +
+            `<div class="betix-public-profile-top"><div class="betix-public-profile-avatar"><i class="fas fa-user"></i></div><div class="betix-public-identity"><h2>${escapeHtml(name)}</h2><p class="betix-public-handle">@${escapeHtml(u.username || id)}</p></div>` +
+            (viewer && String(viewer) !== id ? `<button class="betix-public-follow-btn" onclick="togglePublicMemberFollow(decodeURIComponent('${safeId}'),this)">${followed ? escapeHtml(t('following')) : escapeHtml(t('follow'))}</button>` : '') +
             `</div><p class="betix-public-location">${escapeHtml(u.country || t('betixMember'))}</p>` +
             `<section class="betix-public-bio"><h3>${escapeHtml(t('bio'))}</h3><p>${escapeHtml(profileBio || t('bioPlaceholder'))}</p>${joinedText ? `<small>${escapeHtml(t('joinedBetix'))}: ${escapeHtml(joinedText)}</small>` : ''}</section>` +
-            `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${(followers || []).length}</strong><span>${escapeHtml(t('followers'))}</span></button>` +
-            `<button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'following')"><strong>${(following || []).length}</strong><span>${escapeHtml(t('following'))}</span></button>` +
-            `<div><strong>${(posts || []).length}</strong><span>${escapeHtml(t('events'))}</span></div></div>` +
+            `<div class="betix-public-stats"><button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'followers')"><strong>${followers.length}</strong><span>${escapeHtml(t('followers'))}</span></button>` +
+            `<button onclick="showPublicFollowList(decodeURIComponent('${safeId}'),'following')"><strong>${following.length}</strong><span>${escapeHtml(t('following'))}</span></button>` +
+            `<div><strong>${posts.length}</strong><span>${escapeHtml(t('events'))}</span></div></div>` +
             `<h3>${escapeHtml(t('publishedEvents'))}</h3><div class="betix-public-posts">${cards || ('<p>' + escapeHtml(t('noPublishedEvents')) + '</p>')}</div>`;
     } catch (e) {
-        console.error('Public profile error:', e);
-        modal.querySelector('.betix-public-profile-body').innerHTML = `<p class="betix-public-empty">${escapeHtml(e.message || t('profileLoadError'))}</p>`;
+        console.error('Public profile error:', e, profileError || '');
+        const body = modal.querySelector('.betix-public-profile-body');
+        if (body) body.innerHTML = `<p class="betix-public-empty">${escapeHtml(e.message || t('profileLoadError'))}</p>`;
     }
 }
+
 async function saveBetixOwnBio() {
     const field = document.getElementById('betixOwnBio');
     const button = document.getElementById('betixSaveBioBtn');
