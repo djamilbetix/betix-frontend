@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/logo.jpg.jpeg?v=20261010" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=coreteam20261221" />
+    <link rel="stylesheet" href="style.css?v=profile-refresh-20261222" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -399,29 +399,31 @@
 <!-- PROFILE PAGE -->
 <div id="profilePage" class="hidden-page">
     <div class="page-content profile-page-content">
-        <div class="profile-header-card">
-            <div class="profile-header-avatar">
-                <div id="profilePageAvatarPlaceholder" class="profile-avatar-placeholder-large">
-                    <span style="font-size: 2.8rem; font-weight: 600;">G</span>
+        <div class="profile-header-card betix-profile-card">
+            <div class="profile-identity-row">
+                <div class="profile-header-avatar">
+                    <div id="profilePageAvatarPlaceholder" class="profile-avatar-placeholder-large">
+                        <span style="font-size: 2.8rem; font-weight: 600;">G</span>
+                    </div>
+                </div>
+                <div class="profile-header-info">
+                    <h2 id="profileNameDisplay">Guest</h2>
+                    <p class="profile-handle-line"><i class="fas fa-wallet"></i> <span id="profileWalletDisplay">Not connected</span></p>
+                    <p class="profile-member-line"><i class="fas fa-calendar-alt"></i> Member since <span id="memberSince">2026</span></p>
+                    <div class="profile-badges">
+                        <span class="profile-badge"><i class="fas fa-star"></i> <span id="profileRatingDisplay">0</span> ratings</span>
+                        <span class="profile-badge"><i class="fas fa-trophy"></i> <span id="profileLoyaltyDisplay">0</span> points</span>
+                    </div>
                 </div>
             </div>
-            <div class="profile-header-info">
-                <h2 id="profileNameDisplay">Guest</h2>
-                <p><i class="fas fa-wallet"></i> <span id="profileWalletDisplay">Not connected</span></p>
-                <p><i class="fas fa-calendar-alt"></i> Member since <span id="memberSince">2026</span></p>
-                <div class="profile-badges">
-                    <span class="profile-badge"><i class="fas fa-star"></i> <span id="profileRatingDisplay">0</span> ratings</span>
-                    <span class="profile-badge"><i class="fas fa-trophy"></i> <span id="profileLoyaltyDisplay">0</span> points</span>
-                </div>
-                <div class="betix-bio-editor">
-                    <label for="betixOwnBio" id="betixOwnBioLabel">Bio</label>
-                    <textarea id="betixOwnBio" maxlength="280" placeholder="Tell people about yourself..."></textarea>
-                    <div class="betix-bio-editor-footer"><small>280 characters max</small><button type="button" onclick="saveBetixOwnBio()" id="betixSaveBioBtn">Save bio</button></div>
-                </div>
-                <div class="betix-own-social-stats">
-                    <button type="button" onclick="showOwnFollowList('followers')"><strong id="ownFollowerCount">0</strong><span>Followers</span></button>
-                    <button type="button" onclick="showOwnFollowList('following')"><strong id="ownFollowingCount">0</strong><span>Following</span></button>
-                </div>
+            <div class="betix-bio-editor">
+                <label for="betixOwnBio" id="betixOwnBioLabel">Bio</label>
+                <textarea id="betixOwnBio" maxlength="280" placeholder="Tell people about yourself..."></textarea>
+                <div class="betix-bio-editor-footer"><small>280 characters max</small><button type="button" onclick="saveBetixOwnBio()" id="betixSaveBioBtn">Save bio</button></div>
+            </div>
+            <div class="betix-own-social-stats">
+                <button type="button" onclick="showOwnFollowList('followers')"><strong id="ownFollowerCount">0</strong><span>Followers</span></button>
+                <button type="button" onclick="showOwnFollowList('following')"><strong id="ownFollowingCount">0</strong><span>Following</span></button>
             </div>
         </div>
         <div class="profile-stats-grid">
@@ -935,6 +937,6 @@
 <script>
     window.BETIX_CONFIG = { backendURL: "https://betix-backend.onrender.com" };
 </script>
-<script src="script.js?v=local-i18n-20261222"></script>
+<script src="script.js?v=profile-refresh-20261222"></script>
 </body>
 </html>
