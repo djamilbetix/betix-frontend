@@ -1683,6 +1683,21 @@ function restoreBackupData() {
     } catch (e) { return null; }
 }
 
+// Demo-only display normalization: keep sample events at 200/200.
+// This is deliberately client-side and never writes demo values to Supabase.
+function normalizeDemoEventSeats(list) {
+    return (Array.isArray(list) ? list : []).map(event => {
+        if (!event || !event.isDemo) return event;
+        return Object.assign({}, event, {
+            seatsTotal: 200,
+            seatsLeft: 200,
+            standardSeats: 200,
+            standardLeft: 200,
+            standardSold: 0
+        });
+    });
+}
+
 // ============================================================
 // LOAD ALL FROM SUPABASE
 // ============================================================
@@ -1693,14 +1708,14 @@ async function loadAllFromSupabase() {
     const ticketsCached = userIdentifier ? getCachedData('betix_cached_tickets_' + userIdentifier, CACHE_DURATION_TICKETS) : [];
     if (!eventsCached) showEventSkeletons(6);
     if (eventsCached && (!userIdentifier || ticketsCached)) {
-        console.log('✅ Using full cache for events and tickets'); events = eventsCached; if (userIdentifier) tickets = ticketsCached; else tickets = JSON.parse(localStorage.getItem('betix_tickets') || '[]');
+        console.log('✅ Using full cache for events and tickets'); events = normalizeDemoEventSeats(eventsCached); if (userIdentifier) tickets = ticketsCached; else tickets = JSON.parse(localStorage.getItem('betix_tickets') || '[]');
         saveBackupData(events,tickets); updateSyncStatus('success'); renderEventsByCategory(); renderTickets(); renderHistory(); updateProfilePage(); return;
     }
     try {
         const supabaseEvents = await loadEventsFromSupabase();
         const localEvents = JSON.parse(localStorage.getItem('betix_events') || '[]');
-        events = mergeArraysById(localEvents, supabaseEvents); localStorage.setItem('betix_events', JSON.stringify(events)); saveBackupData(events,tickets);
-    } catch(error) { console.error('Error loading events from Supabase:',error); events=JSON.parse(localStorage.getItem('betix_events')||'[]'); }
+        events = normalizeDemoEventSeats(mergeArraysById(localEvents, supabaseEvents)); localStorage.setItem('betix_events', JSON.stringify(events)); saveBackupData(events,tickets);
+    } catch(error) { console.error('Error loading events from Supabase:',error); events=normalizeDemoEventSeats(JSON.parse(localStorage.getItem('betix_events')||'[]')); }
     if (userIdentifier) {
         try {
             const supabaseTickets=await loadTicketsFromSupabase(userIdentifier); const localTickets=JSON.parse(localStorage.getItem('betix_tickets')||'[]');
@@ -2608,10 +2623,6 @@ function _openEventDetails(event) {
             '</div>' +
         '</div>' +
         (event.conditions ? '<div class="event-detail-conditions"><h4>' + t('conditions') + '</h4>' + conditionsHtml + '</div>' : '') +
-        '<div class="event-follow-panel" data-organizer="' + escapeHtml(event.organizerPiUid || event.organizer || '') + '">' +
-            '<div class="event-follow-meta"><strong>' + escapeHtml(organizerDisplay) + '</strong><span id="organizerBookingCount">' + t('organizerBookings') + ': ' + getOrganizerBookingCount(event.organizerPiUid || event.organizer) + '</span><span id="organizerFollowerCount"> </span></div>' +
-            '<button type="button" class="event-follow-btn" id="followOrganizerBtn" onclick="toggleOrganizerFollow(\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')">' + t('followOrganizer') + '</button>' +
-        '</div>' +
         '<div class="event-detail-meta">' +
             '<button type="button" class="betix-profile-link" onclick="openProfileActionMenu(this,\'' + String(event.organizerPiUid || event.organizer || '').replace(/'/g, '\\u0027') + '\')"><i class="fas fa-user"></i> ' + escapeHtml(organizerDisplay) + '</button>' +
             '<span><i class="far fa-calendar-alt"></i> ' + t('createdOn') + ' ' + new Date(event.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span>' +
@@ -4074,11 +4085,13 @@ function changeLanguage(lang) {
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     updateUITranslations();
+    initFilters();
+    renderEventsByCategory();
 }
 
 function updateUITranslations() {
     const sidebarItems = document.querySelectorAll('.sidebar-item[data-page]');
-    const pageMap = { home: t('home'), myevents: t('myEvents'), following: t('followingPage'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: t('scanTicket') };
+    const pageMap = { home: t('home'), myevents: t('myEvents'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: t('scanTicket') };
     sidebarItems.forEach(item => {
         const page = item.dataset.page;
         if (pageMap[page]) {
@@ -4114,6 +4127,17 @@ function updateUITranslations() {
     const setText = (selector, key) => {
         document.querySelectorAll(selector).forEach(el => { el.textContent = t(key); });
     };
+    // Generic translation hook for static and dynamically rendered UI labels.
+    document.querySelectorAll('[data-betix-i18n]').forEach(el => {
+        const key = el.getAttribute('data-betix-i18n');
+        if (!key) return;
+        const icon = el.querySelector(':scope > i');
+        if (icon) {
+            el.replaceChildren(icon, document.createTextNode(' ' + t(key)));
+        } else {
+            el.textContent = t(key);
+        }
+    });
     setText('[data-betix-i18n="buyTicket"]', 'buyTicket');
     setText('[data-betix-i18n="follow"]', 'follow');
     setText('[data-betix-i18n="followers"]', 'followers');
@@ -4960,7 +4984,7 @@ function initFilters() {
     const cats = ['All', 'Concert', 'Sport', 'Conference', 'Training', 'Cinema', 'Festival', 'Theatre', 'Dance', 'Exhibition', 'Gala', 'Seminar', 'Formation'];
     const container = document.getElementById('filtersContainer');
     if (!container) return;
-    container.innerHTML = cats.map(c => '<div class="filter-chip ' + (c === currentFilter ? 'active' : '') + '" data-category="' + c + '">' + (c === 'All' ? t('all') : c) + '</div>').join('');
+    container.innerHTML = cats.map(c => '<div class="filter-chip ' + (c === currentFilter ? 'active' : '') + '" data-category="' + c + '">' + (c === 'All' ? t('all') : escapeHtml(translateCategory(c))) + '</div>').join('');
     document.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', function() { currentFilter = this.dataset.category; initFilters(); renderEventsByCategory(); }));
 }
 
