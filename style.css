@@ -6307,3 +6307,70 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
 .betix-public-bio h3{margin:0 0 7px;font-size:1rem;color:#15275e}
 .betix-public-bio p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#30394a}
 .betix-public-bio small{color:#6b7280}
+
+/* BETIX PROFILE REFRESH — clean, compact and social-profile layout */
+.betix-profile-card{
+  display:flex;flex-direction:column;align-items:stretch;gap:18px;
+  padding:24px;background:linear-gradient(145deg,#10234d 0%,#1b315e 100%);
+  border:1px solid rgba(255,255,255,.12);border-radius:22px;
+}
+.betix-profile-card::before{top:-125px;right:-65px;width:260px;height:260px;background:rgba(255,255,255,.055)}
+.betix-profile-card::after{display:none}
+.profile-identity-row{display:flex;align-items:center;gap:16px;position:relative;z-index:1;min-width:0}
+.betix-profile-card .profile-avatar-placeholder-large{width:76px;height:76px;border:2px solid rgba(255,255,255,.32);background:rgba(255,255,255,.14);font-size:2rem}
+.betix-profile-card .profile-header-info{min-width:0}
+.betix-profile-card .profile-header-info h2{font-size:clamp(1.2rem,4vw,1.65rem);line-height:1.2;margin-bottom:7px;overflow-wrap:anywhere}
+.betix-profile-card .profile-header-info p{font-size:.82rem;overflow-wrap:anywhere}
+.betix-profile-card .profile-badges{margin-top:10px;gap:7px}
+.betix-profile-card .profile-badge{font-size:.75rem;padding:6px 11px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.13)}
+.betix-profile-card .betix-bio-editor{position:relative;z-index:1;margin:0;padding:16px;background:#fff;border:1px solid #e6ebf4;border-radius:16px;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.betix-profile-card .betix-bio-editor textarea{min-height:76px;max-height:150px}
+.betix-profile-card .betix-own-social-stats{position:relative;z-index:1;display:flex;gap:22px;margin:0;padding:2px 3px}
+.betix-profile-card .betix-own-social-stats button{color:#fff;gap:6px}
+.betix-profile-card .betix-own-social-stats strong{color:#fff;font-size:1rem}
+.betix-profile-card .betix-own-social-stats span{color:rgba(255,255,255,.78)}
+
+/* Public profile follow action sits beside the name, like X */
+.betix-public-profile-top{display:flex;align-items:center;gap:12px;margin:0 0 10px;min-width:0}
+.betix-public-profile-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eaf0fb;color:#173a91;font-size:1.7rem;border:2px solid #dbe5f5}
+.betix-public-identity{flex:1;min-width:0}
+.betix-public-identity h2{margin:0;color:#14234a;font-size:1.2rem;font-weight:850;overflow-wrap:anywhere}
+.betix-public-identity .betix-public-handle{margin:3px 0 0;color:#64748b;font-size:.88rem}
+.betix-public-follow-btn{flex:0 0 auto;border:0;border-radius:999px;padding:10px 18px;background:#173a91;color:#fff;font-weight:800;font-size:.88rem;cursor:pointer;min-height:40px;box-shadow:0 4px 12px rgba(23,58,145,.18)}
+.betix-public-follow-btn.is-following{background:#eef2f8;color:#1d2b49;border:1px solid #d6deeb;box-shadow:none}
+.betix-public-profile{background:#fff;border-radius:22px;overflow:auto;max-height:min(88vh,850px);width:min(620px,calc(100vw - 24px));padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.betix-public-profile-backdrop{position:fixed;inset:0;z-index:100000;background:rgba(7,16,37,.68);display:flex;align-items:center;justify-content:center;padding:12px}
+.betix-public-profile-cover{height:84px;margin:-24px -24px 18px;background:linear-gradient(120deg,#10234d,#244b9b)}
+.betix-public-profile-close{position:sticky;float:right;top:0;z-index:2;border:0;border-radius:50%;width:36px;height:36px;background:rgba(255,255,255,.92);color:#172554;font-size:1.5rem;cursor:pointer;margin:-12px -12px 0 0}
+.betix-public-profile-body>h3{margin:22px 0 12px;color:#14234a}
+.betix-public-stats{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0;padding:13px 0;border-top:1px solid #e8edf5;border-bottom:1px solid #e8edf5}
+.betix-public-stats button,.betix-public-stats>div{border:0;background:none;color:#24324d;display:flex;gap:5px;align-items:baseline;cursor:pointer}
+.betix-public-stats strong{font-weight:850}.betix-public-stats span{color:#64748b;font-size:.85rem}
+
+/* Event detail: readable labels and stable header layout on narrow screens */
+.event-detail-header{gap:8px;flex-wrap:nowrap}
+.event-detail-header .detail-title{min-width:0;white-space:normal;line-height:1.2;font-size:clamp(.88rem,2.8vw,1.08rem)}
+.event-detail-header .detail-category{flex:0 0 auto;white-space:nowrap;font-size:.64rem;padding:5px 9px}
+.event-detail-grid .grid-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.event-detail-grid .detail-field-label{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.045em;color:#718096}
+.event-detail-grid .detail-field-value{display:flex;align-items:flex-start;gap:7px;line-height:1.4;overflow-wrap:anywhere;color:#1f2937}
+.event-detail-grid .detail-field-value>i{color:#e5a900;flex:0 0 auto;margin-top:3px}
+.event-detail-grid .grid-item:has(.price-label-badge),.event-detail-grid .grid-item:has(.tickets-label-badge){justify-content:flex-end}
+@media(max-width:600px){
+  .betix-profile-card{padding:18px 16px;gap:14px;border-radius:19px}
+  .profile-identity-row{gap:12px}
+  .betix-profile-card .profile-avatar-placeholder-large{width:66px;height:66px}
+  .betix-profile-card .profile-badges{gap:6px}
+  .betix-profile-card .profile-badge{font-size:.68rem;padding:5px 8px}
+  .betix-profile-card .betix-bio-editor{padding:13px}
+  .betix-profile-card .betix-own-social-stats{gap:18px}
+  .betix-public-profile{padding:18px}
+  .betix-public-profile-cover{margin:-18px -18px 16px}
+  .betix-public-profile-top{gap:9px}
+  .betix-public-profile-avatar{width:54px;height:54px;flex-basis:54px}
+  .betix-public-follow-btn{padding:9px 14px;font-size:.82rem}
+  .event-detail-header{padding:12px 10px;gap:6px}
+  .event-detail-header .back-btn-detail,.event-detail-header .modal-close-detail{width:34px;height:34px;flex:0 0 34px}
+  .event-detail-header .detail-title{margin:0 2px;text-align:left}
+  .event-detail-grid{grid-template-columns:1fr 1fr;gap:14px 12px;padding:14px}
+}
