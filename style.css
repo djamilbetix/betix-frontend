@@ -6221,3 +6221,78 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
 /* Betix local language support */
 html[dir="rtl"] body { direction: rtl; }
 html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-container { text-align: right; }
+
+
+/* Compact action menu opened from an event organizer/profile name */
+.betix-profile-action-menu{position:fixed;z-index:10050;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:6px;display:flex;flex-direction:column;gap:3px;max-width:calc(100vw - 24px);}
+.betix-profile-action-menu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#172033;text-align:left;padding:11px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;}
+.betix-profile-action-menu button:hover,.betix-profile-action-menu button:focus{background:#f1f5f9;outline:none;}
+.betix-profile-action-menu button:first-child i{color:#dc2626;}
+.betix-profile-action-menu button:last-child i{color:#2563eb;}
+[dir="rtl"] .betix-profile-action-menu button{text-align:right;flex-direction:row-reverse;}
+
+
+/* BETIX UI POLISH — publication, ticket purchase and always-visible support */
+.create-form {
+  max-width: 900px; margin: 18px auto 24px; padding: clamp(18px,3vw,30px);
+  background: linear-gradient(145deg,#ffffff 0%,#f8fbff 100%);
+  border: 1px solid #dbe5f2; border-radius: 22px;
+  box-shadow: 0 18px 48px rgba(11,31,92,.10);
+}
+.create-form .form-group { margin-bottom: 20px; }
+.create-form .form-group > label { display:block; margin-bottom:8px; color:#10234d; font-size:.92rem; font-weight:750; letter-spacing:.01em; }
+.create-form input:not([type=file]), .create-form select, .create-form textarea {
+  width:100%; min-height:48px; padding:12px 14px; border:1.5px solid #d7e0ed;
+  border-radius:12px; background:#fff; color:#14213d; font:inherit;
+  transition:border-color .2s,box-shadow .2s,background .2s; box-sizing:border-box;
+}
+.create-form textarea { min-height:120px; resize:vertical; }
+.create-form input:focus, .create-form select:focus, .create-form textarea:focus {
+  outline:none; border-color:#2563eb; box-shadow:0 0 0 4px rgba(37,99,235,.11); background:#fff;
+}
+.create-form .upload-box-modern { border:1.5px dashed #9bb4d8; border-radius:16px; background:#f5f9ff; transition:background .2s,border-color .2s; }
+.create-form .upload-box-modern:hover { border-color:#2563eb; background:#edf5ff; }
+.btn-publish-wrapper { display:flex; justify-content:center; margin:26px 0 8px; }
+#publishEventBtn { min-width:min(100%,280px); min-height:52px; border-radius:14px; font-size:1rem; font-weight:800; box-shadow:0 9px 22px rgba(11,31,92,.2); }
+.quantity-popup, .confirm-purchase-popup { backdrop-filter:blur(7px); background:rgba(8,18,42,.62); }
+.quantity-popup-content.quantity-popup-professional, .confirm-purchase-popup-content {
+  width:min(100%,460px); border:1px solid rgba(148,163,184,.28); border-radius:24px;
+  background:linear-gradient(155deg,#fff 0%,#f7faff 100%); box-shadow:0 28px 90px rgba(2,12,35,.32);
+}
+.quantity-popup-content.quantity-popup-professional { padding:26px; }
+.quantity-popup-header { gap:12px; padding-bottom:16px; border-bottom:1px solid #e5edf7; }
+.quantity-popup-header h3 { color:#10234d; font-size:1.2rem; font-weight:850; }
+.quantity-event-title { margin:16px 0; padding:13px 15px; border-radius:13px; background:#edf4ff; color:#10234d; font-weight:750; }
+.quantity-selector-wrapper { display:flex; align-items:center; justify-content:center; gap:14px; margin:20px 0; }
+.quantity-selector-wrapper .qty-btn { width:46px; height:46px; border-radius:13px; background:#0b1f5c; color:#fff; font-size:1.35rem; box-shadow:0 5px 12px rgba(11,31,92,.18); }
+.quantity-selector-wrapper input { width:90px; height:48px; border:1.5px solid #cbd8ea; border-radius:13px; text-align:center; font-size:1.2rem; font-weight:800; color:#10234d; }
+.quantity-receipt, .confirm-purchase-popup-content .confirm-purchase-receipt { padding:16px 18px; border:1px solid #e0e9f5; border-radius:15px; background:#f4f8fe; }
+.quantity-receipt .receipt-row, .confirm-purchase-popup-content .receipt-row { padding:8px 0; font-size:.9rem; }
+.quantity-receipt .receipt-row.total, .confirm-purchase-popup-content .receipt-row.total { color:#0b1f5c; font-size:1.08rem; }
+.quantity-popup-footer, .confirm-purchase-popup-content .confirm-purchase-footer { display:flex; gap:10px; margin-top:20px; }
+.quantity-popup-footer button, .confirm-purchase-popup-content .confirm-purchase-footer button { min-height:48px; border-radius:13px; font-weight:800; }
+#confirmBuyBtn, #confirmPurchaseFinalBtn { background:linear-gradient(135deg,#0b1f5c,#2563eb); box-shadow:0 8px 18px rgba(37,99,235,.2); }
+.confirm-purchase-popup-content { padding:28px; }
+.confirm-purchase-popup-content .confirm-purchase-icon { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:14px; background:#eaf2ff; color:#1d4ed8; }
+.chat-float-btn {
+  position:fixed !important; right:18px !important; bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;
+  width:auto !important; min-width:62px; height:58px !important; padding:0 15px !important;
+  display:flex !important; align-items:center; justify-content:center; gap:9px;
+  border:2px solid rgba(255,255,255,.95) !important; border-radius:18px !important;
+  background:linear-gradient(135deg,#123b91 0%,#2563eb 55%,#0b1f5c 100%) !important;
+  color:#fff !important; font-size:1.35rem !important; font-weight:800;
+  box-shadow:0 8px 26px rgba(11,31,92,.38),0 0 0 5px rgba(37,99,235,.12) !important;
+  z-index:2147483000 !important; visibility:visible !important; opacity:1 !important;
+  pointer-events:auto !important; transform:translateZ(0); isolation:isolate;
+}
+.chat-float-btn:hover { transform:translateY(-2px) scale(1.03); }
+.chat-float-btn .chat-float-label { font-size:.82rem; letter-spacing:.02em; }
+.chat-widget { z-index:2147482999 !important; width:min(360px,calc(100vw - 28px)); bottom:calc(158px + env(safe-area-inset-bottom,0px)) !important; right:14px !important; border:1px solid #dbe5f2; }
+.chat-header { min-height:52px; align-items:center; }
+.chat-header .chat-logo { font-weight:850; }
+@media (max-width:520px) {
+  .create-form { margin:12px 0 20px; padding:17px 14px; border-radius:17px; }
+  .quantity-popup-content.quantity-popup-professional, .confirm-purchase-popup-content { padding:20px 16px; }
+  .chat-float-btn { right:12px !important; bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important; min-width:56px; height:54px !important; padding:0 12px !important; }
+  .chat-float-btn .chat-float-label { font-size:.76rem; }
+}
