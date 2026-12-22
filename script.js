@@ -390,9 +390,9 @@ const translations = {
         connected: "Connecté",
         publish: "Publier",
         viewMyTicket: "Voir mon ticket",
-        follow: "Suivre",
+        follow: "S’abonner",
         followers: "Abonnés",
-        following: "Abonnements",
+        following: "Abonné",
         myPublications: "Mes publications",
         publishedEvents: "Événements publiés",
         paymentSuccess: "Paiement réussi !",
@@ -5121,7 +5121,9 @@ function initFilters() {
 }
 
 function updateUserInfo() {
-    const displayName = (currentUser.first_name || currentUser.name || 'Guest') + (currentUser.last_name ? ' ' + currentUser.last_name : '');
+    const composedName = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(' ').trim();
+    const safeStoredName = currentUser.display_name || currentUser.username || (currentUser.name && !/^\d{4,}$/.test(String(currentUser.name).trim()) ? currentUser.name : '');
+    const displayName = composedName || safeStoredName || t('betixMember');
     document.getElementById('sidebarName') && (document.getElementById('sidebarName').textContent = displayName);
     document.getElementById('profileNameDisplay') && (document.getElementById('profileNameDisplay').textContent = displayName);
     document.getElementById('sidebarWallet') && (document.getElementById('sidebarWallet').textContent = currentUser.wallet ? 'Connected' : t('notConnected'));
@@ -5155,18 +5157,10 @@ function updateProfilePage() {
     updateScanButtonVisibility();
     const bioField = document.getElementById('betixOwnBio');
     if (bioField) bioField.value = currentUser.bio || '';
-    const profileEmail = document.getElementById('betixProfileEmail');
-    const profilePhone = document.getElementById('betixProfilePhone');
     const profileCountry = document.getElementById('betixProfileCountry');
-    if (profileEmail) profileEmail.textContent = currentUser.email || '—';
-    if (profilePhone) profilePhone.textContent = currentUser.phone_number || currentUser.phone || '—';
     if (profileCountry) profileCountry.textContent = currentUser.country || currentUser.address || '—';
-    const contactRows = [
-        ['betixProfileEmailRow', currentUser.email],
-        ['betixProfilePhoneRow', currentUser.phone_number || currentUser.phone],
-        ['betixProfileCountryRow', currentUser.country || currentUser.address]
-    ];
-    contactRows.forEach(([id, value]) => { const row = document.getElementById(id); if (row) row.style.display = value ? 'flex' : 'none'; });
+    const countryRow = document.getElementById('betixProfileCountryRow');
+    if (countryRow) countryRow.style.display = (currentUser.country || currentUser.address) ? 'flex' : 'none';
     const bioLabel = document.getElementById('betixOwnBioLabel');
     if (bioLabel) bioLabel.textContent = t('bio');
     const saveBioBtn = document.getElementById('betixSaveBioBtn');
