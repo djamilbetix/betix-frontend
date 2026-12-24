@@ -6601,24 +6601,3 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
  #profilePage .betix-profile-cover-band{min-height:92px}
  #profilePage .profile-header-info{padding-top:37px}
 }
-
-
-/* Pi Sign-In button — separate from native Pi SDK payment connection */
-.betix-pi-signin-btn{
-  width:calc(100% - 32px);margin:10px 16px 0;padding:12px 15px;
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  border:1px solid rgba(245,180,0,.8);border-radius:12px;
-  background:linear-gradient(135deg,#fff 0%,#f8faff 100%);
-  color:#0b1f5c;font-weight:800;font-size:14px;cursor:pointer;
-  box-shadow:0 5px 16px rgba(8,20,63,.09);transition:transform .18s,box-shadow .18s;
-}
-.betix-pi-signin-btn i{color:#d99c00}
-.betix-pi-signin-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(8,20,63,.14)}
-.betix-pi-signin-status{min-height:0;margin:7px 16px 0;text-align:center;color:#64748b;font-size:11px;overflow-wrap:anywhere}
-.betix-pi-signin-status:empty{display:none}
-
-
-.betix-pi-signin-btn.loading,
-.betix-pi-signin-btn:disabled{opacity:.65;cursor:wait;pointer-events:none}
-.betix-pi-signin-btn.loading::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:betixPiSpin .7s linear infinite}
-@keyframes betixPiSpin{to{transform:rotate(360deg)}}
