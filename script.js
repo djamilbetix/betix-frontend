@@ -1304,7 +1304,9 @@ async function ensurePiSDKReady() {
     return piSDKReady;
 }
 
-const BACKEND_URL = "https://betix-backend.onrender.com";
+const BACKEND_URL = String(
+    window.BETIX_CONFIG?.backendURL || "https://betix-backend.onrender.com"
+).replace(/\/+$/, "");
 async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1312,28 +1314,33 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
     finally { clearTimeout(timer); }
 }
 let betixBackendWakeError = '';
+
 async function warmPiBackend() {
     betixBackendWakeError = '';
     try {
-        // Use the backend's real health endpoint (not the undefined root path).
+        // Check the explicit Express health route; do not treat a root 404 as health.
         const response = await fetchWithTimeout(
             BACKEND_URL + '/api/health',
             { method: 'GET', headers: { 'Accept': 'application/json' } },
             90000
         );
+
         if (!response.ok) {
             throw new Error('Health check returned HTTP ' + response.status);
         }
+
         const health = await response.json();
         if (!health || health.status !== 'OK') {
-            throw new Error('Backend health response is not OK');
+            throw new Error('Unexpected health response from Betix backend');
         }
+
+        console.info('[Betix] Backend health check passed.');
         return true;
-    } catch (e) {
-        betixBackendWakeError = e && e.name === 'AbortError'
-            ? 'connection timed out after 90 seconds'
-            : (e && e.message ? e.message : String(e));
-        console.error('Betix backend wake-up failed:', e);
+    } catch (error) {
+        betixBackendWakeError = error && error.name === 'AbortError'
+            ? 'Render health check timed out after 90 seconds'
+            : (error && error.message ? error.message : String(error));
+        console.error('[Betix] Backend health check failed:', error);
         return false;
     }
 }
@@ -3343,7 +3350,7 @@ async function confirmPurchase(eventId, quantity) {
         closeQuantityPopup();
         setPurchaseFeedback('Waking up the secure payment server…', 'info');
         if (!await warmPiBackend()) {
-            throw new Error('Betix payment server is not responding. No payment was started. Details: ' + (betixBackendWakeError || 'unknown connection error') + '. Please retry.');
+            throw new Error('Betix payment server is not responding. No payment was started. ' + (betixBackendWakeError || 'Health check failed.') + '. Please retry.');
         }
         setPurchaseFeedback('Opening Pi Wallet…', 'info');
 
@@ -6084,7 +6091,11 @@ function restorePiSignInIdentity() {
         if (!identity || !identity.uid || !identity.username) return false;
 
         window.piSignInIdentity = identity;
-        piUser = { username: identity.username, uid: identity.uid };
+
+        // OAuth Sign-In confirms the user's identity, but it does not establish
+        // the Pi SDK "payments" authorization. Leave piUser unset here so the
+        // purchase flow must call Pi.authenticate(['username', 'payments']).
+        piUser = null;
 
         // Bridge Pi Sign-In into Betix's existing logged-in state so the menu
         // no longer stays Guest / Not connected after the OAuth redirect.
