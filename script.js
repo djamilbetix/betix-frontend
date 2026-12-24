@@ -1024,6 +1024,25 @@ Object.keys(betixUiCompletion).forEach(lang => {
 });
 
 
+
+// Betix multilingual labels for event cards and purchase confirmation.
+const betixPurchaseTranslations = {
+  en: {publishShort: 'Publish', ticketsLabel: 'Tickets', priceLabel: 'Price', purchaseConfirmed: 'Purchase confirmed!', purchaseCongratsQty: 'Congratulations! You purchased {qty} ticket(s) for "{event}".', ticketAvailableShort: 'Your ticket is available in My Tickets.', eventLabel: 'Event', typeLabel: 'Type', dateLabel: 'Date', locationLabel: 'Location', countryLabel: 'Country', quantityLabel: 'Quantity', totalPaidLabel: 'Total paid', referenceLabel: 'Reference', backHome: 'Back to Home', viewMyTicket: 'View My Ticket', purchaseSuccessful: 'Purchase successful!', purchaseToast: 'Check your tickets in My Tickets.'},
+  fr: {publishShort: 'Publier', ticketsLabel: 'Billets', priceLabel: 'Prix', purchaseConfirmed: 'Achat confirmé !', purchaseCongratsQty: 'Félicitations ! Vous avez acheté {qty} billet(s) pour « {event} ».', ticketAvailableShort: 'Votre billet est disponible dans Mes tickets.', eventLabel: 'Événement', typeLabel: 'Type', dateLabel: 'Date', locationLabel: 'Lieu', countryLabel: 'Pays', quantityLabel: 'Quantité', totalPaidLabel: 'Total payé', referenceLabel: 'Référence', backHome: 'Retour à l’accueil', viewMyTicket: 'Voir mon ticket', purchaseSuccessful: 'Achat réussi !', purchaseToast: 'Consultez vos billets dans Mes tickets.'},
+  es: {publishShort: 'Publicar', ticketsLabel: 'Entradas', priceLabel: 'Precio', purchaseConfirmed: '¡Compra confirmada!', purchaseCongratsQty: '¡Felicidades! Has comprado {qty} entrada(s) para «{event}».', ticketAvailableShort: 'Tu entrada está disponible en Mis entradas.', eventLabel: 'Evento', typeLabel: 'Tipo', dateLabel: 'Fecha', locationLabel: 'Lugar', countryLabel: 'País', quantityLabel: 'Cantidad', totalPaidLabel: 'Total pagado', referenceLabel: 'Referencia', backHome: 'Volver al inicio', viewMyTicket: 'Ver mi entrada', purchaseSuccessful: '¡Compra realizada!', purchaseToast: 'Consulta tus entradas en Mis entradas.'},
+  pt: {publishShort: 'Publicar', ticketsLabel: 'Bilhetes', priceLabel: 'Preço', purchaseConfirmed: 'Compra confirmada!', purchaseCongratsQty: 'Parabéns! Comprou {qty} bilhete(s) para «{event}».', ticketAvailableShort: 'O seu bilhete está disponível em Os meus bilhetes.', eventLabel: 'Evento', typeLabel: 'Tipo', dateLabel: 'Data', locationLabel: 'Local', countryLabel: 'País', quantityLabel: 'Quantidade', totalPaidLabel: 'Total pago', referenceLabel: 'Referência', backHome: 'Voltar ao início', viewMyTicket: 'Ver o meu bilhete', purchaseSuccessful: 'Compra efetuada!', purchaseToast: 'Consulte os seus bilhetes em Os meus bilhetes.'},
+  de: {publishShort: 'Veröffentlichen', ticketsLabel: 'Tickets', priceLabel: 'Preis', purchaseConfirmed: 'Kauf bestätigt!', purchaseCongratsQty: 'Glückwunsch! Sie haben {qty} Ticket(s) für „{event}“ gekauft.', ticketAvailableShort: 'Ihr Ticket ist unter Meine Tickets verfügbar.', eventLabel: 'Veranstaltung', typeLabel: 'Typ', dateLabel: 'Datum', locationLabel: 'Ort', countryLabel: 'Land', quantityLabel: 'Anzahl', totalPaidLabel: 'Gesamt bezahlt', referenceLabel: 'Referenz', backHome: 'Zur Startseite', viewMyTicket: 'Mein Ticket ansehen', purchaseSuccessful: 'Kauf erfolgreich!', purchaseToast: 'Ihre Tickets finden Sie unter Meine Tickets.'},
+  it: {publishShort: 'Pubblica', ticketsLabel: 'Biglietti', priceLabel: 'Prezzo', purchaseConfirmed: 'Acquisto confermato!', purchaseCongratsQty: 'Congratulazioni! Hai acquistato {qty} biglietto/i per «{event}».', ticketAvailableShort: 'Il biglietto è disponibile in I miei biglietti.', eventLabel: 'Evento', typeLabel: 'Tipo', dateLabel: 'Data', locationLabel: 'Luogo', countryLabel: 'Paese', quantityLabel: 'Quantità', totalPaidLabel: 'Totale pagato', referenceLabel: 'Riferimento', backHome: 'Torna alla home', viewMyTicket: 'Visualizza il mio biglietto', purchaseSuccessful: 'Acquisto riuscito!', purchaseToast: 'Controlla i biglietti in I miei biglietti.'},
+  id: {publishShort: 'Terbitkan', ticketsLabel: 'Tiket', priceLabel: 'Harga', purchaseConfirmed: 'Pembelian dikonfirmasi!', purchaseCongratsQty: 'Selamat! Anda membeli {qty} tiket untuk "{event}".', ticketAvailableShort: 'Tiket Anda tersedia di Tiket Saya.', eventLabel: 'Acara', typeLabel: 'Jenis', dateLabel: 'Tanggal', locationLabel: 'Lokasi', countryLabel: 'Negara', quantityLabel: 'Jumlah', totalPaidLabel: 'Total dibayar', referenceLabel: 'Referensi', backHome: 'Kembali ke Beranda', viewMyTicket: 'Lihat Tiket Saya', purchaseSuccessful: 'Pembelian berhasil!', purchaseToast: 'Periksa tiket Anda di Tiket Saya.'},
+  zh: {publishShort: '发布', ticketsLabel: '门票', priceLabel: '价格', purchaseConfirmed: '购买成功！', purchaseCongratsQty: '恭喜！您已购买“{event}”的 {qty} 张门票。', ticketAvailableShort: '您的门票可在“我的门票”中查看。', eventLabel: '活动', typeLabel: '类型', dateLabel: '日期', locationLabel: '地点', countryLabel: '国家', quantityLabel: '数量', totalPaidLabel: '已支付总额', referenceLabel: '参考编号', backHome: '返回首页', viewMyTicket: '查看我的门票', purchaseSuccessful: '购买成功！', purchaseToast: '请在“我的门票”中查看。'},
+  ja: {publishShort: '公開', ticketsLabel: 'チケット', priceLabel: '価格', purchaseConfirmed: '購入が完了しました！', purchaseCongratsQty: 'おめでとうございます。「{event}」のチケットを {qty} 枚購入しました。', ticketAvailableShort: 'チケットは「マイチケット」から確認できます。', eventLabel: 'イベント', typeLabel: '種類', dateLabel: '日付', locationLabel: '場所', countryLabel: '国', quantityLabel: '枚数', totalPaidLabel: '支払合計', referenceLabel: '参照番号', backHome: 'ホームに戻る', viewMyTicket: 'チケットを見る', purchaseSuccessful: '購入成功！', purchaseToast: '「マイチケット」でご確認ください。'},
+  ko: {publishShort: '게시', ticketsLabel: '티켓', priceLabel: '가격', purchaseConfirmed: '구매가 완료되었습니다!', purchaseCongratsQty: '축하합니다! “{event}” 티켓 {qty}장을 구매했습니다.', ticketAvailableShort: '티켓은 내 티켓에서 확인할 수 있습니다.', eventLabel: '이벤트', typeLabel: '종류', dateLabel: '날짜', locationLabel: '장소', countryLabel: '국가', quantityLabel: '수량', totalPaidLabel: '결제 금액', referenceLabel: '참조 번호', backHome: '홈으로 돌아가기', viewMyTicket: '내 티켓 보기', purchaseSuccessful: '구매 성공!', purchaseToast: '내 티켓에서 확인하세요.'},
+  ru: {publishShort: 'Опубликовать', ticketsLabel: 'Билеты', priceLabel: 'Цена', purchaseConfirmed: 'Покупка подтверждена!', purchaseCongratsQty: 'Поздравляем! Вы купили билетов: {qty} на событие «{event}».', ticketAvailableShort: 'Билет доступен в разделе «Мои билеты».', eventLabel: 'Событие', typeLabel: 'Тип', dateLabel: 'Дата', locationLabel: 'Место', countryLabel: 'Страна', quantityLabel: 'Количество', totalPaidLabel: 'Оплачено', referenceLabel: 'Номер', backHome: 'На главную', viewMyTicket: 'Посмотреть билет', purchaseSuccessful: 'Покупка успешна!', purchaseToast: 'Проверьте билеты в разделе «Мои билеты».'},
+  ar: {publishShort: 'نشر', ticketsLabel: 'التذاكر', priceLabel: 'السعر', purchaseConfirmed: 'تم تأكيد الشراء!', purchaseCongratsQty: 'تهانينا! اشتريت {qty} تذكرة لفعالية «{event}».', ticketAvailableShort: 'تذكرتك متاحة في قسم تذاكري.', eventLabel: 'الفعالية', typeLabel: 'النوع', dateLabel: 'التاريخ', locationLabel: 'الموقع', countryLabel: 'البلد', quantityLabel: 'الكمية', totalPaidLabel: 'إجمالي المدفوع', referenceLabel: 'المرجع', backHome: 'العودة إلى الرئيسية', viewMyTicket: 'عرض تذكرتي', purchaseSuccessful: 'تم الشراء بنجاح!', purchaseToast: 'تحقق من تذاكرك في قسم تذاكري.'},
+  hi: {publishShort: 'प्रकाशित करें', ticketsLabel: 'टिकट', priceLabel: 'कीमत', purchaseConfirmed: 'खरीद की पुष्टि हुई!', purchaseCongratsQty: 'बधाई हो! आपने “{event}” के लिए {qty} टिकट खरीदे।', ticketAvailableShort: 'आपका टिकट मेरे टिकट में उपलब्ध है।', eventLabel: 'कार्यक्रम', typeLabel: 'प्रकार', dateLabel: 'तारीख', locationLabel: 'स्थान', countryLabel: 'देश', quantityLabel: 'मात्रा', totalPaidLabel: 'कुल भुगतान', referenceLabel: 'संदर्भ', backHome: 'होम पर वापस जाएँ', viewMyTicket: 'मेरा टिकट देखें', purchaseSuccessful: 'खरीद सफल!', purchaseToast: 'मेरे टिकट में अपने टिकट देखें।'},
+};
+Object.keys(betixPurchaseTranslations).forEach(lang => { betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixPurchaseTranslations[lang]); });
+
 function t(key) {
     const lang = currentLang || 'en';
     if (betixExtraTranslations[lang] && betixExtraTranslations[lang][key] !== undefined) return betixExtraTranslations[lang][key];
@@ -2643,14 +2662,14 @@ function _openEventDetails(event) {
             (durationDisplay ? '<div class="grid-item"><span class="detail-field-label">' + t('duration') + '</span><span class="detail-field-value"><i class="fas fa-hourglass-half"></i> ' + durationDisplay + '</span></div>' : '') +
             '<div class="grid-item">' +
                 '<span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                    '<span class="price-label-badge" style="background:#0B1F5C; color:white; padding:1px 8px; border-radius:12px; font-weight:700; font-size:0.6rem;">Price</span>' +
+                    '<span class="price-label-badge" style="background:#0B1F5C; color:white; padding:1px 8px; border-radius:12px; font-weight:700; font-size:0.6rem;">' + t('priceLabel') + '</span>' +
                     '<span class="price-amount-green" style="color:#10b981; font-weight:800; font-size:0.85rem;">' + (event.price || 0).toFixed(6) + '</span>' +
                     '<span class="price-currency-gray" style="color:#6b7280; font-weight:700; font-size:0.85rem;">Pi</span>' +
                 '</span>' +
             '</div>' +
             '<div class="grid-item">' +
                 '<span style="display:flex; align-items:center; gap:4px;">' +
-                    '<span class="tickets-label-badge" style="background:#ef4444; color:white; padding:1px 8px; border-radius:12px; font-weight:700; font-size:0.6rem;">Tickets</span>' +
+                    '<span class="tickets-label-badge" style="background:#ef4444; color:white; padding:1px 8px; border-radius:12px; font-weight:700; font-size:0.6rem;">' + t('ticketsLabel') + '</span>' +
                     '<span style="font-weight:600; color:#1a1a2e; font-size:0.85rem;">' + event.seatsLeft + '/' + event.seatsTotal + '</span>' +
                 '</span>' +
             '</div>' +
@@ -3623,70 +3642,44 @@ function showSuccessPopup(event, ticketsList, quantity) {
     const message = document.getElementById('successMessage');
     const info = document.getElementById('successTicketInfo');
     const viewBtn = document.getElementById('viewTicketBtn');
-    if (viewBtn) viewBtn.innerHTML = '<i class="fas fa-eye"></i> ' + t('viewMyTicket');
     const homeBtn = document.getElementById('successHomeBtn');
     const closeBtn = document.getElementById('closeSuccessXBtn');
     if (!popup || popup.classList.contains('show')) return;
 
-    const qty = quantity || ticketsList.length;
-    const ticket = ticketsList[0] || {};
-    const price = event.price || 0;
-    const totalPrice = qty * price;
-
-    title.textContent = 'Purchase confirmed!';
-    message.textContent = 'Congratulations! You have purchased ' + qty + ' ticket(s) for "' + event.title + '".';
+    const qty = quantity || (ticketsList && ticketsList.length) || 1;
+    const ticket = (ticketsList && ticketsList[0]) || {};
+    const totalPrice = qty * (Number(event.price) || 0);
+    const eventName = event.title || t('events');
+    title.textContent = t('purchaseConfirmed');
+    message.textContent = t('purchaseCongratsQty').replace('{qty}', qty).replace('{event}', eventName);
     const subMsg = document.querySelector('.success-submessage');
-    if (subMsg) subMsg.textContent = 'Your ticket is available in your personal space. You will also receive a confirmation email.';
+    if (subMsg) subMsg.textContent = t('ticketAvailableShort');
+    if (viewBtn) viewBtn.innerHTML = '<i class="fas fa-ticket-alt"></i> ' + t('viewMyTicket');
+    if (homeBtn) homeBtn.innerHTML = '<i class="fas fa-home"></i> ' + t('backHome');
 
     const dateEvent = new Date(event.date);
-    const dateFormatted = !isNaN(dateEvent.getTime()) ? dateEvent.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Date to be defined';
-    const timeFormatted = !isNaN(dateEvent.getTime()) ? dateEvent.toLocaleTimeString(currentLang || 'en', { hour: '2-digit', minute: '2-digit' }) : t('timeTbd');
+    const dateLocales = {en:'en-US',fr:'fr-FR',es:'es-ES',pt:'pt-PT',de:'de-DE',it:'it-IT',id:'id-ID',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',ru:'ru-RU',ar:'ar',hi:'hi-IN'};
+    const locale = dateLocales[currentLang] || 'en-US';
+    const dateFormatted = !isNaN(dateEvent.getTime()) ? dateEvent.toLocaleDateString(locale, {day:'numeric',month:'long',year:'numeric'}) : t('dateTbd');
+    const timeFormatted = !isNaN(dateEvent.getTime()) ? dateEvent.toLocaleTimeString(locale, {hour:'2-digit',minute:'2-digit'}) : t('timeTbd');
     const codeDisplay = ticket.qrCode || ticket.id || 'N/A';
-    const paysDisplay = event.pays || event.country || 'France';
-    const countryFlag = countryFlags[paysDisplay] || '';
-    const countryDisplay = countryFlag + ' ' + paysDisplay;
-
-    info.innerHTML = '<div class="ticket-line"><span class="ticket-label">Event</span><span class="ticket-value">' + escapeHtml(event.title) + '</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Type</span><span class="ticket-value">Standard</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Date</span><span class="ticket-value">' + dateFormatted + ' at ' + timeFormatted + '</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Location</span><span class="ticket-value">' + escapeHtml(event.location || 'Online') + '</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Country</span><span class="ticket-value">' + countryDisplay + '</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Quantity</span><span class="ticket-value">' + qty + '</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Total paid</span><span class="ticket-value">' + totalPrice.toFixed(6) + ' Pi</span></div>' +
-        '<div class="ticket-line"><span class="ticket-label">Reference</span><span class="ticket-value" style="font-size:0.7rem;font-family:monospace;">' + escapeHtml(codeDisplay) + '</span></div>';
+    const paysDisplay = event.pays || event.country || '';
+    const countryDisplay = (countryFlags[paysDisplay] || '') + ' ' + paysDisplay;
+    const rows = [
+      [t('eventLabel'), eventName], [t('typeLabel'), t('standard')],
+      [t('dateLabel'), dateFormatted + ' · ' + timeFormatted],
+      [t('locationLabel'), event.location || 'Online'], [t('countryLabel'), countryDisplay],
+      [t('quantityLabel'), String(qty)], [t('totalPaidLabel'), totalPrice.toFixed(6) + ' Pi'],
+      [t('referenceLabel'), codeDisplay]
+    ];
+    info.innerHTML = rows.map(([label,value]) => '<div class="ticket-line"><span class="ticket-label">' + escapeHtml(label) + '</span><span class="ticket-value">' + escapeHtml(String(value)) + '</span></div>').join('');
 
     closeBtn.onclick = function(e) { e.preventDefault(); closeSuccessPopup(); };
-    homeBtn.onclick = function(e) {
-        e.preventDefault();
-        closeSuccessPopup();
-        showPage('home');
-        setTimeout(() => {
-            const eventCards = document.querySelectorAll('.event-card-classic');
-            for (let card of eventCards) {
-                if (card.textContent.includes(event.title)) {
-                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    card.style.transition = 'box-shadow 0.3s ease, transform 0.3s ease';
-                    card.style.boxShadow = '0 0 0 4px #F5B400, 0 8px 30px rgba(0,0,0,0.15)';
-                    card.style.transform = 'scale(1.02)';
-                    setTimeout(() => {
-                        card.style.boxShadow = '';
-                        card.style.transform = '';
-                    }, 2000);
-                    break;
-                }
-            }
-        }, 500);
-    };
-    viewBtn.onclick = function(e) {
-        e.preventDefault();
-        closeSuccessPopup();
-        showPage('tickets');
-    };
-
+    homeBtn.onclick = function(e) { e.preventDefault(); closeSuccessPopup(); showPage('home'); };
+    viewBtn.onclick = function(e) { e.preventDefault(); closeSuccessPopup(); showPage('tickets'); };
     popup.style.display = 'flex';
     popup.classList.add('show');
-    const eventName = event.title || 'Event';
-    showToast('Purchase successful!', 'You have purchased ' + qty + ' ticket(s) for "' + eventName + '". Check your tickets in "My Tickets".', 'success');
+    showToast(t('purchaseSuccessful'), t('purchaseToast'), 'success');
 }
 
 function closeSuccessPopup() {
