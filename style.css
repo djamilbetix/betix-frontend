@@ -6622,3 +6622,13 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
 .betix-pi-signin-btn:disabled{opacity:.65;cursor:wait;pointer-events:none}
 .betix-pi-signin-btn.loading::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:betixPiSpin .7s linear infinite}
 @keyframes betixPiSpin{to{transform:rotate(360deg)}}
+
+/* Betix purchase confirmation: responsive, ordered and accessible */
+.success-popup { overflow-y: auto; align-items: center; }
+.success-popup-content { max-height: calc(100dvh - 36px); overflow-y: auto; box-sizing: border-box; }
+.success-ticket-info { display: grid; gap: 0; padding: 14px 16px; }
+.success-ticket-info .ticket-line { display: grid; grid-template-columns: minmax(88px, 0.8fr) minmax(0, 1.5fr); align-items: start; gap: 12px; padding: 9px 0; line-height: 1.35; }
+.success-ticket-info .ticket-value { text-align: right; overflow-wrap: anywhere; word-break: break-word; }
+.success-buttons { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; }
+.success-buttons .btn-secondary, .success-buttons .btn-primary { min-height: 48px; padding: 12px 10px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; line-height: 1.25; }
+@media (max-width: 520px) { .success-popup { padding: 12px; align-items: center; } .success-popup-content { max-width: 100%; max-height: calc(100dvh - 24px); padding: 22px 16px 18px; border-radius: 22px; } .success-popup-header h3 { font-size: 1.2rem; text-align: left; } .success-message { font-size: .96rem; line-height: 1.45; } .success-submessage { line-height: 1.45; } .success-ticket-info .ticket-line { grid-template-columns: minmax(76px, .75fr) minmax(0, 1.25fr); font-size: .82rem; gap: 8px; } .success-buttons { grid-template-columns: 1fr; } .success-buttons .btn-secondary, .success-buttons .btn-primary { width: 100%; min-height: 50px; font-size: .92rem; } }
