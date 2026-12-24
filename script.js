@@ -1311,12 +1311,28 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
     try { return await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' }); }
     finally { clearTimeout(timer); }
 }
+let betixBackendWakeError = '';
 async function warmPiBackend() {
+    betixBackendWakeError = '';
     try {
-        // Any HTTP response (including 404) means the Render web service is awake.
-        await fetchWithTimeout(BACKEND_URL + '/', { method: 'GET' }, 65000);
+        // Use the backend's real health endpoint (not the undefined root path).
+        const response = await fetchWithTimeout(
+            BACKEND_URL + '/api/health',
+            { method: 'GET', headers: { 'Accept': 'application/json' } },
+            90000
+        );
+        if (!response.ok) {
+            throw new Error('Health check returned HTTP ' + response.status);
+        }
+        const health = await response.json();
+        if (!health || health.status !== 'OK') {
+            throw new Error('Backend health response is not OK');
+        }
         return true;
     } catch (e) {
+        betixBackendWakeError = e && e.name === 'AbortError'
+            ? 'connection timed out after 90 seconds'
+            : (e && e.message ? e.message : String(e));
         console.error('Betix backend wake-up failed:', e);
         return false;
     }
@@ -3327,7 +3343,7 @@ async function confirmPurchase(eventId, quantity) {
         closeQuantityPopup();
         setPurchaseFeedback('Waking up the secure payment server…', 'info');
         if (!await warmPiBackend()) {
-            throw new Error('Betix payment server is not responding. No payment was started. Please retry.');
+            throw new Error('Betix payment server is not responding. No payment was started. Details: ' + (betixBackendWakeError || 'unknown connection error') + '. Please retry.');
         }
         setPurchaseFeedback('Opening Pi Wallet…', 'info');
 
