@@ -6684,3 +6684,56 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
 
 /* Compact purchase summary: keep essential details, remove reference row from the compact receipt */
 .success-ticket-info .ticket-line:last-child { display:none !important; }
+
+/* BETIX DESKTOP + MOBILE LAYOUT REFINEMENT — December 2026 */
+@media (min-width: 769px) {
+  /* Event detail: wider dialog, readable content and permanently visible purchase action. */
+  #eventDetailModal.event-detail-modal { align-items: center !important; justify-content: center !important; padding: 28px !important; }
+  #eventDetailModal .modal-content {
+    width: min(1120px, calc(100vw - 72px)) !important;
+    max-width: 1120px !important;
+    height: min(88vh, 900px) !important;
+    max-height: 88vh !important;
+    min-height: 620px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border-radius: 22px !important;
+  }
+  #eventDetailModal #eventDetailContent { display:flex !important; flex-direction:column !important; min-height:0 !important; height:100% !important; }
+  #eventDetailModal .event-detail-header { flex:0 0 auto !important; padding:18px 26px !important; }
+  #eventDetailModal .event-carousel-wrapper { height:clamp(210px, 28vh, 310px) !important; min-height:210px !important; flex:0 0 auto !important; }
+  #eventDetailModal .event-detail-body { flex:1 1 auto !important; min-height:0 !important; max-height:none !important; overflow-y:auto !important; padding:22px 34px !important; }
+  #eventDetailModal .event-detail-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:20px 28px !important; }
+  #eventDetailModal .event-detail-footer { flex:0 0 auto !important; position:relative !important; z-index:5 !important; padding:16px 30px !important; box-shadow:0 -8px 22px rgba(15,30,65,.06) !important; }
+  #eventDetailModal .event-detail-footer .detail-buy-btn { width:min(620px,100%) !important; max-width:620px !important; min-height:54px !important; font-size:1rem !important; }
+
+  /* Public profile: keep bio within the content column and use a vertical publication list. */
+  #betixPublicProfileModal .betix-public-profile { width:min(980px,calc(100vw - 80px)) !important; max-width:980px !important; max-height:90vh !important; overflow-y:auto !important; }
+  #betixPublicProfileModal .betix-public-profile-body { width:100% !important; max-width:none !important; min-width:0 !important; box-sizing:border-box !important; overflow-wrap:anywhere !important; }
+  #betixPublicProfileModal .betix-public-bio { width:100% !important; max-width:none !important; margin:22px 0 !important; box-sizing:border-box !important; }
+  #betixPublicProfileModal .betix-public-posts { display:flex !important; flex-direction:column !important; gap:12px !important; width:100% !important; }
+  #betixPublicProfileModal .betix-public-post { display:grid !important; grid-template-columns:150px minmax(0,1fr) auto !important; align-items:center !important; gap:18px !important; min-height:112px !important; padding:12px !important; box-sizing:border-box !important; }
+  #betixPublicProfileModal .betix-public-post img,
+  #betixPublicProfileModal .betix-public-post-placeholder { width:150px !important; height:92px !important; min-height:92px !important; object-fit:cover !important; border-radius:12px !important; }
+  #betixPublicProfileModal .betix-public-post-info { min-width:0 !important; padding:8px 0 !important; display:flex !important; flex-direction:column !important; gap:8px !important; }
+  #betixPublicProfileModal .betix-public-post-info strong { font-size:16px !important; }
+  #betixPublicProfileModal .betix-public-post-view { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; white-space:nowrap !important; border:0 !important; border-radius:12px !important; background:#102b69 !important; color:#fff !important; padding:12px 17px !important; font-weight:800 !important; cursor:pointer !important; }
+  #betixPublicProfileModal .betix-public-post-view:hover { background:#173d91 !important; }
+  #profilePage .betix-profile-bio-panel,
+  #profilePage .betix-profile-bio-panel > * { max-width:100% !important; box-sizing:border-box !important; }
+  #profilePage .betix-profile-bio-panel { width:100% !important; margin:24px 0 0 !important; }
+  #profilePage .betix-digital-profile-card { width:min(100%,1100px) !important; margin-left:auto !important; margin-right:auto !important; }
+}
+@media (max-width: 768px) {
+  #eventDetailModal .modal-content { width:100% !important; max-width:100% !important; height:100dvh !important; max-height:100dvh !important; border-radius:0 !important; }
+  #eventDetailModal .event-detail-footer { position:sticky !important; bottom:0 !important; z-index:8 !important; }
+  #betixPublicProfileModal .betix-public-posts { display:flex !important; flex-direction:column !important; gap:10px !important; }
+  #betixPublicProfileModal .betix-public-post { display:grid !important; grid-template-columns:100px minmax(0,1fr) !important; gap:10px !important; padding:9px !important; }
+  #betixPublicProfileModal .betix-public-post img,
+  #betixPublicProfileModal .betix-public-post-placeholder { width:100px !important; height:86px !important; min-height:86px !important; object-fit:cover !important; border-radius:10px !important; }
+  #betixPublicProfileModal .betix-public-post-info { min-width:0 !important; padding:3px !important; }
+  #betixPublicProfileModal .betix-public-post-view { grid-column:1/-1 !important; width:100% !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:7px !important; padding:10px !important; border:0 !important; border-radius:10px !important; background:#102b69 !important; color:#fff !important; font-weight:800 !important; }
+  #profilePage .betix-profile-bio-panel { width:100% !important; max-width:100% !important; margin:18px 0 0 !important; box-sizing:border-box !important; }
+}
+.betix-profile-event-highlight { outline:3px solid #f5bd20 !important; outline-offset:5px !important; transition:outline .2s ease !important; }
