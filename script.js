@@ -2462,7 +2462,10 @@ function renderEventCard(event) {
             ? '<button class="buy-btn-classic is-unavailable" type="button" disabled><i class="fas fa-ticket-alt"></i> ' + t('soldOut') + '</button>'
             : '<button class="buy-btn-classic" type="button" onclick="event.stopPropagation(); openQuantityPopup(\'' + event.id + '\')">' + t('buyTicket') + '</button>';
 
-    const ticketsLabelHtml = '<div class="event-tickets-label"><span class="tickets-label-badge">Tickets</span><span class="ticket-type">' + event.seatsLeft + '/' + event.seatsTotal + '</span></div>';
+    const totalInventory = Number(event.standardSeats ?? event.seatsTotal ?? 0);
+    const remainingInventory = Math.max(0, Number(event.standardLeft ?? event.seatsLeft ?? 0));
+    event.seatsTotal = totalInventory; event.seatsLeft = remainingInventory;
+    const ticketsLabelHtml = '<div class="event-tickets-label"><span class="tickets-label-badge">' + t('tickets') + '</span><span class="ticket-type">' + remainingInventory + '/' + totalInventory + '</span></div>';
     const priceRightHtml = '<div class="event-price-right">' +
         '<span class="price-label-badge">' + t('price') + '</span>' +
         '<span class="price-amount-green">' + (event.price || 0).toFixed(6) + '</span>' +
@@ -2945,13 +2948,13 @@ let isEditingProfile = false;
 function populateProfileCountrySelect() {
     const select = document.getElementById('profileCountry');
     if (!select) return;
-    select.innerHTML = '<option value="">Select your country</option>';
+    select.innerHTML = '<option value="">' + t('chooseCountry') + '</option>';
     countriesList.forEach(country => {
         if (country === 'All') return;
         const flag = countryFlags[country] || '';
         const option = document.createElement('option');
         option.value = country;
-        option.textContent = flag + ' ' + country;
+        option.textContent = flag + ' ' + (country === 'All' ? t('allCountries') : localizedCountryName(country));
         select.appendChild(option);
     });
 }
@@ -4128,6 +4131,10 @@ function renderMyRatings() {
 
 function setupTicketTypesUI() { /* no-op */ }
 
+function localizedCountryName(country) {
+    try { const localeMap={en:'en',fr:'fr',es:'es',pt:'pt',de:'de',it:'it',id:'id',zh:'zh-CN',ja:'ja',ko:'ko',ru:'ru',ar:'ar',hi:'hi'}; const dn=new Intl.DisplayNames([localeMap[currentLang]||'en'],{type:'region'}); const flag=countryFlags[country]||''; const pts=Array.from(flag).map(ch=>ch.codePointAt(0)).filter(n=>n>=127462&&n<=127487); const code=pts.length===2?String.fromCharCode(...pts.map(n=>n-127397)):null; return code ? dn.of(code) : country; } catch (_) { return country; }
+}
+
 function initCountrySelectors() {
     const filterSelect = document.getElementById('countrySelect');
     if (filterSelect) {
@@ -4136,7 +4143,7 @@ function initCountrySelectors() {
             const flag = countryFlags[country] || '';
             const option = document.createElement('option');
             option.value = country;
-            option.textContent = flag + ' ' + country;
+            option.textContent = flag + ' ' + (country === 'All' ? t('allCountries') : localizedCountryName(country));
             if (country === currentCountryFilter) option.selected = true;
             filterSelect.appendChild(option);
         });
@@ -4149,7 +4156,7 @@ function initCountrySelectors() {
             const flag = countryFlags[country] || '';
             const option = document.createElement('option');
             option.value = country;
-            option.textContent = flag + ' ' + country;
+            option.textContent = flag + ' ' + (country === 'All' ? t('allCountries') : localizedCountryName(country));
             if (country === 'France') option.selected = true;
             eventSelect.appendChild(option);
         });
@@ -4242,6 +4249,9 @@ function updateUITranslations() {
     document.getElementById('sidebarName') && (document.getElementById('sidebarName').textContent = currentUser.name || t('guest'));
     document.getElementById('sidebarWallet') && (document.getElementById('sidebarWallet').textContent = currentUser.wallet ? t('connected') : t('notConnected'));
     document.getElementById('sidebarWalletBtn') && (document.getElementById('sidebarWalletBtn').textContent = currentUser.wallet ? t('disconnect') : t('connectPi'));
+    document.querySelectorAll('.sidebar-item').forEach(item => { const label=(item.textContent||'').trim(); if (/whitepaper/i.test(label)) item.innerHTML='<i class="fas fa-file-alt"></i> '+t('whitepaper'); else if (/^faq$/i.test(label)) item.innerHTML='<i class="fas fa-question-circle"></i> '+t('faq'); });
+    document.querySelectorAll('a[href="faq.html"]').forEach(a=>a.textContent=t('faq'));
+    document.querySelectorAll('a[href="whitepaper.html"]').forEach(a=>a.textContent=t('whitepaper'));
     const socialTitle = document.querySelector('.sidebar-social-title');
     if (socialTitle) socialTitle.textContent = t('followUs');
     const heroTitle = document.querySelector('.hero-text h1');
@@ -5958,7 +5968,7 @@ async function exportRefundsCSV(){try{const {data,error}=await supabaseClient.fr
 
 // ---------- REALTIME ----------
 function updateRealtimeIndicator(connected){const el=document.getElementById('rtIndicator');if(!el)return;el.className='rt-indicator'+(connected?'':' disconnected');el.innerHTML='<span class="pulse-dot"></span>'+(connected?'Temps réel actif':'Déconnecté');}
-function initRealtimeNotifications(){const userIdentifier=currentUser.piUid||currentUser.wallet;if(!userIdentifier||!supabaseClient?.channel)return;if(realtimeChannel)supabaseClient.removeChannel(realtimeChannel);realtimeChannel=supabaseClient.channel('betix-realtime-'+String(userIdentifier)).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+String(userIdentifier)},payload=>{const n=payload.new;if(!n)return;const exists=notifications.some(x=>String(x.id)===String(n.id));if(exists)return;notifications.unshift({id:String(n.id),message:n.message,type:n.type||'info',read:Boolean(n.read),date:n.created_at||new Date().toISOString()});saveNotifications();updateNotifBadgeHeader();updateSidebarNotifBadge();showToast('🔔 Notification',n.message,n.type==='warning'?'error':'success');}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'events'},payload=>{const u=payload.new;if(!u)return;const ev=events.find(e=>String(e.id)===String(u.id));if(ev){ev.status=u.status||ev.status;ev.cancelledAt=u.cancelled_at||ev.cancelledAt;ev.cancellationReason=u.cancellation_reason||ev.cancellationReason;}clearCache('betix_cached_events');renderEventsByCategory();if(u.status==='cancelled')showToast('Événement annulé','"'+(u.title||'Événement')+'" a été annulé.','error');}).on('postgres_changes',{event:'INSERT',schema:'public',table:'tickets'},payload=>{const t=payload.new;if(!t)return;const owner=currentUser.piUid||currentUser.wallet;if(String(t.buyer_pi_uid)===String(owner)){clearCache('betix_cached_tickets_'+owner);loadTicketsFromSupabase(owner).then(data=>{tickets=data;localStorage.setItem('betix_tickets',JSON.stringify(tickets));renderTickets();renderHistory();});showToast('Nouvelle vente','Votre achat de ticket a été enregistré.','success');}}).subscribe(status=>{console.log('Realtime status:',status);updateRealtimeIndicator(status==='SUBSCRIBED');});}
+function initRealtimeNotifications(){const userIdentifier=currentUser.piUid||currentUser.wallet;if(!userIdentifier||!supabaseClient?.channel)return;if(realtimeChannel)supabaseClient.removeChannel(realtimeChannel);realtimeChannel=supabaseClient.channel('betix-realtime-'+String(userIdentifier)).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+String(userIdentifier)},payload=>{const n=payload.new;if(!n)return;const exists=notifications.some(x=>String(x.id)===String(n.id));if(exists)return;notifications.unshift({id:String(n.id),message:n.message,type:n.type||'info',read:Boolean(n.read),date:n.created_at||new Date().toISOString()});saveNotifications();updateNotifBadgeHeader();updateSidebarNotifBadge();showToast('🔔 Notification',n.message,n.type==='warning'?'error':'success');}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'events'},payload=>{const u=payload.new;if(!u)return;const ev=events.find(e=>String(e.id)===String(u.id));if(ev){ev.status=u.status||ev.status;ev.cancelledAt=u.cancelled_at||ev.cancelledAt;ev.cancellationReason=u.cancellation_reason||ev.cancellationReason;if(u.standard_sold!==undefined){ev.standardSold=Number(u.standard_sold)||0;ev.standardSeats=Number(u.standard_seats??ev.standardSeats??ev.seatsTotal)||0;ev.standardLeft=Math.max(0,ev.standardSeats-ev.standardSold);ev.seatsTotal=Number(u.max_tickets??ev.seatsTotal)||ev.standardSeats;ev.seatsLeft=Math.max(0,ev.seatsTotal-ev.standardSold);}}clearCache('betix_cached_events');renderEventsByCategory();if(u.status==='cancelled')showToast('Événement annulé','"'+(u.title||'Événement')+'" a été annulé.','error');}).on('postgres_changes',{event:'INSERT',schema:'public',table:'tickets'},payload=>{const t=payload.new;if(!t)return;const owner=currentUser.piUid||currentUser.wallet;if(String(t.buyer_pi_uid)===String(owner)){clearCache('betix_cached_tickets_'+owner);loadTicketsFromSupabase(owner).then(data=>{tickets=data;localStorage.setItem('betix_tickets',JSON.stringify(tickets));renderTickets();renderHistory();});showToast('Nouvelle vente','Votre achat de ticket a été enregistré.','success');}}).subscribe(status=>{console.log('Realtime status:',status);updateRealtimeIndicator(status==='SUBSCRIBED');});}
 
 // ---------- SKELETONS ----------
 function getEventSkeletonHTML(){return '<div class="event-skeleton"><div class="sk-image skeleton"></div><div class="sk-body"><div class="sk-title skeleton"></div><div class="sk-line skeleton"></div><div class="sk-line medium skeleton"></div><div class="sk-info-box skeleton"></div><div class="sk-line short skeleton"></div><div class="sk-btn skeleton"></div></div></div>';}
