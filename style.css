@@ -6616,3 +6616,9 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
 .betix-pi-signin-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(8,20,63,.14)}
 .betix-pi-signin-status{min-height:0;margin:7px 16px 0;text-align:center;color:#64748b;font-size:11px;overflow-wrap:anywhere}
 .betix-pi-signin-status:empty{display:none}
+
+
+.betix-pi-signin-btn.loading,
+.betix-pi-signin-btn:disabled{opacity:.65;cursor:wait;pointer-events:none}
+.betix-pi-signin-btn.loading::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:betixPiSpin .7s linear infinite}
+@keyframes betixPiSpin{to{transform:rotate(360deg)}}
