@@ -4158,6 +4158,16 @@ function changeLanguage(lang) {
 }
 
 function updateUITranslations() {
+    const piSignInLabel = document.getElementById('sidebarPiSignInLabel');
+    if (piSignInLabel) {
+        const labels = {en:'Sign in with Pi',fr:'Se connecter avec Pi',es:'Iniciar sesión con Pi',pt:'Entrar com Pi',de:'Mit Pi anmelden',it:'Accedi con Pi',id:'Masuk dengan Pi',zh:'使用 Pi 登录',ja:'Piでログイン',ko:'Pi로 로그인',ru:'Войти через Pi',ar:'تسجيل الدخول باستخدام Pi',hi:'Pi से साइन इन करें'};
+        piSignInLabel.textContent = labels[currentLang] || labels.en;
+    }
+    const piStatus = document.getElementById('piSignInStatus');
+    if (piStatus && window.piSignInIdentity) {
+        const statusLabels = {en:'Pi identity verified: ',fr:'Identité Pi vérifiée : ',es:'Identidad Pi verificada: ',pt:'Identidade Pi verificada: ',de:'Pi-Identität bestätigt: ',it:'Identità Pi verificata: ',id:'Identitas Pi terverifikasi: ',zh:'Pi 身份已验证：',ja:'Pi IDを確認済み：',ko:'Pi 신원 확인됨: ',ru:'Личность Pi подтверждена: ',ar:'تم التحقق من هوية Pi: ',hi:'Pi पहचान सत्यापित: '};
+        piStatus.textContent = (statusLabels[currentLang] || statusLabels.en) + '@' + (window.piSignInIdentity.username || '');
+    }
 
     const profileName = document.getElementById('profileNameDisplay');
     if (profileName) profileName.textContent = currentUser.name || t('guest');
@@ -5655,6 +5665,7 @@ function toggleDarkMode(e) { if (e.target.checked) { document.body.classList.add
 // ============================================================
 async function initApp() {
     try {
+        restorePiSignInIdentity();
         showEventSkeletons(6);
         const savedUser = localStorage.getItem('betix_user');
         if (savedUser) try { const userData = JSON.parse(savedUser); if (userData.wallet || userData.piUid) { currentUser = userData; piUser = { username: userData.wallet || userData.piUid }; } } catch(e) {}
@@ -5914,12 +5925,144 @@ function showNotificationSkeletons(count=4){const c=document.getElementById('not
 
 window.exportEventsCSV=exportEventsCSV;window.exportTicketsCSV=exportTicketsCSV;window.exportUsersCSV=exportUsersCSV;window.goToAdminEventsPage=goToAdminEventsPage;window.refreshAdminDashboard=refreshAdminDashboard;window.renderAdminEventsFiltered=renderAdminEventsFiltered;window.renderAdminLogsFiltered=renderAdminLogsFiltered;window.openCancelEventModal=openCancelEventModal;window.closeCancelEventModal=closeCancelEventModal;window.confirmCancelEvent=confirmCancelEvent;window.renderAdminRefunds=renderAdminRefunds;window.markRefundProcessed=markRefundProcessed;window.exportRefundsCSV=exportRefundsCSV;window.initRealtimeNotifications=initRealtimeNotifications;window.showEventSkeletons=showEventSkeletons;window.showMyEventsSkeletons=showMyEventsSkeletons;window.showTicketSkeletons=showTicketSkeletons;window.showHistorySkeletons=showHistorySkeletons;window.showNotificationSkeletons=showNotificationSkeletons;
 
+
+// ============================================================
+// PI SIGN-IN (OAuth implicit flow) — external-browser identity
+// This is deliberately separate from Pi.authenticate(), which remains
+// responsible for native Pi Browser payment authorization.
+const BETIX_PI_SIGNIN_CLIENT_ID = 'eVjASv42g2Z-Vq3L-PpdjK4kVSTeixD514hoE1APuAU';
+const BETIX_PI_SIGNIN_REDIRECT_URI = 'https://betix-app.com';
+window.piSignInIdentity = window.piSignInIdentity || null;
+
+function createPiOAuthState() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    const bytes = new Uint8Array(24);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function startPiSignIn() {
+    try {
+        const state = createPiOAuthState();
+        sessionStorage.setItem('betix_pi_oauth_state', state);
+        // Preserve campaign/referral parameters while the user completes Pi authentication.
+        sessionStorage.setItem('betix_pi_oauth_original_search', window.location.search || '');
+        const options = {
+            clientId: BETIX_PI_SIGNIN_CLIENT_ID,
+            redirectUri: BETIX_PI_SIGNIN_REDIRECT_URI,
+            scopes: ['username'],
+            state
+        };
+        if (window.Pi && typeof window.Pi.signIn === 'function') {
+            window.Pi.signIn(options);
+            return;
+        }
+        const authorize = new URL('https://accounts.pinet.com/oauth/authorize');
+        authorize.searchParams.set('response_type', 'token');
+        authorize.searchParams.set('client_id', BETIX_PI_SIGNIN_CLIENT_ID);
+        authorize.searchParams.set('redirect_uri', BETIX_PI_SIGNIN_REDIRECT_URI);
+        authorize.searchParams.set('scope', 'username');
+        authorize.searchParams.set('state', state);
+        window.location.assign(authorize.toString());
+    } catch (error) {
+        console.error('Pi Sign-In start failed:', error);
+        if (typeof showToast === 'function') showToast('Pi Sign-In', error.message || 'Unable to start Pi Sign-In.', 'error');
+    }
+}
+
+async function handlePiSignInCallback() {
+    const params = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+    const accessToken = params.get('access_token');
+    const oauthError = params.get('error');
+    if (!accessToken && !oauthError) return false;
+
+    const expectedState = sessionStorage.getItem('betix_pi_oauth_state');
+    const returnedState = params.get('state');
+    sessionStorage.removeItem('betix_pi_oauth_state');
+
+    if (!expectedState || !returnedState || returnedState !== expectedState) {
+        console.error('Pi Sign-In state validation failed.');
+        history.replaceState(null, '', window.location.pathname + (sessionStorage.getItem('betix_pi_oauth_original_search') || ''));
+        sessionStorage.removeItem('betix_pi_oauth_original_search');
+        if (typeof showToast === 'function') showToast('Pi Sign-In', 'Security validation failed. Please try again.', 'error');
+        return false;
+    }
+
+    if (oauthError) {
+        history.replaceState(null, '', window.location.pathname + (sessionStorage.getItem('betix_pi_oauth_original_search') || ''));
+        sessionStorage.removeItem('betix_pi_oauth_original_search');
+        if (typeof showToast === 'function') showToast('Pi Sign-In', 'Authentication was cancelled or declined: ' + oauthError, 'warning');
+        return false;
+    }
+
+    try {
+        const response = await fetch('https://api.minepi.com/v2/me', {
+            method: 'GET',
+            headers: { 'Authorization': 'Bearer ' + accessToken, 'Accept': 'application/json' }
+        });
+        if (!response.ok) throw new Error('Pi identity verification failed (HTTP ' + response.status + ').');
+        const me = await response.json();
+        if (!me || !me.uid || !me.username) throw new Error('Pi returned an incomplete identity.');
+
+        // Never persist the short-lived bearer token. Keep only the verified identity for this tab.
+        const identity = {
+            uid: String(me.uid),
+            username: String(me.username),
+            wallet_address: me.wallet_address ? String(me.wallet_address) : null,
+            verifiedAt: new Date().toISOString()
+        };
+        window.piSignInIdentity = identity;
+        sessionStorage.setItem('betix_pi_signin_identity', JSON.stringify(identity));
+        window.dispatchEvent(new CustomEvent('betix:pi-signin', { detail: identity }));
+
+        const originalSearch = sessionStorage.getItem('betix_pi_oauth_original_search') || '';
+        sessionStorage.removeItem('betix_pi_oauth_original_search');
+        history.replaceState(null, '', window.location.pathname + originalSearch);
+
+        const status = document.getElementById('piSignInStatus');
+        if (status) {
+            const prefix = currentLang === 'fr' ? 'Identité Pi vérifiée : ' : 'Pi identity verified: ';
+            status.textContent = prefix + '@' + identity.username;
+        }
+        if (typeof showToast === 'function') showToast('Pi Sign-In', (currentLang === 'fr' ? 'Connexion Pi réussie : @' : 'Pi sign-in successful: @') + identity.username, 'success');
+        return true;
+    } catch (error) {
+        console.error('Pi Sign-In callback failed:', error);
+        const originalSearch = sessionStorage.getItem('betix_pi_oauth_original_search') || '';
+        sessionStorage.removeItem('betix_pi_oauth_original_search');
+        history.replaceState(null, '', window.location.pathname + originalSearch);
+        if (typeof showToast === 'function') showToast('Pi Sign-In', error.message || 'Unable to verify your Pi identity.', 'error');
+        return false;
+    }
+}
+
+function restorePiSignInIdentity() {
+    try {
+        const raw = sessionStorage.getItem('betix_pi_signin_identity');
+        if (raw) {
+            const identity = JSON.parse(raw);
+            if (identity && identity.uid && identity.username) {
+                window.piSignInIdentity = identity;
+                const status = document.getElementById('piSignInStatus');
+                if (status) status.textContent = (currentLang === 'fr' ? 'Identité Pi vérifiée : ' : 'Pi identity verified: ') + '@' + identity.username;
+            }
+        }
+    } catch (error) {
+        console.warn('Could not restore Pi Sign-In identity:', error);
+    }
+}
+
 // ============================================================
 // LANCEMENT DE L'APPLICATION
 // ============================================================
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initApp);
+    document.addEventListener('DOMContentLoaded', () => { handlePiSignInCallback(); initApp(); });
 } else {
+    handlePiSignInCallback();
     initApp();
 }
 window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublicProfile;window.togglePublicMemberFollow=togglePublicMemberFollow;window.showPublicFollowList=showPublicFollowList;window.showOwnFollowList=showOwnFollowList;
+
+window.startPiSignIn = startPiSignIn;
+window.handlePiSignInCallback = handlePiSignInCallback;
