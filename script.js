@@ -1305,7 +1305,7 @@ async function ensurePiSDKReady() {
 }
 
 const BACKEND_URL = String(
-    window.BETIX_CONFIG?.backendURL || "https://betix-backend.onrender.com"
+    window.BETIX_CONFIG?.backendURL || "https://api.betix-app.com"
 ).replace(/\/+$/, "");
 async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
     const controller = new AbortController();
@@ -5249,7 +5249,7 @@ async function adminServerLogin() {
         if (!auth || !auth.accessToken) throw new Error('Connexion Pi requise.');
         let response;
         try {
-            response = await fetch('https://betix-backend.onrender.com/api/admin/login', {
+            response = await fetch('https://api.betix-app.com/api/admin/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
                 body: JSON.stringify({ adminCode })
