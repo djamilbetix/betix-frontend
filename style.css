@@ -6665,3 +6665,22 @@ html[dir="rtl"] .sidebar, html[dir="rtl"] .event-card, html[dir="rtl"] .profile-
   .success-ticket-info .ticket-line { grid-template-columns: minmax(72px,.8fr) minmax(0,1.2fr) !important; }
 }
 body.dark-mode .success-buttons { background: #1f2937 !important; }
+
+/* Betix purchase confirmation: compact, balanced and fully visible on mobile/desktop */
+.success-popup { padding: 12px !important; }
+.success-popup-content { width: min(100%, 430px) !important; max-width: 430px !important; max-height: min(78dvh, 650px) !important; overflow-y: auto !important; padding: 17px 18px 16px !important; border-radius: 20px !important; }
+.success-popup-header { margin-bottom: 7px !important; }
+.success-popup-header h3 { font-size: clamp(1.05rem, 3.8vw, 1.3rem) !important; }
+.success-icon { width: 48px !important; height: 48px !important; margin: 5px auto 9px !important; }
+.success-message { font-size: .92rem !important; line-height: 1.35 !important; margin: 7px 0 4px !important; }
+.success-submessage { font-size: .78rem !important; line-height: 1.3 !important; margin: 4px 0 10px !important; }
+.success-ticket-info { padding: 8px 12px !important; margin: 8px 0 12px !important; }
+.success-ticket-info .ticket-line { padding: 5px 0 !important; font-size: .76rem !important; gap: 8px !important; }
+.success-ticket-info .ticket-label { font-size: .76rem !important; }
+.success-ticket-info .ticket-value { font-size: .74rem !important; }
+.success-buttons { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 9px !important; }
+.success-buttons .btn-secondary, .success-buttons .btn-primary { width: 100% !important; min-width: 0 !important; min-height: 44px !important; padding: 9px 7px !important; font-size: clamp(.68rem, 2.6vw, .82rem) !important; line-height: 1.2 !important; white-space: normal !important; }
+@media (max-width: 390px) { .success-popup-content { padding: 14px 12px !important; } .success-buttons { gap: 6px !important; } .success-buttons .btn-secondary, .success-buttons .btn-primary { font-size: .67rem !important; } }
+
+/* Compact purchase summary: keep essential details, remove reference row from the compact receipt */
+.success-ticket-info .ticket-line:last-child { display:none !important; }
