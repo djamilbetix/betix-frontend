@@ -82,6 +82,10 @@
         <h3 id="sidebarName">Guest</h3>
         <p id="sidebarWallet">Not connected</p>
         <button class="wallet-sidebar-btn" id="sidebarWalletBtn">Connect Pi</button>
+        <button class="betix-pi-signin-btn" id="sidebarPiSignInBtn" type="button" onclick="startPiSignIn()">
+            <i class="fas fa-shield-halved"></i> <span id="sidebarPiSignInLabel">Sign in with Pi</span>
+        </button>
+        <p class="betix-pi-signin-status" id="piSignInStatus" aria-live="polite"></p>
     </div>
     <div class="sidebar-nav">
         <button class="sidebar-item" data-page="home"><i class="fas fa-home"></i> Home</button>
