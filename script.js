@@ -1041,6 +1041,26 @@ const betixPurchaseTranslations = {
   ar: {publishShort: 'نشر', ticketsLabel: 'التذاكر', priceLabel: 'السعر', purchaseConfirmed: 'تم تأكيد الشراء!', purchaseCongratsQty: 'تهانينا! اشتريت {qty} تذكرة لفعالية «{event}».', ticketAvailableShort: 'تذكرتك متاحة في قسم تذاكري.', eventLabel: 'الفعالية', typeLabel: 'النوع', dateLabel: 'التاريخ', locationLabel: 'الموقع', countryLabel: 'البلد', quantityLabel: 'الكمية', totalPaidLabel: 'إجمالي المدفوع', referenceLabel: 'المرجع', backHome: 'العودة إلى الرئيسية', viewMyTicket: 'عرض تذكرتي', purchaseSuccessful: 'تم الشراء بنجاح!', purchaseToast: 'تحقق من تذاكرك في قسم تذاكري.'},
   hi: {publishShort: 'प्रकाशित करें', ticketsLabel: 'टिकट', priceLabel: 'कीमत', purchaseConfirmed: 'खरीद की पुष्टि हुई!', purchaseCongratsQty: 'बधाई हो! आपने “{event}” के लिए {qty} टिकट खरीदे।', ticketAvailableShort: 'आपका टिकट मेरे टिकट में उपलब्ध है।', eventLabel: 'कार्यक्रम', typeLabel: 'प्रकार', dateLabel: 'तारीख', locationLabel: 'स्थान', countryLabel: 'देश', quantityLabel: 'मात्रा', totalPaidLabel: 'कुल भुगतान', referenceLabel: 'संदर्भ', backHome: 'होम पर वापस जाएँ', viewMyTicket: 'मेरा टिकट देखें', purchaseSuccessful: 'खरीद सफल!', purchaseToast: 'मेरे टिकट में अपने टिकट देखें।'},
 };
+// Complete the labels used by event cards and the side menu in every supported locale.
+const betixNavigationTranslations = {
+ en:{price:'Price',tickets:'Tickets',myEvents:'My Events',profile:'Profile',settings:'Settings',myTickets:'My Tickets',ticketHistory:'Ticket History',scanTicket:'Scan Ticket',faq:'FAQ',whitepaper:'Whitepaper',disconnect:'Disconnect'},
+ fr:{price:'Prix',tickets:'Billets',myEvents:'Mes événements',profile:'Profil',settings:'Paramètres',myTickets:'Mes tickets',ticketHistory:'Historique des tickets',scanTicket:'Scanner un ticket',faq:'FAQ',whitepaper:'Livre blanc',disconnect:'Déconnecter'},
+ es:{price:'Precio',tickets:'Entradas',myEvents:'Mis eventos',profile:'Perfil',settings:'Configuración',myTickets:'Mis entradas',ticketHistory:'Historial de entradas',scanTicket:'Escanear entrada',faq:'Preguntas frecuentes',whitepaper:'Libro blanco',disconnect:'Desconectar'},
+ pt:{price:'Preço',tickets:'Bilhetes',myEvents:'Os meus eventos',profile:'Perfil',settings:'Definições',myTickets:'Os meus bilhetes',ticketHistory:'Histórico de bilhetes',scanTicket:'Ler bilhete',faq:'Perguntas frequentes',whitepaper:'Livro branco',disconnect:'Desconectar'},
+ de:{price:'Preis',tickets:'Tickets',myEvents:'Meine Veranstaltungen',profile:'Profil',settings:'Einstellungen',myTickets:'Meine Tickets',ticketHistory:'Ticketverlauf',scanTicket:'Ticket scannen',faq:'Häufige Fragen',whitepaper:'Whitepaper',disconnect:'Trennen'},
+ it:{price:'Prezzo',tickets:'Biglietti',myEvents:'I miei eventi',profile:'Profilo',settings:'Impostazioni',myTickets:'I miei biglietti',ticketHistory:'Cronologia biglietti',scanTicket:'Scansiona biglietto',faq:'Domande frequenti',whitepaper:'Whitepaper',disconnect:'Disconnetti'},
+ id:{price:'Harga',tickets:'Tiket',myEvents:'Acara Saya',profile:'Profil',settings:'Pengaturan',myTickets:'Tiket Saya',ticketHistory:'Riwayat Tiket',scanTicket:'Pindai Tiket',faq:'FAQ',whitepaper:'Whitepaper',disconnect:'Putuskan koneksi'},
+ zh:{price:'价格',tickets:'门票',myEvents:'我的活动',profile:'个人资料',settings:'设置',myTickets:'我的门票',ticketHistory:'门票记录',scanTicket:'扫描门票',faq:'常见问题',whitepaper:'白皮书',disconnect:'断开连接'},
+ ja:{price:'価格',tickets:'チケット',myEvents:'マイイベント',profile:'プロフィール',settings:'設定',myTickets:'マイチケット',ticketHistory:'チケット履歴',scanTicket:'チケットをスキャン',faq:'よくある質問',whitepaper:'ホワイトペーパー',disconnect:'接続を解除'},
+ ko:{price:'가격',tickets:'티켓',myEvents:'내 이벤트',profile:'프로필',settings:'설정',myTickets:'내 티켓',ticketHistory:'티켓 기록',scanTicket:'티켓 스캔',faq:'자주 묻는 질문',whitepaper:'백서',disconnect:'연결 해제'},
+ ru:{price:'Цена',tickets:'Билеты',myEvents:'Мои события',profile:'Профиль',settings:'Настройки',myTickets:'Мои билеты',ticketHistory:'История билетов',scanTicket:'Сканировать билет',faq:'Частые вопросы',whitepaper:'Документ Whitepaper',disconnect:'Отключиться'},
+ ar:{price:'السعر',tickets:'التذاكر',myEvents:'فعالياتي',profile:'الملف الشخصي',settings:'الإعدادات',myTickets:'تذاكري',ticketHistory:'سجل التذاكر',scanTicket:'مسح التذكرة',faq:'الأسئلة الشائعة',whitepaper:'الورقة البيضاء',disconnect:'قطع الاتصال'},
+ hi:{price:'कीमत',tickets:'टिकट',myEvents:'मेरे कार्यक्रम',profile:'प्रोफ़ाइल',settings:'सेटिंग्स',myTickets:'मेरे टिकट',ticketHistory:'टिकट इतिहास',scanTicket:'टिकट स्कैन करें',faq:'अक्सर पूछे जाने वाले प्रश्न',whitepaper:'व्हाइटपेपर',disconnect:'डिस्कनेक्ट'}
+};
+Object.keys(betixNavigationTranslations).forEach(lang => {
+  betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixNavigationTranslations[lang]);
+});
+
 Object.keys(betixPurchaseTranslations).forEach(lang => { betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixPurchaseTranslations[lang]); });
 
 function t(key) {
