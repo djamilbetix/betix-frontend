@@ -7673,3 +7673,22 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
     font-size: .95rem !important;
   }
 }
+
+
+
+/* BETIX SUPPORT CHAT – restore visibility above dialogs and fixed navigation */
+.chat-float-btn {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 2147483646 !important;
+}
+.chat-widget {
+  display: none;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 2147483647 !important;
+}
+.chat-widget.open { display: flex !important; }
