@@ -2674,7 +2674,6 @@ function _openEventDetails(event) {
 
     content.innerHTML = '<div class="event-detail-header">' +
         '<div class="event-detail-header-actions">' +
-          '<button class="back-btn-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('back') + '"><i class="fas fa-arrow-left"></i></button>' +
           '<button class="modal-close-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('close') + '"><i class="fas fa-times"></i></button>' +
         '</div>' +
         '<div class="event-detail-heading"><h2 class="detail-title">' + escapeHtml(event.title) + '</h2>' +
@@ -2709,13 +2708,10 @@ function _openEventDetails(event) {
         '</div>' +
     '</div>' +
     '<div class="event-detail-footer">' +
-        '<button type="button" class="detail-cancel-btn" id="detailCancelBtn"><i class="fas fa-times"></i> ' + t('cancel') + '</button>' +
         '<button type="button" class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
     '</div>';
 
     const detailBuyButton = document.getElementById('detailBuyBtn');
-    const detailCancelButton = document.getElementById('detailCancelBtn');
-    if (detailCancelButton) detailCancelButton.onclick = closeEventDetailModalAndGoBack;
     if (detailBuyButton) detailBuyButton.onclick = function() {
         closeEventDetailModalAndGoBack();
         setTimeout(() => openQuantityPopup(event.id), 300);
