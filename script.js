@@ -1726,12 +1726,12 @@ async function loadEventsFromSupabase() {
             }
             if (imagesArray.length === 0 && e.image_url && e.image_url.startsWith('http')) imagesArray.push(e.image_url);
             if (imagesArray.length === 0) imagesArray.push(eventImagesList[e.category] || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&h=400&fit=crop');
-            const standardSeats = Number(e.standard_seats ?? e.max_tickets ?? 0) || 0;
-            const standardSold = Number(e.standard_sold ?? 0) || 0;
+            const standardSeats = e.standard_seats || 0;
+            const standardSold = e.standard_sold || 0;
             return {
                 id: String(e.id), title: e.title || 'Untitled', category: e.category || '', pays: e.pays || 'France', country: e.pays || 'France',
                 date: e.event_date || new Date().toISOString(), location: e.location || '', description: e.description || '', conditions: e.conditions || '',
-                price: e.ticket_price_standard || 0, seatsTotal: Number(e.max_tickets ?? standardSeats) || standardSeats, seatsLeft: Math.max(0, (Number(e.max_tickets ?? standardSeats) || standardSeats) - standardSold),
+                price: e.ticket_price_standard || 0, seatsTotal: e.max_tickets || 0, seatsLeft: (e.max_tickets || 0) - standardSold,
                 images: imagesArray, coverImage: imagesArray[0] || '', organizer: e.organizer_pi_uid || '', organizerName: e.organizer_name || '', organizerPiUid: e.organizer_pi_uid || '',
                 createdAt: e.created_at || new Date().toISOString(), durationValue: e.duration_value || null, durationUnit: e.duration_unit || null,
                 standardSeats, standardSold, standardLeft: standardSeats - standardSold, isDemo: Boolean(e.is_demo),
@@ -1766,6 +1766,21 @@ function restoreBackupData() {
     } catch (e) { return null; }
 }
 
+// Demo-only display normalization: keep sample events at 200/200.
+// This is deliberately client-side and never writes demo values to Supabase.
+function normalizeDemoEventSeats(list) {
+    return (Array.isArray(list) ? list : []).map(event => {
+        if (!event || !event.isDemo) return event;
+        return Object.assign({}, event, {
+            seatsTotal: 200,
+            seatsLeft: 200,
+            standardSeats: 200,
+            standardLeft: 200,
+            standardSold: 0
+        });
+    });
+}
+
 // ============================================================
 // LOAD ALL FROM SUPABASE
 // ============================================================
@@ -1776,14 +1791,14 @@ async function loadAllFromSupabase() {
     const ticketsCached = userIdentifier ? getCachedData('betix_cached_tickets_' + userIdentifier, CACHE_DURATION_TICKETS) : [];
     if (!eventsCached) showEventSkeletons(6);
     if (eventsCached && (!userIdentifier || ticketsCached)) {
-        console.log('✅ Using full cache for events and tickets'); events = eventsCached; if (userIdentifier) tickets = ticketsCached; else tickets = JSON.parse(localStorage.getItem('betix_tickets') || '[]');
+        console.log('✅ Using full cache for events and tickets'); events = normalizeDemoEventSeats(eventsCached); if (userIdentifier) tickets = ticketsCached; else tickets = JSON.parse(localStorage.getItem('betix_tickets') || '[]');
         saveBackupData(events,tickets); updateSyncStatus('success'); renderEventsByCategory(); renderTickets(); renderHistory(); updateProfilePage(); return;
     }
     try {
         const supabaseEvents = await loadEventsFromSupabase();
         const localEvents = JSON.parse(localStorage.getItem('betix_events') || '[]');
-        events = mergeArraysById(localEvents, supabaseEvents); localStorage.setItem('betix_events', JSON.stringify(events)); saveBackupData(events,tickets);
-    } catch(error) { console.error('Error loading events from Supabase:',error); events=JSON.parse(localStorage.getItem('betix_events')||'[]'); }
+        events = normalizeDemoEventSeats(mergeArraysById(localEvents, supabaseEvents)); localStorage.setItem('betix_events', JSON.stringify(events)); saveBackupData(events,tickets);
+    } catch(error) { console.error('Error loading events from Supabase:',error); events=normalizeDemoEventSeats(JSON.parse(localStorage.getItem('betix_events')||'[]')); }
     if (userIdentifier) {
         try {
             const supabaseTickets=await loadTicketsFromSupabase(userIdentifier); const localTickets=JSON.parse(localStorage.getItem('betix_tickets')||'[]');
@@ -2678,7 +2693,7 @@ function _openEventDetails(event) {
             '<div class="grid-item">' +
                 '<span style="display:flex; align-items:center; gap:4px;">' +
                     '<span class="tickets-label-badge" style="background:#ef4444; color:white; padding:1px 8px; border-radius:12px; font-weight:700; font-size:0.6rem;">' + t('ticketsLabel') + '</span>' +
-                    '<span class="detail-ticket-count" style="font-weight:600; color:#1a1a2e; font-size:0.85rem;">' + Math.max(0, Number(event.seatsLeft) || 0) + '/' + (Number(event.seatsTotal) || 0) + '</span>' +
+                    '<span style="font-weight:600; color:#1a1a2e; font-size:0.85rem;">' + event.seatsLeft + '/' + event.seatsTotal + '</span>' +
                 '</span>' +
             '</div>' +
         '</div>' +
@@ -2688,11 +2703,9 @@ function _openEventDetails(event) {
         '</div>' +
     '</div>' +
     '<div class="event-detail-footer">' +
-        '<button type="button" class="detail-cancel-btn" id="detailCancelBtn"><i class="fas fa-times"></i> ' + t('cancel') + '</button>' +
-        '<button type="button" class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
+        '<button class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
     '</div>';
 
-    document.getElementById('detailCancelBtn').onclick = closeEventDetailModalAndGoBack;
     document.getElementById('detailBuyBtn').onclick = function() {
         closeEventDetailModalAndGoBack();
         setTimeout(() => openQuantityPopup(event.id), 300);
@@ -3330,71 +3343,6 @@ async function confirmPurchaseFromPopup() {
     await confirmPurchase(selectedEventForPurchase.id, quantity);
 }
 
-// Atomically increment the sold counter after Pi confirms the payment.
-// Compare-and-swap on standard_sold prevents two clients from overwriting each other.
-async function syncPurchasedInventory(event, quantity) {
-    const qty = Math.max(1, Number(quantity) || 1);
-    let confirmedSold = Number(event.standardSold) || 0;
-    let confirmedTotal = Number(event.standardSeats || event.seatsTotal) || 0;
-    try {
-        for (let attempt = 0; attempt < 8; attempt++) {
-            const { data: current, error: readError } = await supabaseClient
-                .from('events').select('id, standard_seats, standard_sold, max_tickets')
-                .eq('id', event.id).maybeSingle();
-            if (readError) throw readError;
-            // A locally-created event may not have reached Supabase yet.
-            if (!current) { confirmedSold = (Number(event.standardSold) || 0) + qty; break; }
-            confirmedTotal = Number(current.standard_seats ?? current.max_tickets ?? confirmedTotal) || confirmedTotal;
-            confirmedSold = Number(current.standard_sold ?? 0) || 0;
-            // Payment is already confirmed by Pi at this stage. Never suppress the paid ticket;
-            // record the sold quantity and clamp the public availability display to zero.
-            const nextSold = confirmedSold + qty;
-            const { data: updated, error: updateError } = await supabaseClient
-                .from('events')
-                .update({ standard_sold: nextSold, updated_at: new Date().toISOString() })
-                .eq('id', event.id)
-                .eq('standard_sold', confirmedSold)
-                .select('id, standard_seats, standard_sold, max_tickets');
-            if (updateError) throw updateError;
-            if (updated && updated.length) {
-                confirmedSold = Number(updated[0].standard_sold) || nextSold;
-                confirmedTotal = Number(updated[0].standard_seats ?? updated[0].max_tickets ?? confirmedTotal) || confirmedTotal;
-                break;
-            }
-            // Another buyer changed the counter; retry with the latest database value.
-            if (attempt === 7) throw new Error('Ticket inventory changed repeatedly. Please refresh the event.');
-        }
-    } catch (error) {
-        console.error('Could not atomically sync ticket inventory:', error);
-        // Keep the locally confirmed purchase visible; the next event refresh will reconcile it.
-        confirmedSold = (Number(event.standardSold) || 0) + qty;
-        confirmedTotal = Number(event.standardSeats || event.seatsTotal) || confirmedTotal;
-    }
-    event.standardSeats = confirmedTotal;
-    event.seatsTotal = confirmedTotal;
-    event.standardSold = confirmedSold;
-    event.standardLeft = Math.max(0, confirmedTotal - confirmedSold);
-    event.seatsLeft = event.standardLeft;
-    localStorage.setItem('betix_events', JSON.stringify(events));
-    saveBackupData(events, tickets);
-    clearCache('betix_cached_events');
-    refreshEventInventoryDisplay(event);
-    return { sold: confirmedSold, total: confirmedTotal, remaining: event.standardLeft };
-}
-
-function refreshEventInventoryDisplay(event) {
-    if (!event) return;
-    const card = document.querySelector('.event-card-classic[data-id="' + String(event.id).replace(/"/g, '\\"') + '"]');
-    if (card) {
-        const count = card.querySelector('.event-tickets-label .ticket-type');
-        if (count) count.textContent = Math.max(0, Number(event.seatsLeft) || 0) + '/' + (Number(event.seatsTotal) || 0);
-        const buy = card.querySelector('.buy-btn-classic');
-        if (buy && Number(event.seatsLeft) <= 0) { buy.disabled = true; buy.classList.add('is-unavailable'); buy.textContent = t('soldOut'); }
-    }
-    const detail = document.querySelector('#eventDetailModal .detail-ticket-count');
-    if (detail) detail.textContent = Math.max(0, Number(event.seatsLeft) || 0) + '/' + (Number(event.seatsTotal) || 0);
-}
-
 // ============================================================
 // CONFIRMATION D'ACHAT
 // ============================================================
@@ -3530,7 +3478,9 @@ async function confirmPurchase(eventId, quantity) {
                         }
                     }
                     const purchaseDate = new Date().toISOString();
-                    await syncPurchasedInventory(event, quantity);
+                    event.standardSold = (event.standardSold || 0) + quantity;
+                    event.standardLeft = (event.standardSeats || 0) - event.standardSold;
+                    event.seatsLeft = Math.max(0, (Number(event.seatsLeft) || Number(event.standardSeats) || 0) - quantity);
                     event.boosts = (event.boosts || 0) + quantity;
                     
                     const existingTicketsForEvent = tickets.filter(t => t.eventId === event.id && t.ticketNumber !== undefined);
@@ -3580,8 +3530,7 @@ async function confirmPurchase(eventId, quantity) {
                         tickets.push(ticket);
                         ticketsAdded.push(ticket);
                     }
-                    localStorage.setItem('betix_events', JSON.stringify(events));
-                    saveBackupData(events, tickets);
+                    saveEvents();
                     saveTickets();
                     for (let j = 0; j < ticketsAdded.length; j++) {
                         try {
@@ -3594,8 +3543,8 @@ async function confirmPurchase(eventId, quantity) {
                         }
                         await new Promise(r => setTimeout(r, 200));
                     }
-                    // Inventory was synchronized atomically above; avoid a full-row upsert here
-                    // because it could overwrite another buyer's newer sold counter.
+                    try { await saveEventToSupabase(event); }
+                    catch (eventSyncError) { console.warn('Payment confirmed; event counter sync will retry:', eventSyncError); }
                     try { renderEventsByCategory(); } catch (inventoryRenderError) { console.warn('Event inventory display refresh deferred:', inventoryRenderError); }
                     const commission = subtotal * (appSettings.commissionPercent / 100);
                     try {
@@ -3981,12 +3930,7 @@ function openPublishConfirm(eventData) {
             });
         }
     }
-    const publishPopup = document.getElementById('publishConfirmPopup');
-    publishPopup.classList.add('show');
-    const publishDialog = publishPopup.querySelector('.publish-confirm-professional');
-    const publishBody = publishPopup.querySelector('.publish-confirm-body');
-    if (publishDialog) publishDialog.scrollTop = 0;
-    if (publishBody) publishBody.scrollTop = 0;
+    document.getElementById('publishConfirmPopup').classList.add('show');
 }
 
 function closePublishConfirmPopup() {
