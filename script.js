@@ -1622,6 +1622,7 @@ async function saveEventToSupabase(eventData) {
             duration_unit: eventData.durationUnit || null,
             standard_seats: eventData.seatsTotal || 0,
             standard_sold: eventData.standardSold || 0,
+            is_demo: Boolean(eventData.isDemo),
             updated_at: new Date().toISOString()
         };
         const { error } = await supabaseClient.from('events').upsert(dbEvent, { onConflict: 'id', ignoreDuplicates: false });
@@ -1634,6 +1635,25 @@ async function saveEventToSupabase(eventData) {
         return true;
     } catch (error) {
         console.error('saveEventToSupabase exception:', error);
+        return false;
+    }
+}
+
+
+/* Update an existing event in Supabase and report failures to the caller. */
+async function updateEventInSupabase(eventId, updates) {
+    try {
+        if (!eventId || !updates || typeof updates !== 'object') return false;
+        const payload = Object.assign({}, updates, { updated_at: new Date().toISOString() });
+        const { error } = await supabaseClient.from('events').update(payload).eq('id', eventId);
+        if (error) {
+            console.error('Supabase error updating event:', error);
+            return false;
+        }
+        clearCache('betix_cached_events');
+        return true;
+    } catch (error) {
+        console.error('updateEventInSupabase exception:', error);
         return false;
     }
 }
@@ -2497,7 +2517,7 @@ function renderEventCard(event) {
 
     return '<div class="event-card-classic" data-id="' + event.id + '">' +
         '<div class="poster-wrapper-classic">' +
-            '<span class="category-badge-classic">' + escapeHtml(translateCategory(event.category)) + '</span>' + (event.isDemo ? '<span class="event-demo-badge">' + t('demoEvent') + '</span>' : '') +
+            '<span class="category-badge-classic">' + escapeHtml(translateCategory(event.category)) + '</span>' + '<span class="event-demo-badge">' + t('demoEvent') + '</span>' +
             carouselHtml +
             imageCountHtml +
         '</div>' +
@@ -2677,7 +2697,7 @@ function _openEventDetails(event) {
           '<button class="modal-close-detail" onclick="closeEventDetailModalAndGoBack()" title="' + t('close') + '"><i class="fas fa-times"></i></button>' +
         '</div>' +
         '<div class="event-detail-heading"><h2 class="detail-title">' + escapeHtml(event.title) + '</h2>' +
-          '<div class="event-detail-tags"><span class="detail-category">' + escapeHtml(translateCategory(event.category)) + '</span>' + (event.isDemo ? '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' : '') + '</div>' +
+          '<div class="event-detail-tags"><span class="detail-category">' + escapeHtml(translateCategory(event.category)) + '</span>' + '<span class="event-demo-badge event-demo-badge-detail">' + t('demoEvent') + '</span>' + '</div>' +
         '</div>' +
     '</div>' +
     carouselHtml +
@@ -3965,9 +3985,10 @@ async function confirmPublishEvent() {
         newEvent.organizerPiUid = currentUser.piUid || currentUser.wallet;
         newEvent.isDemo = false;
         newEvent.organizerName = currentUser.name;
+        const eventSaved = await saveEventToSupabase(newEvent);
+        if (!eventSaved) throw new Error('The event could not be saved to the database. Please retry publication.');
         events.push(newEvent);
         saveEvents();
-        await saveEventToSupabase(newEvent);
         await syncUserToSupabase();
         document.getElementById('eventForm').reset();
         for (let i = 0; i < 3; i++) removeImageModern(i);
@@ -4074,7 +4095,10 @@ function getUploadedImages() {
 function openEditEventModal(eventId) {
     const event = events.find(e => e.id === eventId);
     if (!event) { alert(t('eventNotFound')); return; }
-    if (event.organizer !== currentUser.wallet && event.organizerName !== currentUser.name) { alert('You are not the organizer of this event'); return; }
+    const currentOrganizerId = String(currentUser.piUid || currentUser.wallet || '');
+    const eventOrganizerIds = [event.organizerPiUid, event.organizer, event.organizerWallet].filter(Boolean).map(String);
+    const isOwner = eventOrganizerIds.includes(currentOrganizerId) || (event.organizerName && event.organizerName === currentUser.name);
+    if (!isOwner) { alert('You are not the organizer of this event'); return; }
     editingEventId = eventId;
     document.getElementById('editEventDescription').value = event.description || '';
     document.getElementById('editEventLocation').value = event.location || '';
@@ -4089,39 +4113,66 @@ function closeEditEventModal() { document.getElementById('editEventModal').class
 
 async function saveEventEdits() {
     if (!editingEventId) return;
-    const event = events.find(e => e.id === editingEventId);
+    const event = events.find(e => String(e.id) === String(editingEventId));
     if (!event) { alert(t('eventNotFound')); return; }
+
     const description = document.getElementById('editEventDescription').value.trim();
     const location = document.getElementById('editEventLocation').value.trim();
     const conditions = document.getElementById('editEventConditions').value.trim();
-    const durationValue = document.getElementById('editEventDurationValue').value;
+    const durationValueRaw = document.getElementById('editEventDurationValue').value;
     const durationUnit = document.getElementById('editEventDurationUnit').value;
-    const seatsTotal = parseInt(document.getElementById('editEventSeats').value) || 0;
+    const seatsTotal = parseInt(document.getElementById('editEventSeats').value, 10) || 0;
     if (seatsTotal < 1) { alert('At least one ticket must be available'); return; }
-    const ticketsSold = tickets.filter(t => t.eventId === editingEventId).length;
-    if (seatsTotal < ticketsSold) { alert('You cannot reduce the number of seats below the ' + ticketsSold + ' already sold'); return; }
+
+    // Preserve sold-ticket totals while editing event details.
+    const ticketsSold = Math.max(
+        Number(event.standardSold || 0),
+        Number(event.seatsTotal || 0) - Number(event.seatsLeft || 0),
+        tickets.filter(t => String(t.eventId) === String(editingEventId)).length
+    );
+    if (seatsTotal < ticketsSold) {
+        alert('You cannot reduce the number of seats below the ' + ticketsSold + ' already sold');
+        return;
+    }
+
     const updates = {
-        description, location, conditions,
-        seatsTotal,
+        description, location, conditions, seatsTotal,
         seatsLeft: seatsTotal - ticketsSold,
-        durationValue: durationValue ? parseInt(durationValue) : null,
+        durationValue: durationValueRaw ? parseInt(durationValueRaw, 10) : null,
         durationUnit: durationUnit || null,
         standardSeats: seatsTotal,
         standardLeft: seatsTotal - ticketsSold,
         standardSold: ticketsSold
     };
-    Object.assign(event, updates);
-    saveEvents();
-    await updateEventInSupabase(editingEventId, {
-        description: updates.description, location: updates.location, conditions: updates.conditions,
-        max_tickets: updates.seatsTotal, duration_value: updates.durationValue, duration_unit: updates.durationUnit,
-        standard_seats: updates.standardSeats, standard_sold: updates.standardSold
-    });
-    addNotification(t('editEvent') + ' "' + event.title + '"', 'event');
-    closeEditEventModal();
-    renderEventsByCategory();
-    renderMyEvents();
-    alert(t('eventPublished'));
+    const saveButton = document.querySelector('#editEventModal button[onclick*="saveEventEdits"]');
+    if (saveButton) { saveButton.disabled = true; saveButton.dataset.originalText = saveButton.textContent; saveButton.textContent = t('loading'); }
+
+    try {
+        const saved = await updateEventInSupabase(editingEventId, {
+            description: updates.description,
+            location: updates.location,
+            conditions: updates.conditions,
+            max_tickets: updates.seatsTotal,
+            duration_value: updates.durationValue,
+            duration_unit: updates.durationUnit,
+            standard_seats: updates.standardSeats
+        });
+        if (!saved) throw new Error('Supabase could not save the event changes. Please check your connection and database permissions.');
+
+        Object.assign(event, updates);
+        saveEvents();
+        addNotification(t('editEvent') + ' "' + event.title + '"', 'event');
+        closeEditEventModal();
+        renderEventsByCategory();
+        renderMyEvents();
+        updateProfilePage();
+        showToast('Betix', t('settingsSaved'), 'success');
+    } catch (error) {
+        console.error('Event edit failed:', error);
+        alert(error.message || 'Unable to save event changes. Please try again.');
+    } finally {
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = saveButton.dataset.originalText || t('saveChanges'); }
+    }
 }
 
 function renderMyRatings() {
