@@ -6738,340 +6738,215 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
 }
 .betix-profile-event-highlight { outline:3px solid #f5bd20 !important; outline-offset:5px !important; transition:outline .2s ease !important; }
 
-
 /* ============================================================
-   BETIX RESPONSIVE PUBLISH CONFIRMATION — 2026-12-27
-   Keep the action buttons visible above the fixed app navigation.
-   ============================================================ */
-.publish-confirm {
-    z-index: 100500 !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: max(12px, env(safe-area-inset-top)) 14px
-             max(12px, env(safe-area-inset-bottom)) !important;
-    overflow: hidden !important;
-}
-.publish-confirm-professional {
-    width: min(760px, 100%) !important;
-    max-width: 760px !important;
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    height: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    overscroll-behavior: contain;
-}
-.publish-confirm-header {
-    flex: 0 0 auto !important;
-    padding: 18px 28px 14px !important;
-}
-.publish-confirm-body {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    padding: 16px 24px !important;
-}
-.publish-confirm-footer {
-    flex: 0 0 auto !important;
-    position: relative !important;
-    z-index: 2 !important;
-    background: #fff !important;
-    padding: 14px 24px max(16px, env(safe-area-inset-bottom)) !important;
-    box-shadow: 0 -8px 22px rgba(15, 23, 42, .06);
-}
-.publish-confirm-footer .publish-btn {
-    min-height: 46px !important;
-}
-.publish-confirm-footer .publish-btn.confirm {
-    min-width: 160px !important;
-}
-.publish-confirm-close { z-index: 3 !important; }
-
-body.dark-mode .publish-confirm-footer {
-    background: #1f2937 !important;
-}
-
-@media (max-width: 600px) {
-    .publish-confirm {
-        align-items: flex-end !important;
-        padding: max(8px, env(safe-area-inset-top)) 8px
-                 max(8px, env(safe-area-inset-bottom)) !important;
-    }
-    .publish-confirm-professional {
-        width: 100% !important;
-        max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-        border-radius: 22px !important;
-    }
-    .publish-confirm-header {
-        padding: 14px 18px 12px !important;
-    }
-    .publish-confirm-icon {
-        width: 48px !important;
-        height: 48px !important;
-        margin-bottom: 7px !important;
-    }
-    .publish-confirm-icon i { font-size: 1.65rem !important; }
-    .publish-confirm-header h2 { font-size: 1.18rem !important; }
-    .publish-confirm-sub { font-size: .78rem !important; line-height: 1.4 !important; }
-    .publish-confirm-body {
-        padding: 12px 14px !important;
-    }
-    .publish-summary { padding: 12px !important; }
-    .publish-summary-grid { gap: 8px 12px !important; }
-    .publish-value { font-size: .82rem !important; }
-    .publish-confirm-footer {
-        gap: 10px !important;
-        padding: 11px 14px max(12px, env(safe-area-inset-bottom)) !important;
-    }
-    .publish-confirm-footer .publish-btn {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
-        padding: 11px 12px !important;
-        font-size: .85rem !important;
-    }
-}
-
-/* ============================================================
-   BETIX EVENT DETAIL HEADER — clean title, tags and close actions
-   ============================================================ */
-.event-detail-header {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    gap: 12px !important;
-    padding: 18px 22px !important;
-}
-.event-detail-heading {
-    order: 1 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    gap: 9px !important;
-}
-.event-detail-header-actions {
-    order: 2 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 9px !important;
-    width: 100% !important;
-}
-.event-detail-header .detail-title {
-    width: 100% !important;
-    text-align: left !important;
-    overflow-wrap: anywhere !important;
-    line-height: 1.22 !important;
-}
-.event-detail-tags {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-}
-.event-detail-header .back-btn-detail,
-.event-detail-header .modal-close-detail {
-    width: 38px !important;
-    height: 38px !important;
-    flex: 0 0 38px !important;
-}
-@media (min-width: 700px) {
-    .event-detail-header {
-        padding: 22px 28px !important;
-        gap: 14px !important;
-    }
-    .event-detail-header .detail-title {
-        font-size: clamp(1.45rem, 2.2vw, 2rem) !important;
-    }
-}
-@media (max-width: 600px) {
-    .event-detail-header {
-        padding: 16px 16px !important;
-        gap: 10px !important;
-    }
-    .event-detail-header .detail-title {
-        font-size: 1.25rem !important;
-    }
-    .event-detail-header-actions {
-        justify-content: flex-end !important;
-    }
-}
-
-
-/* ============================================================
-   BETIX EVENT DETAIL — compact header, right-aligned demo badge,
-   scrollable content and always reachable purchase action.
-   ============================================================ */
-#eventDetailModal.event-detail-modal { align-items:center !important; justify-content:center !important; }
-#eventDetailModal .modal-content {
-  display:flex !important; flex-direction:column !important; min-height:0 !important;
-  overflow:hidden !important;
-}
-#eventDetailModal #eventDetailContent {
-  display:flex !important; flex-direction:column !important; flex:1 1 auto !important;
-  min-height:0 !important; height:100% !important; overflow:hidden !important;
-}
-#eventDetailModal .event-detail-header {
-  display:grid !important; grid-template-columns:minmax(0,1fr) auto !important;
-  align-items:center !important; gap:12px !important;
-  padding:11px 18px !important; min-height:0 !important; flex:0 0 auto !important;
-}
-#eventDetailModal .event-detail-heading {
-  order:1 !important; display:flex !important; flex-direction:column !important;
-  align-items:stretch !important; gap:7px !important; min-width:0 !important; width:100% !important;
-}
-#eventDetailModal .event-detail-header .detail-title {
-  font-size:clamp(1rem,2vw,1.45rem) !important; line-height:1.18 !important;
-  margin:0 !important; width:100% !important; text-align:left !important;
-}
-#eventDetailModal .event-detail-tags {
-  display:flex !important; align-items:center !important; justify-content:flex-start !important;
-  flex-wrap:nowrap !important; gap:7px !important; min-width:0 !important;
-}
-#eventDetailModal .event-detail-header .detail-category { font-size:.65rem !important; padding:5px 10px !important; }
-#eventDetailModal .event-detail-header .event-demo-badge {
-  margin-left:auto !important; margin-right:0 !important; white-space:nowrap !important;
-  font-size:.65rem !important; padding:5px 10px !important; flex:0 0 auto !important;
-}
-#eventDetailModal .event-detail-header-actions {
-  order:2 !important; width:auto !important; display:flex !important;
-  flex-direction:row !important; align-items:center !important; justify-content:flex-end !important;
-  gap:7px !important; flex:0 0 auto !important;
-}
-#eventDetailModal .event-detail-header .back-btn-detail,
-#eventDetailModal .event-detail-header .modal-close-detail {
-  width:36px !important; height:36px !important; flex:0 0 36px !important;
-}
-#eventDetailModal .event-detail-body {
-  flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
-  overflow-y:auto !important; overscroll-behavior:contain !important;
-  -webkit-overflow-scrolling:touch !important;
-}
-#eventDetailModal .event-detail-footer {
-  flex:0 0 auto !important; position:sticky !important; bottom:0 !important;
-  z-index:12 !important; background:#fff !important;
-  padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px)) !important;
-  box-shadow:0 -5px 18px rgba(10,25,60,.10) !important;
-}
-#eventDetailModal .event-detail-footer .detail-buy-btn {
-  width:min(620px,100%) !important; min-height:48px !important;
-  padding:12px 18px !important; margin:0 auto !important;
-}
-@media (max-width:768px) {
-  #eventDetailModal.event-detail-modal { align-items:stretch !important; justify-content:stretch !important; padding:0 !important; }
-  #eventDetailModal .modal-content {
-    width:100% !important; max-width:100% !important; height:100dvh !important;
-    max-height:100dvh !important; min-height:0 !important; border-radius:0 !important;
-  }
-  #eventDetailModal .event-detail-header { padding:9px 12px !important; gap:8px !important; }
-  #eventDetailModal .event-detail-header .detail-title { font-size:1.02rem !important; }
-  #eventDetailModal .event-detail-header .detail-category,
-  #eventDetailModal .event-detail-header .event-demo-badge { font-size:.59rem !important; padding:4px 8px !important; }
-  #eventDetailModal .event-detail-header .back-btn-detail,
-  #eventDetailModal .event-detail-header .modal-close-detail { width:32px !important; height:32px !important; flex-basis:32px !important; }
-  #eventDetailModal .event-carousel-wrapper {
-    height:clamp(175px,29dvh,310px) !important; min-height:175px !important;
-    max-height:310px !important; flex:0 0 auto !important;
-  }
-  #eventDetailModal .event-detail-body { padding:15px 16px 18px !important; }
-  #eventDetailModal .event-detail-footer { padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px)) !important; }
-  #eventDetailModal .event-detail-footer .detail-buy-btn { min-height:46px !important; font-size:.95rem !important; }
-}
-
-
-/* ============================================================
-   BETIX EVENT DETAIL — final full-screen, scroll-safe presentation
-   Keep modal above the fixed app header, bottom navigation and chat.
+   BETIX EVENT DETAIL — FINAL OVERLAY / SCROLL / ACTION FIX
+   Keeps the event title and actions above the page chrome and
+   reserves a permanent, visible footer for purchase and close.
    ============================================================ */
 #eventDetailModal.event-detail-modal {
-  position:fixed !important; inset:0 !important; z-index:1000000 !important;
-  width:100vw !important; height:100dvh !important; min-height:0 !important;
-  padding:0 !important; margin:0 !important; align-items:stretch !important;
-  justify-content:center !important; overflow:hidden !important;
-  background:rgba(4,10,28,.78) !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  z-index: 100000 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
 }
+#eventDetailModal.event-detail-modal.show { display: flex !important; }
 #eventDetailModal .modal-content {
-  width:min(1120px, calc(100vw - 48px)) !important;
-  max-width:1120px !important; height:min(92dvh, 940px) !important;
-  max-height:92dvh !important; min-height:0 !important;
-  margin:auto !important; padding:0 !important; border-radius:22px !important;
-  display:flex !important; flex-direction:column !important;
-  overflow:hidden !important; position:relative !important;
-  box-shadow:0 24px 80px rgba(0,0,0,.32) !important;
+  box-sizing: border-box !important;
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  height: min(900px, calc(100dvh - 48px)) !important;
+  max-height: calc(100dvh - 48px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  background: #fff !important;
 }
 #eventDetailModal #eventDetailContent {
-  display:flex !important; flex:1 1 auto !important; flex-direction:column !important;
-  height:100% !important; min-height:0 !important; overflow:hidden !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
 }
 #eventDetailModal .event-detail-header {
-  flex:0 0 auto !important; display:grid !important;
-  grid-template-columns:minmax(0,1fr) auto !important; align-items:center !important;
-  gap:12px !important; padding:14px 22px !important;
-  background:linear-gradient(120deg,#0b1f5c,#1c315c) !important;
+  position: relative !important;
+  top: auto !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+  min-height: 88px !important;
+  box-sizing: border-box !important;
+  padding: 16px 24px !important;
+  display: grid !important;
+  grid-template-columns: 42px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 14px !important;
 }
-#eventDetailModal .event-detail-heading { min-width:0 !important; width:100% !important; gap:8px !important; }
+#eventDetailModal .event-detail-header-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+#eventDetailModal .event-detail-heading { min-width: 0 !important; }
 #eventDetailModal .event-detail-header .detail-title {
-  color:#fff !important; font-size:clamp(1.1rem,2vw,1.55rem) !important;
-  line-height:1.2 !important; margin:0 !important; overflow-wrap:anywhere !important;
+  display: block !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  color: #fff !important;
+  font-size: clamp(1.05rem, 2.2vw, 1.65rem) !important;
+  line-height: 1.22 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
 }
-#eventDetailModal .event-detail-tags { display:flex !important; align-items:center !important; gap:9px !important; flex-wrap:wrap !important; }
-#eventDetailModal .event-detail-header .event-demo-badge { margin-left:auto !important; white-space:nowrap !important; }
-#eventDetailModal .event-detail-header-actions { display:flex !important; flex-direction:row !important; gap:8px !important; width:auto !important; }
+#eventDetailModal .event-detail-tags {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+  margin-top: 8px !important;
+}
+#eventDetailModal .event-detail-header .detail-category,
+#eventDetailModal .event-detail-header .event-demo-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
 #eventDetailModal .event-carousel-wrapper {
-  flex:0 0 auto !important; height:clamp(170px,30dvh,340px) !important;
-  min-height:170px !important; max-height:340px !important; width:100% !important;
+  box-sizing: border-box !important;
+  flex: 0 0 clamp(170px, 29dvh, 330px) !important;
+  width: 100% !important;
+  height: clamp(170px, 29dvh, 330px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  background: #080f22 !important;
+}
+#eventDetailModal .event-carousel,
+#eventDetailModal .carousel-track,
+#eventDetailModal .carousel-slide { height: 100% !important; min-height: 0 !important; }
+#eventDetailModal .carousel-slide img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
 }
 #eventDetailModal .event-detail-body {
-  flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
-  overflow-y:auto !important; overflow-x:hidden !important;
-  -webkit-overflow-scrolling:touch !important; overscroll-behavior:contain !important;
-  padding:20px clamp(16px,3vw,34px) 24px !important;
+  box-sizing: border-box !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding: 20px clamp(16px, 3vw, 34px) 24px !important;
 }
+#eventDetailModal .event-detail-grid {
+  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 16px 22px !important;
+  min-width: 0 !important;
+}
+#eventDetailModal .event-detail-grid .grid-item { min-width: 0 !important; overflow-wrap: anywhere !important; }
 #eventDetailModal .event-detail-footer {
-  flex:0 0 auto !important; position:relative !important; z-index:20 !important;
-  display:grid !important; grid-template-columns:minmax(110px,.75fr) minmax(0,1.7fr) !important;
-  align-items:center !important; gap:12px !important;
-  padding:14px clamp(16px,3vw,30px) calc(14px + env(safe-area-inset-bottom,0px)) !important;
-  background:#fff !important; border-top:1px solid #e7ebf2 !important;
-  box-shadow:0 -8px 24px rgba(10,25,60,.10) !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  inset: auto !important;
+  z-index: 5 !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #fff !important;
+  border-top: 1px solid #e7ebf2 !important;
+  box-shadow: 0 -8px 24px rgba(15,30,65,.10) !important;
 }
-#eventDetailModal .event-detail-footer .detail-cancel-btn,
 #eventDetailModal .event-detail-footer .detail-buy-btn {
-  width:100% !important; min-width:0 !important; min-height:52px !important;
-  margin:0 !important; border-radius:13px !important; font-size:clamp(.88rem,1.5vw,1rem) !important;
-  font-weight:800 !important; display:flex !important; align-items:center !important;
-  justify-content:center !important; gap:8px !important; white-space:normal !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(680px, 100%) !important;
+  max-width: 680px !important;
+  min-height: 54px !important;
+  margin: 0 auto !important;
+  padding: 14px 20px !important;
+  border-radius: 14px !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
-#eventDetailModal .event-detail-footer .detail-cancel-btn {
-  border:1px solid #d7deeb !important; background:#f3f5f9 !important; color:#18264b !important;
-}
-#eventDetailModal .event-detail-footer .detail-buy-btn { max-width:none !important; }
-@media(max-width:768px) {
-  #eventDetailModal.event-detail-modal { align-items:stretch !important; justify-content:stretch !important; }
+@media (max-width: 768px) {
+  #eventDetailModal.event-detail-modal {
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
   #eventDetailModal .modal-content {
-    width:100vw !important; max-width:100vw !important; height:100dvh !important;
-    max-height:100dvh !important; min-height:0 !important; border-radius:0 !important;
-    margin:0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    border-radius: 0 !important;
   }
-  #eventDetailModal .event-detail-header { padding:12px 14px !important; gap:8px !important; }
-  #eventDetailModal .event-detail-header .detail-title { font-size:1.05rem !important; }
+  #eventDetailModal .event-detail-header {
+    min-height: 82px !important;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 14px 12px !important;
+    grid-template-columns: 38px minmax(0,1fr) !important;
+    gap: 10px !important;
+  }
+  #eventDetailModal .event-detail-header-actions { gap: 6px !important; }
   #eventDetailModal .event-detail-header .back-btn-detail,
-  #eventDetailModal .event-detail-header .modal-close-detail { width:36px !important; height:36px !important; flex-basis:36px !important; }
-  #eventDetailModal .event-carousel-wrapper { height:clamp(155px,24dvh,245px) !important; min-height:155px !important; max-height:245px !important; }
-  #eventDetailModal .event-detail-body { padding:16px 14px 20px !important; }
-  #eventDetailModal .event-detail-footer {
-    grid-template-columns:minmax(100px,.8fr) minmax(0,1.5fr) !important;
-    gap:8px !important; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  #eventDetailModal .event-detail-header .modal-close-detail {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex: 0 0 34px !important;
   }
-  #eventDetailModal .event-detail-footer .detail-cancel-btn,
-  #eventDetailModal .event-detail-footer .detail-buy-btn { min-height:48px !important; padding:10px 8px !important; font-size:.86rem !important; }
+  #eventDetailModal .event-detail-header .detail-title {
+    font-size: clamp(1rem, 4.5vw, 1.25rem) !important;
+    line-height: 1.2 !important;
+  }
+  #eventDetailModal .event-detail-tags { margin-top: 6px !important; gap: 6px !important; }
+  #eventDetailModal .event-detail-header .detail-category,
+  #eventDetailModal .event-detail-header .event-demo-badge {
+    font-size: .65rem !important;
+    padding: 5px 9px !important;
+  }
+  #eventDetailModal .event-carousel-wrapper {
+    flex-basis: clamp(150px, 24dvh, 230px) !important;
+    height: clamp(150px, 24dvh, 230px) !important;
+  }
+  #eventDetailModal .event-detail-body { padding: 16px 14px 20px !important; }
+  #eventDetailModal .event-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 14px 10px !important; padding: 14px !important; }
+  #eventDetailModal .event-detail-grid .detail-field-label { font-size: .66rem !important; }
+  #eventDetailModal .event-detail-grid .detail-field-value { font-size: .86rem !important; line-height: 1.35 !important; }
+  #eventDetailModal .event-detail-footer {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #eventDetailModal .event-detail-footer .detail-buy-btn { min-height: 50px !important; font-size: .95rem !important; }
 }
-@media(max-width:360px) {
-  #eventDetailModal .event-detail-footer { grid-template-columns:1fr 1.35fr !important; gap:6px !important; padding-left:8px !important; padding-right:8px !important; }
-  #eventDetailModal .event-detail-footer .detail-cancel-btn,
-  #eventDetailModal .event-detail-footer .detail-buy-btn { font-size:.78rem !important; }
+@media (max-height: 620px) {
+  #eventDetailModal .event-detail-header { min-height: 70px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+  #eventDetailModal .event-carousel-wrapper { flex-basis: 150px !important; height: 150px !important; }
+  #eventDetailModal .event-detail-footer { padding-top: 8px !important; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  #eventDetailModal .event-detail-footer .detail-buy-btn { min-height: 46px !important; }
 }
