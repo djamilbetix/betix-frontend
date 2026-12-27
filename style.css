@@ -6900,3 +6900,84 @@ body.dark-mode .publish-confirm-footer {
         justify-content: flex-end !important;
     }
 }
+
+
+/* ============================================================
+   BETIX EVENT DETAIL — compact header, right-aligned demo badge,
+   scrollable content and always reachable purchase action.
+   ============================================================ */
+#eventDetailModal.event-detail-modal { align-items:center !important; justify-content:center !important; }
+#eventDetailModal .modal-content {
+  display:flex !important; flex-direction:column !important; min-height:0 !important;
+  overflow:hidden !important;
+}
+#eventDetailModal #eventDetailContent {
+  display:flex !important; flex-direction:column !important; flex:1 1 auto !important;
+  min-height:0 !important; height:100% !important; overflow:hidden !important;
+}
+#eventDetailModal .event-detail-header {
+  display:grid !important; grid-template-columns:minmax(0,1fr) auto !important;
+  align-items:center !important; gap:12px !important;
+  padding:11px 18px !important; min-height:0 !important; flex:0 0 auto !important;
+}
+#eventDetailModal .event-detail-heading {
+  order:1 !important; display:flex !important; flex-direction:column !important;
+  align-items:stretch !important; gap:7px !important; min-width:0 !important; width:100% !important;
+}
+#eventDetailModal .event-detail-header .detail-title {
+  font-size:clamp(1rem,2vw,1.45rem) !important; line-height:1.18 !important;
+  margin:0 !important; width:100% !important; text-align:left !important;
+}
+#eventDetailModal .event-detail-tags {
+  display:flex !important; align-items:center !important; justify-content:flex-start !important;
+  flex-wrap:nowrap !important; gap:7px !important; min-width:0 !important;
+}
+#eventDetailModal .event-detail-header .detail-category { font-size:.65rem !important; padding:5px 10px !important; }
+#eventDetailModal .event-detail-header .event-demo-badge {
+  margin-left:auto !important; margin-right:0 !important; white-space:nowrap !important;
+  font-size:.65rem !important; padding:5px 10px !important; flex:0 0 auto !important;
+}
+#eventDetailModal .event-detail-header-actions {
+  order:2 !important; width:auto !important; display:flex !important;
+  flex-direction:row !important; align-items:center !important; justify-content:flex-end !important;
+  gap:7px !important; flex:0 0 auto !important;
+}
+#eventDetailModal .event-detail-header .back-btn-detail,
+#eventDetailModal .event-detail-header .modal-close-detail {
+  width:36px !important; height:36px !important; flex:0 0 36px !important;
+}
+#eventDetailModal .event-detail-body {
+  flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
+  overflow-y:auto !important; overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+#eventDetailModal .event-detail-footer {
+  flex:0 0 auto !important; position:sticky !important; bottom:0 !important;
+  z-index:12 !important; background:#fff !important;
+  padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  box-shadow:0 -5px 18px rgba(10,25,60,.10) !important;
+}
+#eventDetailModal .event-detail-footer .detail-buy-btn {
+  width:min(620px,100%) !important; min-height:48px !important;
+  padding:12px 18px !important; margin:0 auto !important;
+}
+@media (max-width:768px) {
+  #eventDetailModal.event-detail-modal { align-items:stretch !important; justify-content:stretch !important; padding:0 !important; }
+  #eventDetailModal .modal-content {
+    width:100% !important; max-width:100% !important; height:100dvh !important;
+    max-height:100dvh !important; min-height:0 !important; border-radius:0 !important;
+  }
+  #eventDetailModal .event-detail-header { padding:9px 12px !important; gap:8px !important; }
+  #eventDetailModal .event-detail-header .detail-title { font-size:1.02rem !important; }
+  #eventDetailModal .event-detail-header .detail-category,
+  #eventDetailModal .event-detail-header .event-demo-badge { font-size:.59rem !important; padding:4px 8px !important; }
+  #eventDetailModal .event-detail-header .back-btn-detail,
+  #eventDetailModal .event-detail-header .modal-close-detail { width:32px !important; height:32px !important; flex-basis:32px !important; }
+  #eventDetailModal .event-carousel-wrapper {
+    height:clamp(175px,29dvh,310px) !important; min-height:175px !important;
+    max-height:310px !important; flex:0 0 auto !important;
+  }
+  #eventDetailModal .event-detail-body { padding:15px 16px 18px !important; }
+  #eventDetailModal .event-detail-footer { padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px)) !important; }
+  #eventDetailModal .event-detail-footer .detail-buy-btn { min-height:46px !important; font-size:.95rem !important; }
+}
