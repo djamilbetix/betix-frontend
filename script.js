@@ -3930,7 +3930,12 @@ function openPublishConfirm(eventData) {
             });
         }
     }
-    document.getElementById('publishConfirmPopup').classList.add('show');
+    const publishPopup = document.getElementById('publishConfirmPopup');
+    publishPopup.classList.add('show');
+    const publishDialog = publishPopup.querySelector('.publish-confirm-professional');
+    const publishBody = publishPopup.querySelector('.publish-confirm-body');
+    if (publishDialog) publishDialog.scrollTop = 0;
+    if (publishBody) publishBody.scrollTop = 0;
 }
 
 function closePublishConfirmPopup() {
