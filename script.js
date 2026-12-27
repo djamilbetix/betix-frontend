@@ -2364,8 +2364,14 @@ function viewTicketWithImage(ticketId) {
     const modal = document.getElementById('eventDetailModal');
     const content = document.getElementById('eventDetailContent');
     content.innerHTML = generateTicketHTML(ticket);
+    // Keep the detail modal outside transformed/page stacking contexts so it always
+    // appears above the fixed Betix header, bottom navigation and chat launcher.
+    if (modal && modal.parentElement !== document.body) document.body.appendChild(modal);
     modal.classList.add('show');
-    modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('position', 'fixed', 'important');
+    modal.style.setProperty('inset', '0', 'important');
+    modal.style.setProperty('z-index', '2147483000', 'important');
     document.body.style.overflow = 'hidden';
     setTimeout(() => generateTicketQR(ticket.id), 300);
 }
@@ -2703,10 +2709,14 @@ function _openEventDetails(event) {
         '</div>' +
     '</div>' +
     '<div class="event-detail-footer">' +
-        '<button class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
+        '<button type="button" class="detail-cancel-btn" id="detailCancelBtn"><i class="fas fa-times"></i> ' + t('cancel') + '</button>' +
+        '<button type="button" class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
     '</div>';
 
-    document.getElementById('detailBuyBtn').onclick = function() {
+    const detailBuyButton = document.getElementById('detailBuyBtn');
+    const detailCancelButton = document.getElementById('detailCancelBtn');
+    if (detailCancelButton) detailCancelButton.onclick = closeEventDetailModalAndGoBack;
+    if (detailBuyButton) detailBuyButton.onclick = function() {
         closeEventDetailModalAndGoBack();
         setTimeout(() => openQuantityPopup(event.id), 300);
     };
