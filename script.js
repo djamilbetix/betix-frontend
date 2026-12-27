@@ -2688,9 +2688,11 @@ function _openEventDetails(event) {
         '</div>' +
     '</div>' +
     '<div class="event-detail-footer">' +
-        '<button class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
+        '<button type="button" class="detail-cancel-btn" id="detailCancelBtn"><i class="fas fa-times"></i> ' + t('cancel') + '</button>' +
+        '<button type="button" class="detail-buy-btn" id="detailBuyBtn"><i class="fas fa-ticket-alt"></i> ' + t('buyTicket') + '</button>' +
     '</div>';
 
+    document.getElementById('detailCancelBtn').onclick = closeEventDetailModalAndGoBack;
     document.getElementById('detailBuyBtn').onclick = function() {
         closeEventDetailModalAndGoBack();
         setTimeout(() => openQuantityPopup(event.id), 300);
