@@ -7444,3 +7444,78 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
     #publishConfirmPopup .publish-btn.cancel { flex: 0 0 36%; }
     #publishConfirmPopup .publish-btn.confirm { flex: 1 1 64%; }
 }
+
+/* BETIX EVENT DETAIL — keep the global Home / Publish / Menu bar visible.
+   The modal ends above that navigation; the Buy Ticket action is the only
+   footer action. The close (X) control remains; the redundant back arrow is removed. */
+#eventDetailModal.modal.event-detail-modal {
+  inset: 0 0 calc(116px + env(safe-area-inset-bottom, 0px)) 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: env(safe-area-inset-top, 0px) 0 0 !important;
+  z-index: 2147483000 !important;
+}
+#eventDetailModal > .event-detail-container {
+  height: calc(100% - 24px) !important;
+  max-height: calc(100% - 24px) !important;
+  width: min(1080px, calc(100vw - 40px)) !important;
+  margin: 12px auto !important;
+}
+#eventDetailModal .event-detail-header .back-btn-detail,
+#eventDetailModal .event-detail-footer .detail-cancel-btn {
+  display: none !important;
+}
+#eventDetailModal .event-detail-header-actions {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  justify-content: flex-end !important;
+}
+#eventDetailModal .event-detail-footer {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  min-height: 70px !important;
+  padding: 9px 18px !important;
+  padding-bottom: 9px !important;
+}
+#eventDetailModal .event-detail-footer .detail-buy-btn {
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 52px !important;
+  flex: 1 1 100% !important;
+}
+.bottom-nav {
+  position: fixed !important;
+  z-index: 2147483600 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+@media (max-width: 768px) {
+  #eventDetailModal.modal.event-detail-modal {
+    inset: 0 0 calc(116px + env(safe-area-inset-bottom, 0px)) 0 !important;
+  }
+  #eventDetailModal > .event-detail-container {
+    width: 100vw !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  #eventDetailModal .event-detail-header {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  }
+  #eventDetailModal .event-carousel-wrapper {
+    flex-basis: clamp(190px, 29dvh, 330px) !important;
+    height: clamp(190px, 29dvh, 330px) !important;
+    min-height: 180px !important;
+    max-height: 330px !important;
+  }
+  #eventDetailModal .event-detail-footer {
+    min-height: 64px !important;
+    padding: 7px 12px !important;
+  }
+  #eventDetailModal .event-detail-footer .detail-buy-btn {
+    min-height: 48px !important;
+  }
+}
