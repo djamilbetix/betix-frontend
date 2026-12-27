@@ -6737,3 +6737,166 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
   #profilePage .betix-profile-bio-panel { width:100% !important; max-width:100% !important; margin:18px 0 0 !important; box-sizing:border-box !important; }
 }
 .betix-profile-event-highlight { outline:3px solid #f5bd20 !important; outline-offset:5px !important; transition:outline .2s ease !important; }
+
+
+/* ============================================================
+   BETIX RESPONSIVE PUBLISH CONFIRMATION — 2026-12-27
+   Keep the action buttons visible above the fixed app navigation.
+   ============================================================ */
+.publish-confirm {
+    z-index: 100500 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: max(12px, env(safe-area-inset-top)) 14px
+             max(12px, env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+}
+.publish-confirm-professional {
+    width: min(760px, 100%) !important;
+    max-width: 760px !important;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    overscroll-behavior: contain;
+}
+.publish-confirm-header {
+    flex: 0 0 auto !important;
+    padding: 18px 28px 14px !important;
+}
+.publish-confirm-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 16px 24px !important;
+}
+.publish-confirm-footer {
+    flex: 0 0 auto !important;
+    position: relative !important;
+    z-index: 2 !important;
+    background: #fff !important;
+    padding: 14px 24px max(16px, env(safe-area-inset-bottom)) !important;
+    box-shadow: 0 -8px 22px rgba(15, 23, 42, .06);
+}
+.publish-confirm-footer .publish-btn {
+    min-height: 46px !important;
+}
+.publish-confirm-footer .publish-btn.confirm {
+    min-width: 160px !important;
+}
+.publish-confirm-close { z-index: 3 !important; }
+
+body.dark-mode .publish-confirm-footer {
+    background: #1f2937 !important;
+}
+
+@media (max-width: 600px) {
+    .publish-confirm {
+        align-items: flex-end !important;
+        padding: max(8px, env(safe-area-inset-top)) 8px
+                 max(8px, env(safe-area-inset-bottom)) !important;
+    }
+    .publish-confirm-professional {
+        width: 100% !important;
+        max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+        border-radius: 22px !important;
+    }
+    .publish-confirm-header {
+        padding: 14px 18px 12px !important;
+    }
+    .publish-confirm-icon {
+        width: 48px !important;
+        height: 48px !important;
+        margin-bottom: 7px !important;
+    }
+    .publish-confirm-icon i { font-size: 1.65rem !important; }
+    .publish-confirm-header h2 { font-size: 1.18rem !important; }
+    .publish-confirm-sub { font-size: .78rem !important; line-height: 1.4 !important; }
+    .publish-confirm-body {
+        padding: 12px 14px !important;
+    }
+    .publish-summary { padding: 12px !important; }
+    .publish-summary-grid { gap: 8px 12px !important; }
+    .publish-value { font-size: .82rem !important; }
+    .publish-confirm-footer {
+        gap: 10px !important;
+        padding: 11px 14px max(12px, env(safe-area-inset-bottom)) !important;
+    }
+    .publish-confirm-footer .publish-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 11px 12px !important;
+        font-size: .85rem !important;
+    }
+}
+
+/* ============================================================
+   BETIX EVENT DETAIL HEADER — clean title, tags and close actions
+   ============================================================ */
+.event-detail-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 18px 22px !important;
+}
+.event-detail-heading {
+    order: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+}
+.event-detail-header-actions {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 9px !important;
+    width: 100% !important;
+}
+.event-detail-header .detail-title {
+    width: 100% !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.22 !important;
+}
+.event-detail-tags {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+.event-detail-header .back-btn-detail,
+.event-detail-header .modal-close-detail {
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px !important;
+}
+@media (min-width: 700px) {
+    .event-detail-header {
+        padding: 22px 28px !important;
+        gap: 14px !important;
+    }
+    .event-detail-header .detail-title {
+        font-size: clamp(1.45rem, 2.2vw, 2rem) !important;
+    }
+}
+@media (max-width: 600px) {
+    .event-detail-header {
+        padding: 16px 16px !important;
+        gap: 10px !important;
+    }
+    .event-detail-header .detail-title {
+        font-size: 1.25rem !important;
+    }
+    .event-detail-header-actions {
+        justify-content: flex-end !important;
+    }
+}
