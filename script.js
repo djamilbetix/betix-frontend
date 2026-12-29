@@ -1063,6 +1063,26 @@ Object.keys(betixNavigationTranslations).forEach(lang => {
 
 Object.keys(betixPurchaseTranslations).forEach(lang => { betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixPurchaseTranslations[lang]); });
 
+// Scanner success and organizer check-in history translations.
+const betixScanUiTranslations = {
+  en:{scanSuccessTitle:'Ticket approved',scanDuplicateTitle:'Ticket already used',scanHistoryTitle:'Verified attendees',scanHistoryLoading:'Loading check-in history…',scanHistoryEmpty:'No tickets have been checked in for your events yet.',scanVerifiedAt:'Checked in',scanAttendee:'Attendee',scanEvent:'Event',scanUsedBadge:'USED'},
+  fr:{scanSuccessTitle:'Billet validé',scanDuplicateTitle:'Billet déjà utilisé',scanHistoryTitle:'Participants vérifiés',scanHistoryLoading:'Chargement de l’historique…',scanHistoryEmpty:'Aucun billet vérifié pour vos événements pour le moment.',scanVerifiedAt:'Contrôlé le',scanAttendee:'Participant',scanEvent:'Événement',scanUsedBadge:'UTILISÉ'},
+  es:{scanSuccessTitle:'Entrada aprobada',scanDuplicateTitle:'Entrada ya utilizada',scanHistoryTitle:'Asistentes verificados',scanHistoryLoading:'Cargando historial…',scanHistoryEmpty:'Todavía no se han validado entradas para tus eventos.',scanVerifiedAt:'Validado el',scanAttendee:'Asistente',scanEvent:'Evento',scanUsedBadge:'USADA'},
+  pt:{scanSuccessTitle:'Bilhete aprovado',scanDuplicateTitle:'Bilhete já utilizado',scanHistoryTitle:'Participantes verificados',scanHistoryLoading:'A carregar histórico…',scanHistoryEmpty:'Ainda não há bilhetes verificados nos seus eventos.',scanVerifiedAt:'Validado em',scanAttendee:'Participante',scanEvent:'Evento',scanUsedBadge:'UTILIZADO'},
+  de:{scanSuccessTitle:'Ticket bestätigt',scanDuplicateTitle:'Ticket bereits verwendet',scanHistoryTitle:'Verifizierte Teilnehmer',scanHistoryLoading:'Verlauf wird geladen…',scanHistoryEmpty:'Für Ihre Veranstaltungen wurden noch keine Tickets geprüft.',scanVerifiedAt:'Geprüft am',scanAttendee:'Teilnehmer',scanEvent:'Veranstaltung',scanUsedBadge:'VERWENDET'},
+  it:{scanSuccessTitle:'Biglietto approvato',scanDuplicateTitle:'Biglietto già utilizzato',scanHistoryTitle:'Partecipanti verificati',scanHistoryLoading:'Caricamento cronologia…',scanHistoryEmpty:'Non ci sono ancora biglietti verificati per i tuoi eventi.',scanVerifiedAt:'Verificato il',scanAttendee:'Partecipante',scanEvent:'Evento',scanUsedBadge:'UTILIZZATO'},
+  id:{scanSuccessTitle:'Tiket disetujui',scanDuplicateTitle:'Tiket sudah digunakan',scanHistoryTitle:'Peserta terverifikasi',scanHistoryLoading:'Memuat riwayat…',scanHistoryEmpty:'Belum ada tiket yang diperiksa untuk acara Anda.',scanVerifiedAt:'Diperiksa pada',scanAttendee:'Peserta',scanEvent:'Acara',scanUsedBadge:'DIGUNAKAN'},
+  zh:{scanSuccessTitle:'门票验证通过',scanDuplicateTitle:'门票已使用',scanHistoryTitle:'已验证参与者',scanHistoryLoading:'正在加载记录…',scanHistoryEmpty:'您的活动尚无已验证门票。',scanVerifiedAt:'验证时间',scanAttendee:'参与者',scanEvent:'活动',scanUsedBadge:'已使用'},
+  ja:{scanSuccessTitle:'チケット確認済み',scanDuplicateTitle:'チケットは使用済みです',scanHistoryTitle:'確認済み参加者',scanHistoryLoading:'履歴を読み込み中…',scanHistoryEmpty:'確認済みのチケットはまだありません。',scanVerifiedAt:'確認日時',scanAttendee:'参加者',scanEvent:'イベント',scanUsedBadge:'使用済み'},
+  ko:{scanSuccessTitle:'티켓 승인 완료',scanDuplicateTitle:'이미 사용된 티켓',scanHistoryTitle:'확인된 참가자',scanHistoryLoading:'기록을 불러오는 중…',scanHistoryEmpty:'아직 확인된 티켓이 없습니다.',scanVerifiedAt:'확인 시간',scanAttendee:'참가자',scanEvent:'이벤트',scanUsedBadge:'사용됨'},
+  ru:{scanSuccessTitle:'Билет подтверждён',scanDuplicateTitle:'Билет уже использован',scanHistoryTitle:'Проверенные участники',scanHistoryLoading:'Загрузка истории…',scanHistoryEmpty:'Проверенных билетов пока нет.',scanVerifiedAt:'Проверен',scanAttendee:'Участник',scanEvent:'Событие',scanUsedBadge:'ИСПОЛЬЗОВАН'},
+  ar:{scanSuccessTitle:'تمت الموافقة على التذكرة',scanDuplicateTitle:'التذكرة مستخدمة بالفعل',scanHistoryTitle:'الحضور الذين تم التحقق منهم',scanHistoryLoading:'جارٍ تحميل السجل…',scanHistoryEmpty:'لا توجد تذاكر تم التحقق منها بعد.',scanVerifiedAt:'تم التحقق في',scanAttendee:'الحاضر',scanEvent:'الفعالية',scanUsedBadge:'مستخدمة'},
+  hi:{scanSuccessTitle:'टिकट स्वीकृत',scanDuplicateTitle:'टिकट पहले ही इस्तेमाल हो चुका है',scanHistoryTitle:'सत्यापित सहभागी',scanHistoryLoading:'इतिहास लोड हो रहा है…',scanHistoryEmpty:'अभी तक कोई टिकट सत्यापित नहीं हुआ है।',scanVerifiedAt:'सत्यापन समय',scanAttendee:'सहभागी',scanEvent:'कार्यक्रम',scanUsedBadge:'इस्तेमाल किया गया'}
+};
+Object.keys(betixScanUiTranslations).forEach(lang => {
+  betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixScanUiTranslations[lang]);
+});
+
 // Canonical translation for the final event category: Formation.
 // Keep this category distinct from the existing Training category in every locale.
 const betixFormationCategoryTranslations = {
@@ -5012,8 +5032,10 @@ function showTicketScanResult(title, detail, type) {
     const el = document.getElementById('ticketScanResult');
     if (!el) return;
     el.hidden = false;
-    el.className = 'betix-scan-result ' + (type || '');
-    el.innerHTML = '<h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(detail || '') + '</p>';
+    const state = type || '';
+    el.className = 'betix-scan-result ' + state + (state === 'success' ? ' betix-scan-approved' : (state === 'error' && /already|déjà|used|utilisé|utilizada|使用済み|مستخدمة/i.test(String(title)) ? ' betix-scan-duplicate' : ''));
+    const icon = state === 'success' ? '<div class="betix-scan-verdict-icon" aria-hidden="true"><i class="fas fa-check"></i></div>' : (el.classList.contains('betix-scan-duplicate') ? '<div class="betix-scan-verdict-icon duplicate" aria-hidden="true"><i class="fas fa-ban"></i></div>' : '');
+    el.innerHTML = icon + '<div class="betix-scan-result-copy"><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(detail || '') + '</p></div>';
 }
 async function startTicketScanner() {
     if (!currentUser.piUid && !currentUser.wallet) { showToast('Betix', t('pleaseConnect'), 'warning'); return; }
@@ -5045,6 +5067,29 @@ async function stopTicketScanner() {
     if (stopBtn) stopBtn.disabled = true;
     if (startBtn) startBtn.disabled = false;
 }
+async function renderOrganizerScanHistory() {
+    const container = document.getElementById('organizerScanHistoryList');
+    if (!container) return;
+    const heading = document.querySelector('.betix-checkin-history-heading h3');
+    if (heading) heading.textContent = t('scanHistoryTitle');
+    const operatorId = currentUser.piUid || currentUser.wallet;
+    if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('pleaseConnect')) + '</p>'; return; }
+    container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('scanHistoryLoading')) + '</p>';
+    try {
+        // Reuse the existing tickets table and its used_by / used_at fields; no new table or migration required.
+        const { data, error } = await supabaseClient.from('tickets').select('id,event_id,event_title,buyer_name,buyer_pi_uid,qr_code,used_at,used_by,status').eq('used_by', operatorId).eq('status', 'Used').order('used_at', { ascending: false }).limit(100);
+        if (error) throw error;
+        if (!data || !data.length) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('scanHistoryEmpty')) + '</p>'; return; }
+        container.innerHTML = '<div class="betix-checkin-history-list">' + data.map(row => {
+            const checked = row.used_at ? new Date(row.used_at).toLocaleString() : '—';
+            return '<article class="betix-checkin-row"><span class="betix-checkin-row-icon"><i class="fas fa-check"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || t('scanAttendee')) + '</strong><span>' + escapeHtml(row.event_title || t('scanEvent')) + '</span><small>' + escapeHtml(t('scanVerifiedAt')) + ' · ' + escapeHtml(checked) + '</small></div><span class="betix-checkin-used">' + escapeHtml(t('scanUsedBadge')) + '</span></article>';
+        }).join('') + '</div>';
+    } catch (error) {
+        console.error('Organizer check-in history error:', error);
+        container.innerHTML = '<p class="betix-checkin-empty error">' + escapeHtml(error.message || t('scanInvalid')) + '</p>';
+    }
+}
+
 async function validateScannedTicket(rawCode) {
     const code = String(rawCode || '').trim();
     if (!code || ticketScanBusy) return;
@@ -5069,6 +5114,7 @@ async function validateScannedTicket(rawCode) {
             setTicketScanStatus(t('scanDuplicate'), 'error');
             showTicketScanResult(t('scanDuplicate'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.used_at ? new Date(ticket.used_at).toLocaleString() : 'Previously checked in'), 'error');
             await logTicketScan(ticket, 'duplicate');
+            await renderOrganizerScanHistory();
             return;
         }
         const ticketExpired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
@@ -5089,12 +5135,13 @@ async function validateScannedTicket(rawCode) {
             return;
         }
         const localTicket = tickets.find(item => String(item.id) === String(ticket.id));
-        if (localTicket) localTicket.status = 'Used';
+        if (localTicket) { localTicket.status = 'Used'; localTicket.usedAt = now; }
         if (!usedTickets.includes(ticket.id)) usedTickets.push(ticket.id);
         saveTickets(); renderTickets(); renderHistory(); updateProfilePage();
         await logTicketScan(updated, 'valid');
+        await renderOrganizerScanHistory();
         setTicketScanStatus(t('scanValid'), 'success');
-        showTicketScanResult(t('scanValid'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.buyer_name || 'Attendee') + ' · ' + now, 'success');
+        showTicketScanResult(t('scanSuccessTitle'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString(), 'success');
     } catch (error) {
         console.error('Ticket validation failed:', error);
         setTicketScanStatus(error.message || t('scanInvalid'), 'error');
@@ -5127,9 +5174,9 @@ function showPage(pageName) {
         else { backBtn.classList.remove('hidden'); backBtn.style.display = 'flex'; }
     }
     if (pageName === 'following') loadFollowingEvents();
-    if (pageName === 'scan') { stopTicketScanner(); const scanStatus = document.getElementById('ticketScanStatus'); if (scanStatus) { scanStatus.textContent = t('scanReady'); scanStatus.className = 'betix-scan-status'; } }
+    if (pageName === 'scan') { stopTicketScanner(); const scanStatus = document.getElementById('ticketScanStatus'); if (scanStatus) { scanStatus.textContent = t('scanReady'); scanStatus.className = 'betix-scan-status'; } renderOrganizerScanHistory(); }
     if (pageName === 'tickets') { if (!document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2); renderTickets(); }
-    if (pageName === 'history') { if (!document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2); renderHistory(); }
+    if (pageName === 'history') { if (!document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2); renderHistory(); const buyerId = currentUser.piUid || currentUser.wallet; if (buyerId) { clearCache('betix_cached_tickets_' + buyerId); loadTicketsFromSupabase(buyerId).then(data => { tickets = data; localStorage.setItem('betix_tickets', JSON.stringify(tickets)); renderTickets(); renderHistory(); }); } }
     if (pageName === 'profile') { 
         updateProfilePage();
         loadOwnFollowCounts(); 
@@ -6069,7 +6116,7 @@ async function exportRefundsCSV(){try{const {data,error}=await supabaseClient.fr
 
 // ---------- REALTIME ----------
 function updateRealtimeIndicator(connected){const el=document.getElementById('rtIndicator');if(!el)return;el.className='rt-indicator'+(connected?'':' disconnected');el.innerHTML='<span class="pulse-dot"></span>'+(connected?'Temps réel actif':'Déconnecté');}
-function initRealtimeNotifications(){const userIdentifier=currentUser.piUid||currentUser.wallet;if(!userIdentifier||!supabaseClient?.channel)return;if(realtimeChannel)supabaseClient.removeChannel(realtimeChannel);realtimeChannel=supabaseClient.channel('betix-realtime-'+String(userIdentifier)).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+String(userIdentifier)},payload=>{const n=payload.new;if(!n)return;const exists=notifications.some(x=>String(x.id)===String(n.id));if(exists)return;notifications.unshift({id:String(n.id),message:n.message,type:n.type||'info',read:Boolean(n.read),date:n.created_at||new Date().toISOString()});saveNotifications();updateNotifBadgeHeader();updateSidebarNotifBadge();showToast('🔔 Notification',n.message,n.type==='warning'?'error':'success');}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'events'},payload=>{const u=payload.new;if(!u)return;const ev=events.find(e=>String(e.id)===String(u.id));if(ev){ev.status=u.status||ev.status;ev.cancelledAt=u.cancelled_at||ev.cancelledAt;ev.cancellationReason=u.cancellation_reason||ev.cancellationReason;if(u.standard_sold!==undefined){ev.standardSold=Number(u.standard_sold)||0;ev.standardSeats=Number(u.standard_seats??ev.standardSeats??ev.seatsTotal)||0;ev.standardLeft=Math.max(0,ev.standardSeats-ev.standardSold);ev.seatsTotal=Number(u.max_tickets??ev.seatsTotal)||ev.standardSeats;ev.seatsLeft=Math.max(0,ev.seatsTotal-ev.standardSold);}}clearCache('betix_cached_events');renderEventsByCategory();if(u.status==='cancelled')showToast('Événement annulé','"'+(u.title||'Événement')+'" a été annulé.','error');}).on('postgres_changes',{event:'INSERT',schema:'public',table:'tickets'},payload=>{const t=payload.new;if(!t)return;const owner=currentUser.piUid||currentUser.wallet;if(String(t.buyer_pi_uid)===String(owner)){clearCache('betix_cached_tickets_'+owner);loadTicketsFromSupabase(owner).then(data=>{tickets=data;localStorage.setItem('betix_tickets',JSON.stringify(tickets));renderTickets();renderHistory();});showToast('Nouvelle vente','Votre achat de ticket a été enregistré.','success');}}).subscribe(status=>{console.log('Realtime status:',status);updateRealtimeIndicator(status==='SUBSCRIBED');});}
+function initRealtimeNotifications(){const userIdentifier=currentUser.piUid||currentUser.wallet;if(!userIdentifier||!supabaseClient?.channel)return;if(realtimeChannel)supabaseClient.removeChannel(realtimeChannel);realtimeChannel=supabaseClient.channel('betix-realtime-'+String(userIdentifier)).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+String(userIdentifier)},payload=>{const n=payload.new;if(!n)return;const exists=notifications.some(x=>String(x.id)===String(n.id));if(exists)return;notifications.unshift({id:String(n.id),message:n.message,type:n.type||'info',read:Boolean(n.read),date:n.created_at||new Date().toISOString()});saveNotifications();updateNotifBadgeHeader();updateSidebarNotifBadge();showToast('🔔 Notification',n.message,n.type==='warning'?'error':'success');}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'events'},payload=>{const u=payload.new;if(!u)return;const ev=events.find(e=>String(e.id)===String(u.id));if(ev){ev.status=u.status||ev.status;ev.cancelledAt=u.cancelled_at||ev.cancelledAt;ev.cancellationReason=u.cancellation_reason||ev.cancellationReason;if(u.standard_sold!==undefined){ev.standardSold=Number(u.standard_sold)||0;ev.standardSeats=Number(u.standard_seats??ev.standardSeats??ev.seatsTotal)||0;ev.standardLeft=Math.max(0,ev.standardSeats-ev.standardSold);ev.seatsTotal=Number(u.max_tickets??ev.seatsTotal)||ev.standardSeats;ev.seatsLeft=Math.max(0,ev.seatsTotal-ev.standardSold);}}clearCache('betix_cached_events');renderEventsByCategory();if(u.status==='cancelled')showToast('Événement annulé','"'+(u.title||'Événement')+'" a été annulé.','error');}).on('postgres_changes',{event:'INSERT',schema:'public',table:'tickets'},payload=>{const t=payload.new;if(!t)return;const owner=currentUser.piUid||currentUser.wallet;if(String(t.buyer_pi_uid)===String(owner)){clearCache('betix_cached_tickets_'+owner);loadTicketsFromSupabase(owner).then(data=>{tickets=data;localStorage.setItem('betix_tickets',JSON.stringify(tickets));renderTickets();renderHistory();});showToast('Nouvelle vente','Votre achat de ticket a été enregistré.','success');}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tickets'},payload=>{const row=payload.new;if(!row)return;const owner=currentUser.piUid||currentUser.wallet;if(String(row.buyer_pi_uid)===String(owner)){clearCache('betix_cached_tickets_'+owner);loadTicketsFromSupabase(owner).then(data=>{tickets=data;localStorage.setItem('betix_tickets',JSON.stringify(tickets));renderTickets();renderHistory();});}}).subscribe(status=>{console.log('Realtime status:',status);updateRealtimeIndicator(status==='SUBSCRIBED');});}
 
 // ---------- SKELETONS ----------
 function getEventSkeletonHTML(){return '<div class="event-skeleton"><div class="sk-image skeleton"></div><div class="sk-body"><div class="sk-title skeleton"></div><div class="sk-line skeleton"></div><div class="sk-line medium skeleton"></div><div class="sk-info-box skeleton"></div><div class="sk-line short skeleton"></div><div class="sk-btn skeleton"></div></div></div>';}
