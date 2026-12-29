@@ -1109,6 +1109,16 @@ Object.keys(betixFormationCategoryTranslations).forEach(lang => {
   }
 });
 
+const BETIX_SCAN_EN = {
+  scanTicket:'Scan Ticket', scanReady:'Start the camera and scan the QR code on the ticket.', scanStarting:'Starting camera…', scanVerifying:'Verifying ticket…',
+  scanValid:'Ticket valid — admission approved', scanDuplicate:'Ticket already used — admission denied', scanInvalid:'Invalid ticket — admission denied',
+  scanExpired:'Ticket expired or event ended — admission denied', scanUnauthorized:'You are not authorized to validate tickets for this event.',
+  scanNotFound:'Ticket not found', scanCameraError:'Unable to start the camera. Check browser permissions or enter the ticket code manually.',
+  scanHistoryTitle:'Verified attendees', scanHistoryLoading:'Loading check-in history…', scanHistoryEmpty:'No verified tickets yet.',
+  scanAttendee:'Attendee', scanEvent:'Event', scanVerifiedAt:'Verified at', scanUsedBadge:'USED', scanSuccessTitle:'Ticket successfully verified'
+};
+function scanEnglish(key) { return BETIX_SCAN_EN[key] || key; }
+
 function t(key) {
     const lang = currentLang || 'en';
     if (betixExtraTranslations[lang] && betixExtraTranslations[lang][key] !== undefined) return betixExtraTranslations[lang][key];
@@ -4340,7 +4350,7 @@ function updateUITranslations() {
     const profilePostsSub = document.querySelector('.betix-own-posts-heading p');
     if (profilePostsSub) profilePostsSub.textContent = t('publishedEvents');
     const sidebarItems = document.querySelectorAll('.sidebar-item[data-page]');
-    const pageMap = { home: t('home'), myevents: t('myEvents'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: t('scanTicket') };
+    const pageMap = { home: t('home'), myevents: t('myEvents'), profile: t('profile'), settings: t('settings'), tickets: t('myTickets'), history: t('ticketHistory'), faq: t('faq'), admin: t('administration'), scan: scanEnglish('scanTicket') };
     sidebarItems.forEach(item => {
         const page = item.dataset.page;
         if (pageMap[page]) {
@@ -5039,23 +5049,23 @@ function showTicketScanResult(title, detail, type) {
 }
 async function startTicketScanner() {
     if (!currentUser.piUid && !currentUser.wallet) { showToast('Betix', t('pleaseConnect'), 'warning'); return; }
-    if (typeof Html5Qrcode === 'undefined') { setTicketScanStatus(t('scanCameraError'), 'error'); return; }
+    if (typeof Html5Qrcode === 'undefined') { setTicketScanStatus(scanEnglish('scanCameraError'), 'error'); return; }
     try {
         if (!betixQrScanner) betixQrScanner = new Html5Qrcode('ticketQrReader');
         const startBtn = document.getElementById('startTicketScannerBtn');
         const stopBtn = document.getElementById('stopTicketScannerBtn');
         if (startBtn) startBtn.disabled = true;
-        setTicketScanStatus(t('scanStarting'));
+        setTicketScanStatus(scanEnglish('scanStarting'));
         await betixQrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 }, async decodedText => {
             if (ticketScanBusy) return;
             await stopTicketScanner();
             await validateScannedTicket(decodedText);
         }, () => {});
         if (stopBtn) stopBtn.disabled = false;
-        setTicketScanStatus(t('scanReady'));
+        setTicketScanStatus(scanEnglish('scanReady'));
     } catch (error) {
         console.error('QR scanner start failed:', error);
-        setTicketScanStatus(t('scanCameraError'), 'error');
+        setTicketScanStatus(scanEnglish('scanCameraError'), 'error');
         const startBtn = document.getElementById('startTicketScannerBtn');
         if (startBtn) startBtn.disabled = false;
     }
@@ -5071,22 +5081,22 @@ async function renderOrganizerScanHistory() {
     const container = document.getElementById('organizerScanHistoryList');
     if (!container) return;
     const heading = document.querySelector('.betix-checkin-history-heading h3');
-    if (heading) heading.textContent = t('scanHistoryTitle');
+    if (heading) heading.textContent = scanEnglish('scanHistoryTitle');
     const operatorId = currentUser.piUid || currentUser.wallet;
     if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('pleaseConnect')) + '</p>'; return; }
-    container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('scanHistoryLoading')) + '</p>';
+    container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryLoading')) + '</p>';
     try {
         // Reuse the existing tickets table and its used_by / used_at fields; no new table or migration required.
         const { data, error } = await supabaseClient.from('tickets').select('id,event_id,event_title,buyer_name,buyer_pi_uid,qr_code,used_at,used_by,status').eq('used_by', operatorId).eq('status', 'Used').order('used_at', { ascending: false }).limit(100);
         if (error) throw error;
-        if (!data || !data.length) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('scanHistoryEmpty')) + '</p>'; return; }
+        if (!data || !data.length) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryEmpty')) + '</p>'; return; }
         container.innerHTML = '<div class="betix-checkin-history-list">' + data.map(row => {
             const checked = row.used_at ? new Date(row.used_at).toLocaleString() : '—';
-            return '<article class="betix-checkin-row"><span class="betix-checkin-row-icon"><i class="fas fa-check"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || t('scanAttendee')) + '</strong><span>' + escapeHtml(row.event_title || t('scanEvent')) + '</span><small>' + escapeHtml(t('scanVerifiedAt')) + ' · ' + escapeHtml(checked) + '</small></div><span class="betix-checkin-used">' + escapeHtml(t('scanUsedBadge')) + '</span></article>';
+            return '<article class="betix-checkin-row"><span class="betix-checkin-row-icon"><i class="fas fa-check"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || scanEnglish('scanAttendee')) + '</strong><span>' + escapeHtml(row.event_title || scanEnglish('scanEvent')) + '</span><small>' + escapeHtml(scanEnglish('scanVerifiedAt')) + ' · ' + escapeHtml(checked) + '</small></div><span class="betix-checkin-used">' + escapeHtml(scanEnglish('scanUsedBadge')) + '</span></article>';
         }).join('') + '</div>';
     } catch (error) {
         console.error('Organizer check-in history error:', error);
-        container.innerHTML = '<p class="betix-checkin-empty error">' + escapeHtml(error.message || t('scanInvalid')) + '</p>';
+        container.innerHTML = '<p class="betix-checkin-empty error">' + escapeHtml(error.message || scanEnglish('scanInvalid')) + '</p>';
     }
 }
 
@@ -5094,31 +5104,31 @@ async function validateScannedTicket(rawCode) {
     const code = String(rawCode || '').trim();
     if (!code || ticketScanBusy) return;
     ticketScanBusy = true;
-    setTicketScanStatus(t('scanVerifying'));
+    setTicketScanStatus(scanEnglish('scanVerifying'));
     try {
         let query = await supabaseClient.from('tickets').select('*').eq('qr_code', code).maybeSingle();
         if (!query.data && !query.error) query = await supabaseClient.from('tickets').select('*').eq('id', code).maybeSingle();
         if (query.error) throw query.error;
         const ticket = query.data;
-        if (!ticket) { setTicketScanStatus(t('scanNotFound'), 'error'); showTicketScanResult(t('scanNotFound'), code, 'error'); return; }
+        if (!ticket) { setTicketScanStatus(scanEnglish('scanNotFound'), 'error'); showTicketScanResult(scanEnglish('scanNotFound'), code, 'error'); return; }
         const eventResult = await supabaseClient.from('events').select('id,title,organizer_pi_uid,event_date').eq('id', ticket.event_id).maybeSingle();
         if (eventResult.error) throw eventResult.error;
         const event = eventResult.data;
         const operatorId = currentUser.piUid || currentUser.wallet;
         if (!event || String(event.organizer_pi_uid || '') !== String(operatorId)) {
-            setTicketScanStatus(t('scanUnauthorized'), 'error');
-            showTicketScanResult('Access denied', t('scanUnauthorized'), 'error');
+            setTicketScanStatus(scanEnglish('scanUnauthorized'), 'error');
+            showTicketScanResult('Access denied', scanEnglish('scanUnauthorized'), 'error');
             return;
         }
         if (ticket.status === 'Used') {
-            setTicketScanStatus(t('scanDuplicate'), 'error');
-            showTicketScanResult(t('scanDuplicate'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.used_at ? new Date(ticket.used_at).toLocaleString() : 'Previously checked in'), 'error');
+            setTicketScanStatus(scanEnglish('scanDuplicate'), 'error');
+            showTicketScanResult(scanEnglish('scanDuplicate'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.used_at ? new Date(ticket.used_at).toLocaleString() : 'Previously checked in'), 'error');
             // Un doublon est refusé, mais ne crée pas une nouvelle entrée d'historique.
             return;
         }
         const ticketExpired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
         if (ticket.status !== 'Valid' || ticket.refunded || ticketExpired) {
-            const msg = ticket.status === 'Expired' ? t('scanExpired') : t('scanInvalid');
+            const msg = ticket.status === 'Expired' ? scanEnglish('scanExpired') : scanEnglish('scanInvalid');
             setTicketScanStatus(msg, 'error'); showTicketScanResult(msg, 'Status: ' + (ticket.status || 'unknown'), 'error');
             return;
         }
@@ -5127,29 +5137,36 @@ async function validateScannedTicket(rawCode) {
         const { data: updated, error: updateError } = await supabaseClient.from('tickets').update({ status: 'Used', used_at: now, used_by: operatorId, updated_at: now }).eq('id', ticket.id).eq('status', 'Valid').select('*').maybeSingle();
         if (updateError) throw updateError;
         if (!updated) {
-            setTicketScanStatus(t('scanDuplicate'), 'error');
-            showTicketScanResult(t('scanDuplicate'), 'This ticket has already been checked in by another scan.', 'error');
+            setTicketScanStatus(scanEnglish('scanDuplicate'), 'error');
+            showTicketScanResult(scanEnglish('scanDuplicate'), 'This ticket has already been checked in by another scan.', 'error');
             return;
         }
         const localTicket = tickets.find(item => String(item.id) === String(ticket.id));
         if (localTicket) {
-            // Si ce ticket appartient aussi à la liste locale, il quitte immédiatement Mes tickets.
+            // Move the ticket immediately from My Tickets to Ticket History.
             localTicket.status = 'Used';
             localTicket.usedAt = now;
-            if (!usedTickets.includes(ticket.id)) usedTickets.push(ticket.id);
+            if (!usedTickets.some(id => String(id) === String(ticket.id))) usedTickets.push(ticket.id);
             saveTickets();
+            saveUsedTickets();
         }
-        // Invalider le cache du véritable acheteur : à son prochain chargement, le ticket
-        // sera récupéré avec status=Used et apparaîtra dans Historique des tickets.
+        // Always invalidate the actual buyer's cache. The buyer's app will fetch the
+        // authoritative Used status from Supabase the next time My Tickets/History opens.
         if (ticket.buyer_pi_uid) clearCache('betix_cached_tickets_' + ticket.buyer_pi_uid);
+        const signedInId = currentUser.piUid || currentUser.wallet;
+        if (signedInId && String(ticket.buyer_pi_uid || '') === String(signedInId)) {
+            const freshBuyerTickets = await loadTicketsFromSupabase(signedInId);
+            tickets = freshBuyerTickets;
+            localStorage.setItem('betix_tickets', JSON.stringify(tickets));
+        }
         renderTickets(); renderHistory(); updateProfilePage();
         await logTicketScan(updated, 'valid');
         await renderOrganizerScanHistory();
-        setTicketScanStatus(t('scanValid'), 'success');
-        showTicketScanResult(t('scanSuccessTitle'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString(), 'success');
+        setTicketScanStatus(scanEnglish('scanValid'), 'success');
+        showTicketScanResult(scanEnglish('scanSuccessTitle'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString(), 'success');
     } catch (error) {
         console.error('Ticket validation failed:', error);
-        setTicketScanStatus(error.message || t('scanInvalid'), 'error');
+        setTicketScanStatus(error.message || scanEnglish('scanInvalid'), 'error');
         showTicketScanResult('Verification error', error.message || 'Could not verify ticket.', 'error');
     } finally {
         ticketScanBusy = false;
@@ -5179,9 +5196,22 @@ function showPage(pageName) {
         else { backBtn.classList.remove('hidden'); backBtn.style.display = 'flex'; }
     }
     if (pageName === 'following') loadFollowingEvents();
-    if (pageName === 'scan') { stopTicketScanner(); const scanStatus = document.getElementById('ticketScanStatus'); if (scanStatus) { scanStatus.textContent = t('scanReady'); scanStatus.className = 'betix-scan-status'; } renderOrganizerScanHistory(); }
-    if (pageName === 'tickets') { if (!document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2); renderTickets(); }
-    if (pageName === 'history') { if (!document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2); renderHistory(); const buyerId = currentUser.piUid || currentUser.wallet; if (buyerId) { clearCache('betix_cached_tickets_' + buyerId); loadTicketsFromSupabase(buyerId).then(data => { tickets = data; localStorage.setItem('betix_tickets', JSON.stringify(tickets)); renderTickets(); renderHistory(); }); } }
+    if (pageName === 'scan') { stopTicketScanner(); const scanStatus = document.getElementById('ticketScanStatus'); if (scanStatus) { scanStatus.textContent = scanEnglish('scanReady'); scanStatus.className = 'betix-scan-status'; } renderOrganizerScanHistory(); }
+    if (pageName === 'tickets' || pageName === 'history') {
+        if (pageName === 'tickets' && !document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2);
+        if (pageName === 'history' && !document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2);
+        renderTickets(); renderHistory();
+        const buyerId = currentUser.piUid || currentUser.wallet;
+        if (buyerId) {
+            clearCache('betix_cached_tickets_' + buyerId);
+            loadTicketsFromSupabase(buyerId).then(data => {
+                // Supabase is the source of truth: Used tickets must never remain in My Tickets.
+                tickets = (data || []).map(ticket => ({...ticket, status: ticket.status || 'Valid'}));
+                localStorage.setItem('betix_tickets', JSON.stringify(tickets));
+                renderTickets(); renderHistory(); updateProfilePage();
+            }).catch(error => console.warn('Ticket list refresh failed:', error));
+        }
+    }
     if (pageName === 'profile') { 
         updateProfilePage();
         loadOwnFollowCounts(); 
