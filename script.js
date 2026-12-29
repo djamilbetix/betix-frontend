@@ -5217,6 +5217,10 @@ function showPage(pageName) {
         if (typeof window.initBetixEmbeddedScanner === 'function') {
             window.initBetixEmbeddedScanner();
         }
+        // Load the organizer's check-in history whenever the scanner page opens.
+        if (typeof renderOrganizerScanHistory === 'function') {
+            renderOrganizerScanHistory();
+        }
     }
     if (pageName === 'tickets' || pageName === 'history') {
         if (pageName === 'tickets' && !document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2);
