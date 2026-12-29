@@ -94,7 +94,7 @@
         <button class="sidebar-item" data-page="settings"><i class="fas fa-cog"></i> Settings</button>
         <button class="sidebar-item" data-page="tickets"><i class="fas fa-ticket-alt"></i> My Tickets</button>
         <button class="sidebar-item" data-page="history"><i class="fas fa-history"></i> Ticket History</button>
-        <button class="sidebar-item" id="scanMenuItem" data-page="scan" onclick="closeSidebar(); window.location.href='./scanner.html'" style="display: none; background: #08143F; color: white; border-radius: 8px;">
+        <button class="sidebar-item" id="scanMenuItem" data-page="scan" style="display: none; background: #08143F; color: white; border-radius: 8px;">
             <i class="fas fa-qrcode"></i> Scan Ticket
         </button>
         <button class="sidebar-item" onclick="window.location.href='whitepaper.html'"><i class="fas fa-file-alt"></i> Whitepaper</button>
@@ -132,7 +132,7 @@
 
 <!-- TICKET SCANNER PAGE: independent scanner interface -->
 <div id="scanPage" class="hidden-page">
-    <iframe id="betixStandaloneScanner" src="scanner.html" title="Betix Ticket Scanner" style="display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:#f5f7fa;border-radius:18px;overflow:hidden;"></iframe>
+    <iframe id="betixStandaloneScanner" src="/scanner.html?v=betix-scan-20261229" title="Betix Ticket Scanner" style="display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:#f5f7fa;border-radius:18px;overflow:hidden;"></iframe>
 </div>
 
 <!-- NOTIFICATIONS PAGE -->
