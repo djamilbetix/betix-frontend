@@ -5113,15 +5113,13 @@ async function validateScannedTicket(rawCode) {
         if (ticket.status === 'Used') {
             setTicketScanStatus(t('scanDuplicate'), 'error');
             showTicketScanResult(t('scanDuplicate'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.used_at ? new Date(ticket.used_at).toLocaleString() : 'Previously checked in'), 'error');
-            await logTicketScan(ticket, 'duplicate');
-            await renderOrganizerScanHistory();
+            // Un doublon est refusé, mais ne crée pas une nouvelle entrée d'historique.
             return;
         }
         const ticketExpired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
         if (ticket.status !== 'Valid' || ticket.refunded || ticketExpired) {
             const msg = ticket.status === 'Expired' ? t('scanExpired') : t('scanInvalid');
             setTicketScanStatus(msg, 'error'); showTicketScanResult(msg, 'Status: ' + (ticket.status || 'unknown'), 'error');
-            await logTicketScan(ticket, 'rejected');
             return;
         }
         const now = new Date().toISOString();
@@ -5131,13 +5129,20 @@ async function validateScannedTicket(rawCode) {
         if (!updated) {
             setTicketScanStatus(t('scanDuplicate'), 'error');
             showTicketScanResult(t('scanDuplicate'), 'This ticket has already been checked in by another scan.', 'error');
-            await logTicketScan(ticket, 'duplicate');
             return;
         }
         const localTicket = tickets.find(item => String(item.id) === String(ticket.id));
-        if (localTicket) { localTicket.status = 'Used'; localTicket.usedAt = now; }
-        if (!usedTickets.includes(ticket.id)) usedTickets.push(ticket.id);
-        saveTickets(); renderTickets(); renderHistory(); updateProfilePage();
+        if (localTicket) {
+            // Si ce ticket appartient aussi à la liste locale, il quitte immédiatement Mes tickets.
+            localTicket.status = 'Used';
+            localTicket.usedAt = now;
+            if (!usedTickets.includes(ticket.id)) usedTickets.push(ticket.id);
+            saveTickets();
+        }
+        // Invalider le cache du véritable acheteur : à son prochain chargement, le ticket
+        // sera récupéré avec status=Used et apparaîtra dans Historique des tickets.
+        if (ticket.buyer_pi_uid) clearCache('betix_cached_tickets_' + ticket.buyer_pi_uid);
+        renderTickets(); renderHistory(); updateProfilePage();
         await logTicketScan(updated, 'valid');
         await renderOrganizerScanHistory();
         setTicketScanStatus(t('scanValid'), 'success');
