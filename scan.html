@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Betix - Scan Ticket</title>
-    <meta name="description" content="Scannez et validez les tickets Betix" />
+    <meta name="description" content="Scan and validate Betix tickets" />
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -840,7 +840,7 @@
 <div id="scanLoader" class="scan-loader">
     <div class="scan-loader-logo">Betix<span>.</span></div>
     <div class="scan-loader-spinner"></div>
-    <div class="scan-loader-text">Préparation du scanner...</div>
+    <div class="scan-loader-text">Preparing scanner...</div>
 </div>
 
 <!-- OVERLAY D'ANALYSE -->
@@ -880,7 +880,7 @@
         <i class="fas fa-qrcode"></i>
         Scan Ticket
     </div>
-    <button class="header-action" onclick="openHistoryModal()" title="Historique des scans">
+    <button class="header-action" onclick="openHistoryModal()" title="Scan History">
         <i class="fas fa-history"></i>
         <span class="badge" id="historyBadge">0</span>
     </button>
@@ -892,7 +892,7 @@
     <div class="scan-stats">
         <div class="stat-mini">
             <div class="num" id="statToday">0</div>
-            <div class="label">Aujourd'hui</div>
+            <div class="label">Today</div>
         </div>
         <div class="stat-mini">
             <div class="num" id="statTotal">0</div>
@@ -900,13 +900,13 @@
         </div>
         <div class="stat-mini">
             <div class="num" id="statValid">0</div>
-            <div class="label">Valides</div>
+            <div class="label">Valids</div>
         </div>
     </div>
 
     <div class="scanner-card">
         <div class="scanner-header">
-            <h3><i class="fas fa-camera"></i> Scanner QR Code</h3>
+            <h3><i class="fas fa-camera"></i> QR Code Scanner</h3>
             <div class="status" id="scannerStatus">
                 <span class="dot"></span>
                 <span>Prêt</span>
@@ -915,7 +915,7 @@
         <div id="qr-reader"></div>
         <div class="scanner-actions">
             <button class="btn-camera" id="startBtn" onclick="toggleScanner()">
-                <i class="fas fa-play"></i> Démarrer la caméra
+                <i class="fas fa-play"></i> Start camera
             </button>
             <button class="btn-manual" onclick="toggleManualInput()">
                 <i class="fas fa-keyboard"></i> Saisir
@@ -926,7 +926,7 @@
             <div class="manual-input-group">
                 <input type="text" id="manualCodeInput" placeholder="Ex: 1698765432-1-a3b4" autocomplete="off">
                 <button onclick="validateManualCode()">
-                    <i class="fas fa-check"></i> Valider
+                    <i class="fas fa-check"></i> Validr
                 </button>
             </div>
         </div>
@@ -938,7 +938,7 @@
                 <i class="fas fa-check-circle"></i>
             </div>
             <h2 id="resultTitle">Ticket valide</h2>
-            <p id="resultSubtitle">Accès autorisé</p>
+            <p id="resultSubtitle">Admission approved</p>
         </div>
         <div class="result-body">
             <div id="ticketVerificationStatus" class="ticket-verification-status" aria-live="polite"></div>
@@ -946,10 +946,10 @@
         </div>
         <div class="result-actions">
             <button class="btn-close-result" onclick="closeResult()">
-                <i class="fas fa-times"></i> Fermer
+                <i class="fas fa-times"></i> Close
             </button>
             <button class="btn-scan-again" onclick="scanAgain()">
-                <i class="fas fa-qrcode"></i> Scanner à nouveau
+                <i class="fas fa-qrcode"></i> Scan Again
             </button>
         </div>
     </div>
@@ -958,7 +958,7 @@
 <!-- MODAL HISTORIQUE -->
 <div class="history-modal" id="historyModal">
     <div class="history-header">
-        <h2><i class="fas fa-history"></i> Historique des scans</h2>
+        <h2><i class="fas fa-history"></i> Scan History</h2>
         <button class="close-history" onclick="closeHistoryModal()">
             <i class="fas fa-times"></i>
         </button>
@@ -967,23 +967,23 @@
     <div class="history-filters">
         <div class="history-search">
             <i class="fas fa-search"></i>
-            <input type="text" id="historySearchInput" placeholder="Rechercher (code, événement, acheteur)..." oninput="renderHistoryTable()">
+            <input type="text" id="historySearchInput" placeholder="Search (code, event, attendee)..." oninput="renderHistoryTable()">
         </div>
         <div class="history-filter-btns">
             <button data-filter="all" class="active" onclick="setHistoryFilter('all')">Tout</button>
-            <button data-filter="today" onclick="setHistoryFilter('today')">Aujourd'hui</button>
-            <button data-filter="week" onclick="setHistoryFilter('week')">7 jours</button>
-            <button data-filter="valid" onclick="setHistoryFilter('valid')">Valides</button>
-            <button data-filter="invalid" onclick="setHistoryFilter('invalid')">Invalides</button>
+            <button data-filter="today" onclick="setHistoryFilter('today')">Today</button>
+            <button data-filter="week" onclick="setHistoryFilter('week')">7 days</button>
+            <button data-filter="valid" onclick="setHistoryFilter('valid')">Valids</button>
+            <button data-filter="invalid" onclick="setHistoryFilter('invalid')">Invalids</button>
         </div>
     </div>
 
     <div class="history-actions">
         <button class="btn-export-history" onclick="exportHistoryCSV()">
-            <i class="fas fa-file-csv"></i> Exporter CSV
+            <i class="fas fa-file-csv"></i> Export CSV
         </button>
         <button class="btn-clear-history" onclick="clearHistory()">
-            <i class="fas fa-trash"></i> Vider l'historique
+            <i class="fas fa-trash"></i> Clear History
         </button>
     </div>
 
@@ -1004,7 +1004,7 @@
             <button class="btn-delete-scan" id="deleteScanBtn" onclick="deleteCurrentScan()">
                 <i class="fas fa-trash"></i> Supprimer
             </button>
-            <button class="btn-detail-close" onclick="closeDetailModal()">Fermer</button>
+            <button class="btn-detail-close" onclick="closeDetailModal()">Close</button>
         </div>
     </div>
 </div>
@@ -1089,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (scanHistory.length > 500) scanHistory = scanHistory.slice(0, 500);
                 saveScanHistory();
                 updateHistoryBadge();
-                console.log('☁️ Historique synchronisé:', remoteHistory.length, 'entrées');
+                console.log('☁️ History synchronisé:', remoteHistory.length, 'entrées');
             }
         } catch (e) {
             console.warn('Sync history from Supabase failed:', e);
@@ -1107,7 +1107,7 @@ function loadCurrentUser() {
                 console.log('✅ Utilisateur chargé:', currentUser.wallet || currentUser.piUid);
             }
         }
-    } catch (e) { console.error('Erreur chargement utilisateur:', e); }
+    } catch (e) { console.error('User loading error:', e); }
 }
 
 function loadScanStats() {
@@ -1155,7 +1155,7 @@ function loadScanHistory() {
         });
         saveScanHistory();
     } catch (e) {
-        console.error('Erreur chargement historique:', e);
+        console.error('History loading error:', e);
         scanHistory = [];
     }
 }
@@ -1164,7 +1164,7 @@ function saveScanHistory() {
     try {
         if (scanHistory.length > 500) scanHistory = scanHistory.slice(0, 500);
         localStorage.setItem('betix_scan_history', JSON.stringify(scanHistory));
-    } catch (e) { console.error('Erreur sauvegarde historique:', e); }
+    } catch (e) { console.error('History save error:', e); }
 }
 
 async function saveScanToSupabase(entry) {
@@ -1181,12 +1181,12 @@ async function loadScanHistoryFromSupabase() {
             .select('id,event_id,event_title,buyer_name,used_at,status,used_by')
             .eq('used_by', userId).eq('status', 'Used')
             .order('used_at', { ascending: false }).limit(500);
-        if (error) { console.warn('Historique Supabase indisponible:', error); return []; }
+        if (error) { console.warn('History Supabase indisponible:', error); return []; }
         return (data || []).map(row => ({
             id: row.id, timestamp: row.used_at, code: row.id,
             eventId: row.event_id || '', eventTitle: row.event_title || 'N/A',
             buyerName: row.buyer_name || 'N/A', status: 'valid',
-            message: 'Ticket validé'
+            message: 'Ticket verified'
         }));
     } catch (err) { console.warn('Chargement historique:', err); return []; }
 }
@@ -1293,24 +1293,24 @@ function renderHistoryTable() {
         container.innerHTML = `
             <div class="history-empty">
                 <i class="fas fa-inbox"></i>
-                <h3>Aucun scan trouvé</h3>
-                <p>Scannez un ticket pour le voir apparaître ici.</p>
+                <h3>No scans found</h3>
+                <p>Scan a ticket to see it appear here.</p>
             </div>`;
         return;
     }
 
     const statusLabels = {
-        valid: { label: 'Valide', class: 'valid', icon: 'fa-check-circle' },
-        used: { label: 'Utilisé', class: 'used', icon: 'fa-exclamation-circle' },
-        invalid: { label: 'Invalide', class: 'invalid', icon: 'fa-times-circle' },
-        expired: { label: 'Expiré', class: 'expired', icon: 'fa-clock' },
-        refunded: { label: 'Remboursé', class: 'refunded', icon: 'fa-undo' }
+        valid: { label: 'Valid', class: 'valid', icon: 'fa-check-circle' },
+        used: { label: 'Used', class: 'used', icon: 'fa-exclamation-circle' },
+        invalid: { label: 'Invalid', class: 'invalid', icon: 'fa-times-circle' },
+        expired: { label: 'Expired', class: 'expired', icon: 'fa-clock' },
+        refunded: { label: 'Refunded', class: 'refunded', icon: 'fa-undo' }
     };
 
     let rows = filtered.map(h => {
         const date = new Date(h.timestamp);
-        const dateStr = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' });
-        const timeStr = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = date.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
         const st = statusLabels[h.status] || statusLabels.valid;
         const codeShort = h.code.length > 20 ? h.code.substring(0, 18) + '…' : h.code;
         const buyer = h.buyerName.length > 18 ? h.buyerName.substring(0, 16) + '…' : h.buyerName;
@@ -1342,11 +1342,11 @@ function renderHistoryTable() {
                     <tr>
                         <th>Date</th>
                         <th>Code</th>
-                        <th>Événement</th>
-                        <th>Acheteur</th>
+                        <th>Event</th>
+                        <th>Attendee</th>
                         <th>Type</th>
-                        <th>Statut</th>
-                        <th>Scanné par</th>
+                        <th>Status</th>
+                        <th>Scanned by</th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -1361,20 +1361,20 @@ function showDetailModal(scanId) {
 
     const date = new Date(entry.timestamp);
     const statusLabels = {
-        valid: 'Valide', used: 'Déjà utilisé',
-        invalid: 'Invalide', expired: 'Expiré', refunded: 'Remboursé'
+        valid: 'Valid', used: 'Already used',
+        invalid: 'Invalid', expired: 'Expired', refunded: 'Refunded'
     };
 
     document.getElementById('detailBody').innerHTML = `
-        <div class="detail-row"><span class="label">Date & heure</span><span class="value">${date.toLocaleString('fr-FR')}</span></div>
-        <div class="detail-row"><span class="label">Code ticket</span><span class="value" style="font-family:monospace;font-size:0.78rem;">${escapeHtml(entry.code)}</span></div>
-        <div class="detail-row"><span class="label">Événement</span><span class="value">${escapeHtml(entry.eventTitle)}</span></div>
-        <div class="detail-row"><span class="label">Acheteur</span><span class="value">${escapeHtml(entry.buyerName)}</span></div>
+        <div class="detail-row"><span class="label">Date & Time</span><span class="value">${date.toLocaleString('en-US')}</span></div>
+        <div class="detail-row"><span class="label">Ticket code</span><span class="value" style="font-family:monospace;font-size:0.78rem;">${escapeHtml(entry.code)}</span></div>
+        <div class="detail-row"><span class="label">Event</span><span class="value">${escapeHtml(entry.eventTitle)}</span></div>
+        <div class="detail-row"><span class="label">Attendee</span><span class="value">${escapeHtml(entry.buyerName)}</span></div>
         <div class="detail-row"><span class="label">Email</span><span class="value">${escapeHtml(entry.buyerEmail || 'N/A')}</span></div>
         <div class="detail-row"><span class="label">Type</span><span class="value" style="text-transform:uppercase;">${escapeHtml(entry.ticketType)}</span></div>
         <div class="detail-row"><span class="label">Prix</span><span class="value">${Number(entry.price).toFixed(6)} Pi</span></div>
-        <div class="detail-row"><span class="label">Statut</span><span class="value">${statusLabels[entry.status] || entry.status}</span></div>
-        <div class="detail-row"><span class="label">Scanné par</span><span class="value">${escapeHtml(entry.scannedBy)}</span></div>
+        <div class="detail-row"><span class="label">Status</span><span class="value">${statusLabels[entry.status] || entry.status}</span></div>
+        <div class="detail-row"><span class="label">Scanned by</span><span class="value">${escapeHtml(entry.scannedBy)}</span></div>
         ${entry.message ? `<div class="detail-row"><span class="label">Message</span><span class="value">${escapeHtml(entry.message)}</span></div>` : ''}
     `;
     document.getElementById('detailModal').classList.add('show');
@@ -1405,14 +1405,14 @@ async function deleteCurrentScan() {
 function exportHistoryCSV() {
     const filtered = getFilteredHistory();
     if (filtered.length === 0) {
-        showToast('Export', 'Aucun scan à exporter.', 'info');
+        showToast('Export', 'No scans to export.', 'info');
         return;
     }
-    const rows = [['Date', 'Heure', 'Code', 'Événement', 'Acheteur', 'Email', 'Type', 'Prix (Pi)', 'Statut', 'Scanné par']];
+    const rows = [['Date', 'Time', 'Code', 'Event', 'Attendee', 'Email', 'Type', 'Prix (Pi)', 'Status', 'Scanned by']];
     filtered.forEach(h => {
         const d = new Date(h.timestamp);
         rows.push([
-            d.toLocaleDateString('fr-FR'), d.toLocaleTimeString('fr-FR'),
+            d.toLocaleDateString('en-US'), d.toLocaleTimeString('en-US'),
             h.code, h.eventTitle, h.buyerName, h.buyerEmail,
             h.ticketType, Number(h.price).toFixed(6), h.status, h.scannedBy
         ]);
@@ -1439,9 +1439,9 @@ async function clearHistory() {
 
     const success = await clearAllScansFromSupabase();
     if (success) {
-        showToast('Historique vidé', 'Tous les scans ont été supprimés (local + cloud).', 'success');
+        showToast('History vidé', 'All les scans ont été supprimés (local + cloud).', 'success');
     } else {
-        showToast('Partiel', 'Historique local vidé, mais erreur cloud.', 'warning');
+        showToast('Partiel', 'History local vidé, mais erreur cloud.', 'warning');
     }
 }
 
@@ -1461,7 +1461,7 @@ function initQrScanner() {
 async function toggleScanner() {
     const btn = document.getElementById('startBtn');
     if (isScanning) { await stopScanner(); return; }
-    if (!qrScanner) { showToast('Erreur', 'Scanner non disponible', 'error'); return; }
+    if (!qrScanner) { showToast('Erreur', 'Scanner unavailable', 'error'); return; }
 
     const config = {
         fps: 10,
@@ -1471,7 +1471,7 @@ async function toggleScanner() {
     };
 
     try {
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Démarrage...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting...';
         btn.disabled = true;
         await qrScanner.start(
             { facingMode: "environment" },
@@ -1480,13 +1480,13 @@ async function toggleScanner() {
             onScanError
         );
         isScanning = true;
-        btn.innerHTML = '<i class="fas fa-stop"></i> Arrêter la caméra';
+        btn.innerHTML = '<i class="fas fa-stop"></i> Stop camera';
         btn.classList.add('stop');
         btn.disabled = false;
         updateScannerStatus(true);
     } catch (err) {
-        console.error('❌ Erreur démarrage caméra:', err);
-        btn.innerHTML = '<i class="fas fa-play"></i> Démarrer la caméra';
+        console.error('❌ Camera start error:', err);
+        btn.innerHTML = '<i class="fas fa-play"></i> Start camera';
         btn.classList.remove('stop');
         btn.disabled = false;
         showToast('Caméra indisponible', 'Utilisez la saisie manuelle', 'error');
@@ -1499,10 +1499,10 @@ async function stopScanner() {
         await qrScanner.stop();
         isScanning = false;
         const btn = document.getElementById('startBtn');
-        btn.innerHTML = '<i class="fas fa-play"></i> Démarrer la caméra';
+        btn.innerHTML = '<i class="fas fa-play"></i> Start camera';
         btn.classList.remove('stop');
         updateScannerStatus(false);
-    } catch (err) { console.error('Erreur arrêt scanner:', err); }
+    } catch (err) { console.error('Scanner stop error:', err); }
 }
 
 function updateScannerStatus(online) {
@@ -1536,7 +1536,7 @@ function toggleManualInput() {
 function validateManualCode() {
     const input = document.getElementById('manualCodeInput');
     const code = input.value.trim();
-    if (!code) { showToast('Erreur', 'Veuillez saisir un code', 'warning'); return; }
+    if (!code) { showToast('Erreur', 'Please enter a code', 'warning'); return; }
     input.value = '';
     processTicketCode(code);
 }
@@ -1547,7 +1547,7 @@ function validateManualCode() {
 const ANALYSIS_STEPS = [
     { text: 'Analyse du ticket...', icon: 'fa-circle-notch', progress: 20 },
     { text: 'Lecture des données...', icon: 'fa-database', progress: 45 },
-    { text: 'Vérification du statut...', icon: 'fa-shield-alt', progress: 70 },
+    { text: 'Checking ticket status...', icon: 'fa-shield-alt', progress: 70 },
     { text: 'Validation finale...', icon: 'fa-check-double', progress: 95 }
 ];
 
@@ -1686,9 +1686,9 @@ async function processTicketCode(code) {
     const overlayPromise = showScanningOverlay();
     try {
         const operatorId = currentUser.piUid || currentUser.wallet;
-        if (!operatorId) throw new Error('Connectez-vous d’abord à votre compte Betix.');
+        if (!operatorId) throw new Error('Please connect to your Betix account first.');
         const cleanCode = String(code || '').trim();
-        if (!cleanCode) throw new Error('Code QR vide.');
+        if (!cleanCode) throw new Error('QR code is empty.');
 
         let query = await supabaseClient.from('tickets').select('*').eq('qr_code', cleanCode).maybeSingle();
         if (!query.data && !query.error) query = await supabaseClient.from('tickets').select('*').eq('id', cleanCode).maybeSingle();
@@ -1699,7 +1699,7 @@ async function processTicketCode(code) {
 
         if (!ticket) {
             scanStats.total++; saveScanStats(); updateStatsUI();
-            showResult('invalid', '❌ Ticket introuvable', 'Aucun ticket Betix ne correspond à ce code.', { 'Code scanné': cleanCode });
+            showResult('invalid', '❌ Ticket not found', 'No Betix ticket matches this code.', { 'Scanned code': cleanCode });
             playErrorSound(); triggerFlash('red'); vibrate([200, 100, 200]); return;
         }
         const eventResult = await supabaseClient.from('events').select('id,title,organizer_pi_uid,event_date').eq('id', ticket.event_id).maybeSingle();
@@ -1707,37 +1707,37 @@ async function processTicketCode(code) {
         const event = eventResult.data;
         if (!event || String(event.organizer_pi_uid || '') !== String(operatorId)) {
             scanStats.total++; saveScanStats(); updateStatsUI();
-            showResult('invalid', '⛔ Accès refusé', 'Ce ticket ne correspond pas à un événement organisé par votre compte.', { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A' });
+            showResult('invalid', '⛔ Access denied', 'This ticket does not belong to an event organized by your account.', { 'Event': ticket.event_title || event.title || 'N/A', 'Attendee': ticket.buyer_name || 'N/A' });
             playErrorSound(); triggerFlash('red'); return;
         }
         scanStats.total++; saveScanStats(); updateStatsUI();
         if (ticket.status === 'Used') {
-            showResult('used', '⚠️ Ticket déjà utilisé', 'Ce ticket a déjà été validé.', { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A', 'Utilisé le': ticket.used_at ? new Date(ticket.used_at).toLocaleString('fr-FR') : '—' });
+            showResult('used', '⚠️ Ticket already used', 'This ticket has already been used.', { 'Event': ticket.event_title || event.title || 'N/A', 'Attendee': ticket.buyer_name || 'N/A', 'Used at': ticket.used_at ? new Date(ticket.used_at).toLocaleString('en-US') : '—' });
             playWarningSound(); triggerFlash('red'); vibrate([100,50,100]); await renderHistory(); return;
         }
         const expired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
         if (ticket.status !== 'Valid' || ticket.refunded || expired) {
             const status = expired || ticket.status === 'Expired' ? 'expired' : 'invalid';
-            showResult(status, status === 'expired' ? '⏰ Ticket expiré' : '❌ Ticket non valide', 'Statut : ' + (ticket.status || 'inconnu'), { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A' });
+            showResult(status, status === 'expired' ? '⏰ Ticket expired' : '❌ Invalid ticket', 'Status: ' + (ticket.status || 'unknown'), { 'Event': ticket.event_title || event.title || 'N/A', 'Attendee': ticket.buyer_name || 'N/A' });
             playErrorSound(); triggerFlash('red'); return;
         }
         const now = new Date().toISOString();
         const { data: updated, error: updateError } = await supabaseClient.from('tickets').update({ status: 'Used', used_at: now, used_by: operatorId, updated_at: now }).eq('id', ticket.id).eq('status', 'Valid').select('*').maybeSingle();
         if (updateError) throw updateError;
         if (!updated) {
-            showResult('used', '⚠️ Ticket déjà utilisé', 'Un autre scan vient de valider ce ticket.', { 'Code ticket': ticket.id });
+            showResult('used', '⚠️ Ticket already used', 'Another scan has just validated this ticket.', { 'Ticket code': ticket.id });
             playWarningSound(); triggerFlash('red'); return;
         }
         scanStats.valid++; saveScanStats(); updateStatsUI();
-        await addScanToHistory({ code: ticket.id, eventId: ticket.event_id, eventTitle: ticket.event_title || event.title, buyerName: ticket.buyer_name || 'N/A', status: 'valid', message: 'Accès autorisé' });
+        await addScanToHistory({ code: ticket.id, eventId: ticket.event_id, eventTitle: ticket.event_title || event.title, buyerName: ticket.buyer_name || 'N/A', status: 'valid', message: 'Admission approved' });
         playSuccessSound(); vibrate([50,30,50,30,100]); triggerFlash('green'); launchConfetti();
-        showResult('valid', '✅ Ticket valide', 'Accès autorisé — Bonne expérience !', { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A', 'N° Ticket': ticket.id || cleanCode, 'Scanné le': new Date(now).toLocaleString('fr-FR') });
+        showResult('valid', '✅ Valid ticket', 'Admission approved — Enjoy the event!', { 'Event': ticket.event_title || event.title || 'N/A', 'Attendee': ticket.buyer_name || 'N/A', 'N° Ticket': ticket.id || cleanCode, 'Scanned at': new Date(now).toLocaleString('en-US') });
     } catch (err) {
         console.error('Erreur traitement:', err);
         await overlayPromise; hideScanningOverlay();
         scanStats.total++; saveScanStats(); updateStatsUI();
         playErrorSound(); vibrate([200,100,200]); triggerFlash('red');
-        showResult('invalid', '❌ Erreur de vérification', err.message || 'Impossible de vérifier le ticket', { 'Code scanné': String(code || '') });
+        showResult('invalid', '❌ Verification error', err.message || 'Unable to verify ticket', { 'Scanned code': String(code || '') });
     }
 }
 
@@ -1755,19 +1755,19 @@ function showTicketVerification(ticket) {
     banner.className = 'result-banner';
     icon.innerHTML = '<i class="fas fa-qrcode"></i>';
     title.textContent = 'Ticket détecté';
-    subtitle.textContent = 'Vérification en cours…';
+    subtitle.textContent = 'Verification in progress…';
 
     statusEl.className = 'ticket-verification-status show';
     statusEl.innerHTML =
         '<span class="verification-spinner"></span>' +
-        '<span>Vérification du ticket…</span>' +
+        '<span>Verifying ticket…</span>' +
         '<span class="verification-buyer">' +
-        escapeHtml(ticket.buyer_name || 'Acheteur') +
+        escapeHtml(ticket.buyer_name || 'Attendee') +
         '</span>';
 
     grid.innerHTML =
-        '<div class="result-info-row"><span class="label">Acheteur</span><span class="value">' + escapeHtml(ticket.buyer_name || 'N/A') + '</span></div>' +
-        '<div class="result-info-row"><span class="label">Événement</span><span class="value">' + escapeHtml(ticket.event_title || 'N/A') + '</span></div>';
+        '<div class="result-info-row"><span class="label">Attendee</span><span class="value">' + escapeHtml(ticket.buyer_name || 'N/A') + '</span></div>' +
+        '<div class="result-info-row"><span class="label">Event</span><span class="value">' + escapeHtml(ticket.event_title || 'N/A') + '</span></div>';
 
     card.classList.add('show');
 }
@@ -1778,8 +1778,8 @@ function finishTicketVerification(success, message) {
 
     statusEl.className = 'ticket-verification-status show';
     statusEl.innerHTML = success
-        ? '<i class="fas fa-check-circle verification-check"></i><span>' + escapeHtml(message || 'Ticket vérifié') + '</span>'
-        : '<i class="fas fa-times-circle verification-error"></i><span>' + escapeHtml(message || 'Vérification échouée') + '</span>';
+        ? '<i class="fas fa-check-circle verification-check"></i><span>' + escapeHtml(message || 'Ticket verified') + '</span>'
+        : '<i class="fas fa-times-circle verification-error"></i><span>' + escapeHtml(message || 'Verification failed') + '</span>';
 }
 
 async function handleTicketData(ticket) {
@@ -1798,16 +1798,16 @@ async function handleTicketData(ticket) {
             buyerPhone: ticket.buyer_phone || '',
             ticketType: ticket.ticket_type || 'standard',
             price: ticket.price || 0,
-            status: 'used', message: 'Déjà utilisé'
+            status: 'used', message: 'Already used'
         });
         playWarningSound();
         vibrate([100, 50, 100, 50, 100]);
         triggerFlash('red');
-        showResult('used', '⚠️ Ticket déjà utilisé', 'Ce ticket a déjà été scanné', {
-            'Événement': ticket.event_title || 'N/A',
-            'Acheteur': ticket.buyer_name || 'N/A',
+        showResult('used', '⚠️ Ticket already used', 'Ce ticket a déjà été scanné', {
+            'Event': ticket.event_title || 'N/A',
+            'Attendee': ticket.buyer_name || 'N/A',
             'Type': (ticket.ticket_type || 'standard').toUpperCase(),
-            'Utilisé le': ticket.used_at ? new Date(ticket.used_at).toLocaleString('fr-FR') : 'Inconnu'
+            'Used at': ticket.used_at ? new Date(ticket.used_at).toLocaleString('en-US') : 'Inconnu'
         });
         return;
     }
@@ -1825,10 +1825,10 @@ async function handleTicketData(ticket) {
         playExpiredSound();
         vibrate([150, 80, 150]);
         triggerFlash('red');
-        showResult('expired', '⏰ Ticket expiré', 'Ce ticket a dépassé sa date de validité', {
-            'Événement': ticket.event_title || 'N/A',
-            'Acheteur': ticket.buyer_name || 'N/A',
-            'Date expiration': ticket.expiration_date ? new Date(ticket.expiration_date).toLocaleString('fr-FR') : 'N/A'
+        showResult('expired', '⏰ Ticket expired', 'Ce ticket a dépassé sa date de validité', {
+            'Event': ticket.event_title || 'N/A',
+            'Attendee': ticket.buyer_name || 'N/A',
+            'Date expiration': ticket.expiration_date ? new Date(ticket.expiration_date).toLocaleString('en-US') : 'N/A'
         });
         return;
     }
@@ -1847,8 +1847,8 @@ async function handleTicketData(ticket) {
         vibrate([100, 50, 100]);
         triggerFlash('red');
         showResult('refunded', '↩️ Ticket remboursé', 'Ce ticket a été remboursé', {
-            'Événement': ticket.event_title || 'N/A',
-            'Acheteur': ticket.buyer_name || 'N/A',
+            'Event': ticket.event_title || 'N/A',
+            'Attendee': ticket.buyer_name || 'N/A',
             'Montant': (parseFloat(ticket.price) || 0).toFixed(6) + ' Pi'
         });
         return;
@@ -1874,14 +1874,14 @@ async function handleTicketData(ticket) {
                 buyerName: ticket.buyer_name || 'N/A',
                 ticketType: ticket.ticket_type || 'standard',
                 price: ticket.price || 0,
-                status: 'expired', message: 'Événement terminé'
+                status: 'expired', message: 'Event terminé'
             });
             playExpiredSound();
             vibrate([150, 80, 150]);
             triggerFlash('red');
-            showResult('expired', '⏰ Événement terminé', 'La date est dépassée', {
-                'Événement': ticket.event_title || 'N/A',
-                'Date': new Date(eventDate).toLocaleString('fr-FR')
+            showResult('expired', '⏰ Event terminé', 'La date est dépassée', {
+                'Event': ticket.event_title || 'N/A',
+                'Date': new Date(eventDate).toLocaleString('en-US')
             });
             return;
         }
@@ -1898,7 +1898,7 @@ async function markTicketAsUsed(ticket) {
 // AFFICHAGE RÉSULTAT
 // ============================================================
 function showResult(type, title, subtitle, info) {
-    finishTicketVerification(type === 'valid', type === 'valid' ? 'Ticket vérifié' : 'Vérification terminée');
+    finishTicketVerification(type === 'valid', type === 'valid' ? 'Ticket verified' : 'Verification complete');
     const card = document.getElementById('resultCard');
     const banner = document.getElementById('resultBanner');
     const icon = document.getElementById('resultIcon');
