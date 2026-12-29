@@ -141,6 +141,10 @@
             <div class="betix-scan-manual"><label for="manualTicketCode">Or enter the ticket code</label><div><input id="manualTicketCode" type="text" autocomplete="off" placeholder="Ticket ID or QR code"><button type="button" class="btn-primary" onclick="validateScannedTicket(document.getElementById('manualTicketCode').value)">Verify</button></div></div>
             <div id="ticketScanResult" class="betix-scan-result" hidden></div>
         </div>
+        <section class="betix-checkin-history" aria-live="polite">
+            <div class="betix-checkin-history-heading"><h3 data-betix-scan-i18n="scanHistoryTitle">Verified attendees</h3><button type="button" onclick="renderOrganizerScanHistory()" aria-label="Refresh check-in history"><i class="fas fa-rotate"></i></button></div>
+            <div id="organizerScanHistoryList"><p class="betix-checkin-empty" data-betix-scan-i18n="scanHistoryLoading">Loading check-in history…</p></div>
+        </section>
         <button class="btn-back" type="button" onclick="showPage('myevents')">Back to My Events</button>
     </div>
 </div>
