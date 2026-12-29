@@ -1525,6 +1525,21 @@
             </button>
         </div>
     </div>
+
+    <section class="betix-scan-history-panel" aria-labelledby="betixScanHistoryTitle">
+        <div class="betix-scan-history-heading">
+            <div>
+                <h3 id="betixScanHistoryTitle"><i class="fas fa-history"></i> Scan History</h3>
+                <p>Recently checked-in attendees</p>
+            </div>
+            <button type="button" class="betix-scan-history-refresh" onclick="renderOrganizerScanHistory()" aria-label="Refresh scan history">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        <div id="organizerScanHistoryList" class="betix-scan-history-list">
+            <p class="betix-checkin-empty">Loading scan history…</p>
+        </div>
+    </section>
 </main>
 
 <!-- MODAL HISTORIQUE -->
