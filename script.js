@@ -1063,6 +1063,32 @@ Object.keys(betixNavigationTranslations).forEach(lang => {
 
 Object.keys(betixPurchaseTranslations).forEach(lang => { betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, betixPurchaseTranslations[lang]); });
 
+// Canonical translation for the final event category: Formation.
+// Keep this category distinct from the existing Training category in every locale.
+const betixFormationCategoryTranslations = {
+  en: 'Education',
+  fr: 'Formation',
+  es: 'Formación',
+  pt: 'Formação',
+  de: 'Weiterbildung',
+  it: 'Formazione',
+  id: 'Pendidikan',
+  zh: '教育课程',
+  ja: '教育講座',
+  ko: '교육 과정',
+  ru: 'Образовательная программа',
+  ar: 'برنامج تعليمي',
+  hi: 'शिक्षा कार्यक्रम'
+};
+Object.keys(betixFormationCategoryTranslations).forEach(lang => {
+  betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, {
+    formation: betixFormationCategoryTranslations[lang]
+  });
+  if (typeof translations !== 'undefined' && translations[lang]) {
+    translations[lang].formation = betixFormationCategoryTranslations[lang];
+  }
+});
+
 function t(key) {
     const lang = currentLang || 'en';
     if (betixExtraTranslations[lang] && betixExtraTranslations[lang][key] !== undefined) return betixExtraTranslations[lang][key];
@@ -5030,7 +5056,7 @@ async function validateScannedTicket(rawCode) {
         if (query.error) throw query.error;
         const ticket = query.data;
         if (!ticket) { setTicketScanStatus(t('scanNotFound'), 'error'); showTicketScanResult(t('scanNotFound'), code, 'error'); return; }
-        const eventResult = await supabaseClient.from('events').select('id,title,organizer_pi_uid,event_date,status').eq('id', ticket.event_id).maybeSingle();
+        const eventResult = await supabaseClient.from('events').select('id,title,organizer_pi_uid,event_date').eq('id', ticket.event_id).maybeSingle();
         if (eventResult.error) throw eventResult.error;
         const event = eventResult.data;
         const operatorId = currentUser.piUid || currentUser.wallet;
@@ -5046,7 +5072,7 @@ async function validateScannedTicket(rawCode) {
             return;
         }
         const ticketExpired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
-        if (ticket.status !== 'Valid' || ticket.refunded || event.status === 'cancelled' || ticketExpired) {
+        if (ticket.status !== 'Valid' || ticket.refunded || ticketExpired) {
             const msg = ticket.status === 'Expired' ? t('scanExpired') : t('scanInvalid');
             setTicketScanStatus(msg, 'error'); showTicketScanResult(msg, 'Status: ' + (ticket.status || 'unknown'), 'error');
             await logTicketScan(ticket, 'rejected');
