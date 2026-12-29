@@ -1742,6 +1742,16 @@ async function saveTicketToSupabase(ticketData) {
             ticket_number: ticketData.ticketNumber || null,
             updated_at: new Date().toISOString()
         };
+        // A stale browser copy must never change a checked-in ticket back to Valid.
+        const existingResult = await supabaseClient.from('tickets').select('status,used_at,used_by').eq('id', ticketData.id).maybeSingle();
+        if (!existingResult.error && existingResult.data && existingResult.data.status === 'Used') {
+            dbTicket.status = 'Used';
+            dbTicket.used_at = existingResult.data.used_at || ticketData.usedAt || new Date().toISOString();
+            dbTicket.used_by = existingResult.data.used_by || ticketData.usedBy || null;
+        } else {
+            dbTicket.used_at = ticketData.usedAt || null;
+            dbTicket.used_by = ticketData.usedBy || null;
+        }
         const { error } = await supabaseClient.from('tickets').upsert(dbTicket, { onConflict: 'id', ignoreDuplicates: false });
         if (error) {
             console.error('Supabase error saving ticket:', error);
@@ -1759,10 +1769,13 @@ async function saveTicketToSupabase(ticketData) {
 // ============================================================
 // CHARGEMENT DES TICKETS DEPUIS SUPABASE
 // ============================================================
-async function loadTicketsFromSupabase(piUid) {
+async function loadTicketsFromSupabase(piUid, forceRefresh = false) {
     if (!piUid) return [];
     const cacheKey = 'betix_cached_tickets_' + piUid;
-    const cached = getCachedData(cacheKey, CACHE_DURATION_TICKETS);
+    // A ticket may have been checked in by an organizer on another device.
+    // Never use a stale cache when opening My Tickets or Ticket History.
+    if (forceRefresh) localStorage.removeItem(cacheKey);
+    const cached = forceRefresh ? null : getCachedData(cacheKey, CACHE_DURATION_TICKETS);
     if (cached) { console.log('📦 Using cached tickets for user', piUid); return cached; }
     try {
         const { data, error } = await supabaseClient.from('tickets').select('*').eq('buyer_pi_uid', piUid).order('purchase_date', { ascending: false });
@@ -1777,7 +1790,7 @@ async function loadTicketsFromSupabase(piUid) {
             qrCode: t.qr_code, status: t.status || 'Valid', refunded: Boolean(t.refunded),
             durationValue: t.duration_value || null, durationUnit: t.duration_unit || null,
             organizerName: t.organizer_name || '', organizerPiUid: t.organizer_pi_uid || '', pays: t.pays || 'France',
-            ticketNumber: t.ticket_number
+            ticketNumber: t.ticket_number, usedAt: t.used_at || null, usedBy: t.used_by || null
         }));
         setCachedData(cacheKey, mapped);
         return mapped;
@@ -2351,8 +2364,8 @@ function renderHistory() {
     uniqueHistory.forEach(ticket => {
         const isUsed = ticket.status === 'Used' || usedTickets.indexOf(ticket.id) !== -1;
         const badgeHtml = isUsed
-            ? '<span class="badge-status badge-used">🟢 UTILISÉ</span>'
-            : '<span class="badge-status badge-expired">🔴 EXPIRÉ</span>';
+            ? '<span class="badge-status badge-used">🟢 USED</span>'
+            : '<span class="badge-status badge-expired">🔴 EXPIRED</span>';
         html += '<div class="ticket-list-item">' + generateTicketHTML(ticket) +
             '<div class="ticket-actions-wrapper">' +
                 badgeHtml +
@@ -5082,11 +5095,16 @@ async function renderOrganizerScanHistory() {
     if (!container) return;
     const heading = document.querySelector('.betix-checkin-history-heading h3');
     if (heading) heading.textContent = scanEnglish('scanHistoryTitle');
-    const operatorId = currentUser.piUid || currentUser.wallet;
-    if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(t('pleaseConnect')) + '</p>'; return; }
+    let operatorId = '';
     container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryLoading')) + '</p>';
     try {
-        // Reuse the existing tickets table and its used_by / used_at fields; no new table or migration required.
+        // Use Pi's verified UID, not the username stored in the local profile.
+        if (window.Pi && typeof window.Pi.authenticate === 'function') {
+            const auth = await window.Pi.authenticate(['username'], function() {});
+            operatorId = String(auth?.user?.uid || auth?.user?.user_id || '');
+        }
+        if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">Open Betix in Pi Browser and sign in.</p>'; return; }
+        // Existing tickets.used_by / used_at fields are the authoritative scan history.
         const { data, error } = await supabaseClient.from('tickets').select('id,event_id,event_title,buyer_name,buyer_pi_uid,qr_code,used_at,used_by,status').eq('used_by', operatorId).eq('status', 'Used').order('used_at', { ascending: false }).limit(100);
         if (error) throw error;
         if (!data || !data.length) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryEmpty')) + '</p>'; return; }
@@ -5106,71 +5124,59 @@ async function validateScannedTicket(rawCode) {
     ticketScanBusy = true;
     setTicketScanStatus(scanEnglish('scanVerifying'));
     try {
-        let query = await supabaseClient.from('tickets').select('*').eq('qr_code', code).maybeSingle();
-        if (!query.data && !query.error) query = await supabaseClient.from('tickets').select('*').eq('id', code).maybeSingle();
-        if (query.error) throw query.error;
-        const ticket = query.data;
-        if (!ticket) { setTicketScanStatus(scanEnglish('scanNotFound'), 'error'); showTicketScanResult(scanEnglish('scanNotFound'), code, 'error'); return; }
-        const eventResult = await supabaseClient.from('events').select('id,title,organizer_pi_uid,event_date').eq('id', ticket.event_id).maybeSingle();
-        if (eventResult.error) throw eventResult.error;
-        const event = eventResult.data;
-        const operatorId = currentUser.piUid || currentUser.wallet;
-        if (!event || String(event.organizer_pi_uid || '') !== String(operatorId)) {
-            setTicketScanStatus(scanEnglish('scanUnauthorized'), 'error');
-            showTicketScanResult('Access denied', scanEnglish('scanUnauthorized'), 'error');
+        if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
+            throw new Error('Open Betix in Pi Browser and sign in to verify your identity.');
+        }
+        // Obtain a fresh Pi access token for every validation. Never trust a UID
+        // copied from localStorage or a browser profile.
+        const auth = await window.Pi.authenticate(['username'], function() {});
+        if (!auth || !auth.accessToken) throw new Error('Pi authentication required. Please reconnect.');
+        const response = await fetch('https://api.betix-app.com/api/tickets/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
+            body: JSON.stringify({ qrCode: code })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 409 || result.code === 'TICKET_ALREADY_USED') {
+            setTicketScanStatus('Ticket already used', 'error');
+            showTicketScanResult('Ticket already used', 'Admission denied. This ticket has already been checked in.', 'error');
+            await renderOrganizerScanHistory();
             return;
         }
-        if (ticket.status === 'Used') {
-            setTicketScanStatus(scanEnglish('scanDuplicate'), 'error');
-            showTicketScanResult(scanEnglish('scanDuplicate'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.used_at ? new Date(ticket.used_at).toLocaleString() : 'Previously checked in'), 'error');
-            // Un doublon est refusé, mais ne crée pas une nouvelle entrée d'historique.
+        if (!response.ok || !result.success) {
+            const message = result.message || 'Ticket verification failed.';
+            setTicketScanStatus(message, 'error');
+            showTicketScanResult('Verification failed', message, 'error');
             return;
         }
-        const ticketExpired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
-        if (ticket.status !== 'Valid' || ticket.refunded || ticketExpired) {
-            const msg = ticket.status === 'Expired' ? scanEnglish('scanExpired') : scanEnglish('scanInvalid');
-            setTicketScanStatus(msg, 'error'); showTicketScanResult(msg, 'Status: ' + (ticket.status || 'unknown'), 'error');
-            return;
-        }
-        const now = new Date().toISOString();
-        // Compare-and-set: only one scanner can change Valid to Used.
-        const { data: updated, error: updateError } = await supabaseClient.from('tickets').update({ status: 'Used', used_at: now, used_by: operatorId, updated_at: now }).eq('id', ticket.id).eq('status', 'Valid').select('*').maybeSingle();
-        if (updateError) throw updateError;
-        if (!updated) {
-            setTicketScanStatus(scanEnglish('scanDuplicate'), 'error');
-            showTicketScanResult(scanEnglish('scanDuplicate'), 'This ticket has already been checked in by another scan.', 'error');
-            return;
-        }
-        const localTicket = tickets.find(item => String(item.id) === String(ticket.id));
+        const usedTicket = result.ticket || {};
+        const now = usedTicket.used_at || new Date().toISOString();
+        const operatorId = String(result.organizerPiUid || auth.user?.uid || '');
+        const localTicket = tickets.find(item => String(item.id) === String(usedTicket.id));
         if (localTicket) {
-            // Move the ticket immediately from My Tickets to Ticket History.
-            localTicket.status = 'Used';
-            localTicket.usedAt = now;
-            if (!usedTickets.some(id => String(id) === String(ticket.id))) usedTickets.push(ticket.id);
-            saveTickets();
+            localTicket.status = 'Used'; localTicket.usedAt = now; localTicket.usedBy = operatorId;
+            if (!usedTickets.some(id => String(id) === String(usedTicket.id))) usedTickets.push(usedTicket.id);
+            localStorage.setItem('betix_tickets', JSON.stringify(tickets));
             saveUsedTickets();
         }
-        // Always invalidate the actual buyer's cache. The buyer's app will fetch the
-        // authoritative Used status from Supabase the next time My Tickets/History opens.
-        if (ticket.buyer_pi_uid) clearCache('betix_cached_tickets_' + ticket.buyer_pi_uid);
+        // Force a fresh read for the signed-in buyer; never upsert stale local data.
+        const buyerId = usedTicket.buyer_pi_uid;
+        if (buyerId) clearCache('betix_cached_tickets_' + buyerId);
         const signedInId = currentUser.piUid || currentUser.wallet;
-        if (signedInId && String(ticket.buyer_pi_uid || '') === String(signedInId)) {
-            const freshBuyerTickets = await loadTicketsFromSupabase(signedInId);
-            tickets = freshBuyerTickets;
+        if (signedInId && buyerId && String(buyerId) === String(signedInId)) {
+            tickets = await loadTicketsFromSupabase(signedInId, true);
             localStorage.setItem('betix_tickets', JSON.stringify(tickets));
         }
         renderTickets(); renderHistory(); updateProfilePage();
-        await logTicketScan(updated, 'valid');
         await renderOrganizerScanHistory();
-        setTicketScanStatus(scanEnglish('scanValid'), 'success');
-        showTicketScanResult(scanEnglish('scanSuccessTitle'), (ticket.event_title || event.title || 'Event') + ' · ' + (ticket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString(), 'success');
+        setTicketScanStatus('Ticket successfully verified', 'success');
+        showTicketScanResult('Ticket successfully verified', (usedTicket.event_title || 'Event') + ' · ' + (usedTicket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString('en-US'), 'success');
     } catch (error) {
         console.error('Ticket validation failed:', error);
-        setTicketScanStatus(error.message || scanEnglish('scanInvalid'), 'error');
-        showTicketScanResult('Verification error', error.message || 'Could not verify ticket.', 'error');
-    } finally {
-        ticketScanBusy = false;
-    }
+        const message = error.message || 'Could not verify ticket.';
+        setTicketScanStatus(message, 'error');
+        showTicketScanResult('Verification error', message, 'error');
+    } finally { ticketScanBusy = false; }
 }
 async function logTicketScan(ticket, result) {
     try {
@@ -5204,7 +5210,7 @@ function showPage(pageName) {
         const buyerId = currentUser.piUid || currentUser.wallet;
         if (buyerId) {
             clearCache('betix_cached_tickets_' + buyerId);
-            loadTicketsFromSupabase(buyerId).then(data => {
+            loadTicketsFromSupabase(buyerId, true).then(data => {
                 // Supabase is the source of truth: Used tickets must never remain in My Tickets.
                 tickets = (data || []).map(ticket => ({...ticket, status: ticket.status || 'Valid'}));
                 localStorage.setItem('betix_tickets', JSON.stringify(tickets));
