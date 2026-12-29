@@ -7705,3 +7705,63 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
 @keyframes betixCheckPop{0%{transform:scale(.25) rotate(-25deg);opacity:0}65%{transform:scale(1.14) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 @keyframes betixVerdictIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.betix-scan-result.betix-scan-approved,.betix-scan-result.betix-scan-duplicate{align-items:flex-start;gap:14px}.betix-scan-verdict-icon{width:62px;height:62px;min-width:62px;font-size:1.9rem}.betix-scan-result-copy h3{font-size:1.05rem}.betix-checkin-history{padding:13px}.betix-checkin-row{gap:9px;padding:10px}.betix-checkin-used{font-size:.58rem;padding:5px 6px}}
+
+
+/* Betix scanner — visible organizer scan history */
+#scanPage .betix-scan-history-panel {
+    margin: 18px 0 28px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 5px 22px rgba(11,31,92,.06);
+}
+#scanPage .betix-scan-history-heading {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:14px;
+}
+#scanPage .betix-scan-history-heading h3 {
+    color:#0B1F5C; font-size:1rem; font-weight:700;
+    display:flex; align-items:center; gap:9px;
+}
+#scanPage .betix-scan-history-heading h3 i { color:#F5B400; }
+#scanPage .betix-scan-history-heading p {
+    color:#6b7280; font-size:.76rem; margin-top:3px;
+}
+#scanPage .betix-scan-history-refresh {
+    flex-shrink:0; border:0; border-radius:22px; padding:9px 13px;
+    background:#0B1F5C; color:#fff; font:600 .75rem inherit;
+    cursor:pointer; display:flex; align-items:center; gap:7px;
+}
+#scanPage .betix-scan-history-list { display:grid; gap:9px; }
+#scanPage .betix-checkin-row {
+    display:flex; align-items:center; gap:11px; padding:12px;
+    border:1px solid #edf0f4; border-radius:12px; background:#fff;
+}
+#scanPage .betix-checkin-row-icon {
+    flex:0 0 34px; width:34px; height:34px; border-radius:50%;
+    display:grid; place-items:center; background:#dcfce7; color:#15803d;
+}
+#scanPage .betix-checkin-row-main {
+    min-width:0; flex:1; display:flex; flex-direction:column; gap:2px;
+}
+#scanPage .betix-checkin-row-main strong {
+    color:#172554; font-size:.82rem; overflow-wrap:anywhere;
+}
+#scanPage .betix-checkin-row-main span {
+    color:#374151; font-size:.76rem; overflow-wrap:anywhere;
+}
+#scanPage .betix-checkin-row-main small { color:#8992a3; font-size:.68rem; }
+#scanPage .betix-checkin-used {
+    flex-shrink:0; padding:5px 9px; border-radius:20px;
+    background:#fef3c7; color:#92400e; font-size:.62rem; font-weight:800;
+}
+#scanPage .betix-checkin-empty {
+    padding:22px 14px; text-align:center; color:#6b7280;
+    background:#f8fafc; border-radius:12px; font-size:.8rem;
+}
+@media(max-width:480px) {
+    #scanPage .betix-scan-history-panel { padding:14px; margin-top:14px; }
+    #scanPage .betix-scan-history-heading h3 { font-size:.9rem; }
+    #scanPage .betix-scan-history-refresh { padding:8px 10px; font-size:.68rem; }
+}
