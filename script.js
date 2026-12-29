@@ -1086,19 +1086,19 @@ Object.keys(betixScanUiTranslations).forEach(lang => {
 // Canonical translation for the final event category: Formation.
 // Keep this category distinct from the existing Training category in every locale.
 const betixFormationCategoryTranslations = {
-  en: 'Education',
+  en: 'Training Course',
   fr: 'Formation',
   es: 'Formación',
   pt: 'Formação',
   de: 'Weiterbildung',
   it: 'Formazione',
-  id: 'Pendidikan',
-  zh: '教育课程',
-  ja: '教育講座',
+  id: 'Pelatihan',
+  zh: '培训课程',
+  ja: '研修コース',
   ko: '교육 과정',
-  ru: 'Образовательная программа',
-  ar: 'برنامج تعليمي',
-  hi: 'शिक्षा कार्यक्रम'
+  ru: 'Учебный курс',
+  ar: 'دورة تدريبية',
+  hi: 'प्रशिक्षण पाठ्यक्रम'
 };
 Object.keys(betixFormationCategoryTranslations).forEach(lang => {
   betixExtraTranslations[lang] = Object.assign({}, betixExtraTranslations[lang] || {}, {
@@ -5041,16 +5041,49 @@ async function startTicketScanner() {
     if (!currentUser.piUid && !currentUser.wallet) { showToast('Betix', t('pleaseConnect'), 'warning'); return; }
     if (typeof Html5Qrcode === 'undefined') { setTicketScanStatus(t('scanCameraError'), 'error'); return; }
     try {
-        if (!betixQrScanner) betixQrScanner = new Html5Qrcode('ticketQrReader');
+        // QR-only decoding and native BarcodeDetector (when supported) reduce decoding overhead.
+        if (!betixQrScanner) {
+            const qrFormats = (typeof Html5QrcodeSupportedFormats !== 'undefined')
+                ? [Html5QrcodeSupportedFormats.QR_CODE] : undefined;
+            betixQrScanner = new Html5Qrcode('ticketQrReader', {
+                verbose: false,
+                ...(qrFormats ? { formatsToSupport: qrFormats } : {}),
+                experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+            });
+        }
         const startBtn = document.getElementById('startTicketScannerBtn');
         const stopBtn = document.getElementById('stopTicketScannerBtn');
         if (startBtn) startBtn.disabled = true;
         setTicketScanStatus(t('scanStarting'));
-        await betixQrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 }, async decodedText => {
-            if (ticketScanBusy) return;
-            await stopTicketScanner();
-            await validateScannedTicket(decodedText);
-        }, () => {});
+
+        // Responsive scan target: larger than before and easier to align on mobile screens.
+        const scanBox = (viewfinderWidth, viewfinderHeight) => {
+            const side = Math.max(220, Math.min(420, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.82)));
+            return { width: side, height: side };
+        };
+        const scanConfig = {
+            fps: 20,
+            qrbox: scanBox,
+            aspectRatio: 1.0,
+            disableFlip: false,
+            videoConstraints: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 }
+            }
+        };
+
+        await betixQrScanner.start(
+            { facingMode: 'environment' },
+            scanConfig,
+            async decodedText => {
+                if (ticketScanBusy) return;
+                // Stop the camera before server validation to avoid reading the same QR repeatedly.
+                await stopTicketScanner();
+                await validateScannedTicket(decodedText);
+            },
+            () => {}
+        );
         if (stopBtn) stopBtn.disabled = false;
         setTicketScanStatus(t('scanReady'));
     } catch (error) {
