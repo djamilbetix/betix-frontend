@@ -130,23 +130,9 @@
     </div>
 </div>
 
-<!-- TICKET SCANNER PAGE -->
+<!-- TICKET SCANNER PAGE: independent scanner interface -->
 <div id="scanPage" class="hidden-page">
-    <div class="page-content betix-scan-page">
-        <div class="betix-scan-heading"><div><h2><i class="fas fa-qrcode"></i> Scan Ticket</h2><p>Scan a participant QR code to validate admission.</p></div><span class="betix-scan-secure"><i class="fas fa-shield-alt"></i> Secure check-in</span></div>
-        <div class="betix-scan-card">
-            <div id="ticketQrReader" class="betix-qr-reader"></div>
-            <div id="ticketScanStatus" class="betix-scan-status" role="status" aria-live="polite">Start the camera and scan the QR code on the ticket.</div>
-            <div class="betix-scan-actions"><button type="button" class="btn-primary" id="startTicketScannerBtn" onclick="startTicketScanner()"><i class="fas fa-camera"></i> Start camera</button><button type="button" class="btn-secondary" id="stopTicketScannerBtn" onclick="stopTicketScanner()" disabled><i class="fas fa-stop"></i> Stop camera</button></div>
-            <div class="betix-scan-manual"><label for="manualTicketCode">Or enter the ticket code</label><div><input id="manualTicketCode" type="text" autocomplete="off" placeholder="Ticket ID or QR code"><button type="button" class="btn-primary" onclick="validateScannedTicket(document.getElementById('manualTicketCode').value)">Verify</button></div></div>
-            <div id="ticketScanResult" class="betix-scan-result" hidden></div>
-        </div>
-        <section class="betix-checkin-history" aria-live="polite">
-            <div class="betix-checkin-history-heading"><h3 data-betix-scan-i18n="scanHistoryTitle">Verified attendees</h3><button type="button" onclick="renderOrganizerScanHistory()" aria-label="Refresh check-in history"><i class="fas fa-rotate"></i></button></div>
-            <div id="organizerScanHistoryList"><p class="betix-checkin-empty" data-betix-scan-i18n="scanHistoryLoading">Loading check-in history…</p></div>
-        </section>
-        <button class="btn-back" type="button" onclick="showPage('myevents')">Back to My Events</button>
-    </div>
+    <iframe id="betixStandaloneScanner" src="scanner.html" title="Betix Ticket Scanner" style="display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:#f5f7fa;border-radius:18px;overflow:hidden;"></iframe>
 </div>
 
 <!-- NOTIFICATIONS PAGE -->
