@@ -5202,7 +5202,22 @@ function showPage(pageName) {
         else { backBtn.classList.remove('hidden'); backBtn.style.display = 'flex'; }
     }
     if (pageName === 'following') loadFollowingEvents();
-    if (pageName === 'scan') { stopTicketScanner(); const scanFrame = document.getElementById('betixStandaloneScanner'); if (scanFrame && !scanFrame.dataset.scannerLoaded) { console.warn('Scanner content is not initialized.'); } }
+    if (pageName === 'scan') {
+        // The scanner is embedded directly in index.html (not an iframe or a separate route).
+        // Do not call stopTicketScanner here: that belongs to the older scanner implementation
+        // and was hiding/stopping the scanner when the Scan Ticket menu was opened.
+        const scanPage = document.getElementById('scanPage');
+        if (scanPage) {
+            scanPage.classList.remove('hidden-page');
+            scanPage.style.display = 'block';
+            scanPage.style.visibility = 'visible';
+            scanPage.style.opacity = '1';
+            scanPage.setAttribute('aria-hidden', 'false');
+        }
+        if (typeof window.initBetixEmbeddedScanner === 'function') {
+            window.initBetixEmbeddedScanner();
+        }
+    }
     if (pageName === 'tickets' || pageName === 'history') {
         if (pageName === 'tickets' && !document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2);
         if (pageName === 'history' && !document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2);
