@@ -7692,3 +7692,16 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
   z-index: 2147483647 !important;
 }
 .chat-widget.open { display: flex !important; }
+
+/* Betix QR check-in verdict and organizer history */
+.betix-scan-result.betix-scan-approved,.betix-scan-result.betix-scan-duplicate{display:flex;align-items:center;gap:16px;padding:20px 18px;animation:betixVerdictIn .42s cubic-bezier(.2,.8,.2,1) both}
+.betix-scan-verdict-icon{width:76px;height:76px;min-width:76px;border-radius:50%;display:grid;place-items:center;background:#16a34a;color:#fff;font-size:2.35rem;box-shadow:0 0 0 9px rgba(22,163,74,.13);animation:betixCheckPop .55s cubic-bezier(.2,.9,.2,1.25) both}
+.betix-scan-verdict-icon.duplicate{background:#dc2626;box-shadow:0 0 0 9px rgba(220,38,38,.12);font-size:2rem}
+.betix-scan-result-copy{min-width:0;flex:1}.betix-scan-result-copy h3{font-size:1.25rem;margin:0 0 7px}.betix-scan-result-copy p{overflow-wrap:anywhere}
+.betix-checkin-history{margin:22px 0 18px;padding:18px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.betix-checkin-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.betix-checkin-history-heading h3{margin:0;color:#0b1f5c;font-size:1.08rem}.betix-checkin-history-heading button{border:0;background:#eff4ff;color:#0b1f5c;border-radius:10px;padding:9px 12px;cursor:pointer}
+.betix-checkin-empty{padding:16px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px;margin:0}.betix-checkin-empty.error{color:#b91c1c;background:#fef2f2}
+.betix-checkin-history-list{display:grid;gap:9px}.betix-checkin-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e5eaf1;border-radius:13px;background:#fbfdff}.betix-checkin-row-icon{width:36px;height:36px;min-width:36px;border-radius:50%;display:grid;place-items:center;background:#dcfce7;color:#15803d}.betix-checkin-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.betix-checkin-row-main strong{color:#172554;font-size:.92rem}.betix-checkin-row-main span{color:#475569;font-size:.84rem}.betix-checkin-row-main small{color:#64748b;font-size:.74rem}.betix-checkin-used{font-size:.65rem;font-weight:800;letter-spacing:.04em;color:#15803d;background:#dcfce7;border-radius:20px;padding:6px 8px;white-space:nowrap}
+@keyframes betixCheckPop{0%{transform:scale(.25) rotate(-25deg);opacity:0}65%{transform:scale(1.14) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes betixVerdictIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.betix-scan-result.betix-scan-approved,.betix-scan-result.betix-scan-duplicate{align-items:flex-start;gap:14px}.betix-scan-verdict-icon{width:62px;height:62px;min-width:62px;font-size:1.9rem}.betix-scan-result-copy h3{font-size:1.05rem}.betix-checkin-history{padding:13px}.betix-checkin-row{gap:9px;padding:10px}.betix-checkin-used{font-size:.58rem;padding:5px 6px}}
