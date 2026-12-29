@@ -1077,14 +1077,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
             const remoteHistory = await loadScanHistoryFromSupabase();
             if (remoteHistory.length > 0) {
-                const merged = [...remoteHistory];
-                const localOnly = scanHistory.filter(local => {
-                    return !remoteHistory.some(r =>
-                        (r.code === local.code &&
-                         Math.abs(new Date(r.timestamp) - new Date(local.timestamp)) < 60000)
-                    );
+                const byTicket = new Map();
+                [...scanHistory, ...remoteHistory].forEach(item => {
+                    if (item.status === 'valid' && item.code && !byTicket.has(String(item.code))) {
+                        byTicket.set(String(item.code), item);
+                    }
                 });
-                scanHistory = [...localOnly, ...merged].sort((a, b) =>
+                scanHistory = [...byTicket.values()].sort((a, b) =>
                     new Date(b.timestamp) - new Date(a.timestamp)
                 );
                 if (scanHistory.length > 500) scanHistory = scanHistory.slice(0, 500);
@@ -1146,6 +1145,15 @@ function loadScanHistory() {
         const saved = localStorage.getItem('betix_scan_history');
         scanHistory = saved ? JSON.parse(saved) : [];
         if (!Array.isArray(scanHistory)) scanHistory = [];
+        // Un historique représente une validation réussie, pas chaque tentative de scan.
+        const seenTicketCodes = new Set();
+        scanHistory = scanHistory.filter(item => {
+            const code = String(item?.code || '').trim();
+            if (!code || item.status !== 'valid' || seenTicketCodes.has(code)) return false;
+            seenTicketCodes.add(code);
+            return true;
+        });
+        saveScanHistory();
     } catch (e) {
         console.error('Erreur chargement historique:', e);
         scanHistory = [];
@@ -1187,6 +1195,9 @@ async function deleteScanFromSupabase(scanId) { return false; }
 async function clearAllScansFromSupabase() { return false; }
 
 async function addScanToHistory(entry) {
+    // Seule la première validation effective d'un ticket est conservée.
+    const uniqueCode = String(entry.code || '').trim();
+    if (entry.status !== 'valid' || !uniqueCode || scanHistory.some(item => String(item.code) === uniqueCode)) return;
     const localEntry = {
         id: 'scan_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
         timestamp: new Date().toISOString(),
@@ -1688,7 +1699,6 @@ async function processTicketCode(code) {
 
         if (!ticket) {
             scanStats.total++; saveScanStats(); updateStatsUI();
-            await addScanToHistory({ code: cleanCode, status: 'invalid', message: 'Ticket introuvable' });
             showResult('invalid', '❌ Ticket introuvable', 'Aucun ticket Betix ne correspond à ce code.', { 'Code scanné': cleanCode });
             playErrorSound(); triggerFlash('red'); vibrate([200, 100, 200]); return;
         }
@@ -1697,20 +1707,17 @@ async function processTicketCode(code) {
         const event = eventResult.data;
         if (!event || String(event.organizer_pi_uid || '') !== String(operatorId)) {
             scanStats.total++; saveScanStats(); updateStatsUI();
-            await addScanToHistory({ code: ticket.id || cleanCode, eventId: ticket.event_id, eventTitle: ticket.event_title || event?.title || 'N/A', buyerName: ticket.buyer_name || 'N/A', status: 'invalid', message: 'Organisateur non autorisé' });
             showResult('invalid', '⛔ Accès refusé', 'Ce ticket ne correspond pas à un événement organisé par votre compte.', { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A' });
             playErrorSound(); triggerFlash('red'); return;
         }
         scanStats.total++; saveScanStats(); updateStatsUI();
         if (ticket.status === 'Used') {
-            await addScanToHistory({ code: ticket.id, eventId: ticket.event_id, eventTitle: ticket.event_title || event.title, buyerName: ticket.buyer_name || 'N/A', status: 'used', message: 'Ticket déjà utilisé' });
             showResult('used', '⚠️ Ticket déjà utilisé', 'Ce ticket a déjà été validé.', { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A', 'Utilisé le': ticket.used_at ? new Date(ticket.used_at).toLocaleString('fr-FR') : '—' });
             playWarningSound(); triggerFlash('red'); vibrate([100,50,100]); await renderHistory(); return;
         }
         const expired = ticket.expiration_date && new Date(ticket.expiration_date).getTime() < Date.now();
         if (ticket.status !== 'Valid' || ticket.refunded || expired) {
             const status = expired || ticket.status === 'Expired' ? 'expired' : 'invalid';
-            await addScanToHistory({ code: ticket.id, eventId: ticket.event_id, eventTitle: ticket.event_title || event.title, buyerName: ticket.buyer_name || 'N/A', status, message: 'Ticket non valide' });
             showResult(status, status === 'expired' ? '⏰ Ticket expiré' : '❌ Ticket non valide', 'Statut : ' + (ticket.status || 'inconnu'), { 'Événement': ticket.event_title || event.title || 'N/A', 'Acheteur': ticket.buyer_name || 'N/A' });
             playErrorSound(); triggerFlash('red'); return;
         }
@@ -1718,7 +1725,6 @@ async function processTicketCode(code) {
         const { data: updated, error: updateError } = await supabaseClient.from('tickets').update({ status: 'Used', used_at: now, used_by: operatorId, updated_at: now }).eq('id', ticket.id).eq('status', 'Valid').select('*').maybeSingle();
         if (updateError) throw updateError;
         if (!updated) {
-            await addScanToHistory({ code: ticket.id, eventId: ticket.event_id, eventTitle: ticket.event_title || event.title, buyerName: ticket.buyer_name || 'N/A', status: 'used', message: 'Ticket déjà validé par un autre scan' });
             showResult('used', '⚠️ Ticket déjà utilisé', 'Un autre scan vient de valider ce ticket.', { 'Code ticket': ticket.id });
             playWarningSound(); triggerFlash('red'); return;
         }
@@ -1730,7 +1736,6 @@ async function processTicketCode(code) {
         console.error('Erreur traitement:', err);
         await overlayPromise; hideScanningOverlay();
         scanStats.total++; saveScanStats(); updateStatsUI();
-        await addScanToHistory({ code, status: 'invalid', message: err.message || 'Erreur de connexion' });
         playErrorSound(); vibrate([200,100,200]); triggerFlash('red');
         showResult('invalid', '❌ Erreur de vérification', err.message || 'Impossible de vérifier le ticket', { 'Code scanné': String(code || '') });
     }
