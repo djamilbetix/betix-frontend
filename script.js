@@ -5202,7 +5202,7 @@ function showPage(pageName) {
         else { backBtn.classList.remove('hidden'); backBtn.style.display = 'flex'; }
     }
     if (pageName === 'following') loadFollowingEvents();
-    if (pageName === 'scan') { stopTicketScanner(); const scanStatus = document.getElementById('ticketScanStatus'); if (scanStatus) { scanStatus.textContent = scanEnglish('scanReady'); scanStatus.className = 'betix-scan-status'; } renderOrganizerScanHistory(); }
+    if (pageName === 'scan') { stopTicketScanner(); const scanFrame = document.getElementById('betixStandaloneScanner'); if (scanFrame && scanFrame.contentWindow) { try { scanFrame.contentWindow.location.reload(); } catch (e) { console.warn('Scanner frame refresh skipped:', e); } } }
     if (pageName === 'tickets' || pageName === 'history') {
         if (pageName === 'tickets' && !document.querySelector('#ticketsList .ticket-list-item, #ticketsList p')) showTicketSkeletons(2);
         if (pageName === 'history' && !document.querySelector('#historyList .ticket-list-item, #historyList p')) showHistorySkeletons(2);
