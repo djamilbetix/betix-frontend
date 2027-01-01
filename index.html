@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/logo.jpg.jpeg?v=20261010" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=event-detail-layout-final-20261227" />
+    <link rel="stylesheet" href="style.css?v=betix-scan-owner-20270101" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -1465,9 +1465,9 @@
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#0B1F5C;font-weight:800;font-size:1.05rem"><i class="fas fa-calendar-check" style="color:#D99B00"></i><span>1. Choisir l’événement à contrôler</span></div>
       <label for="betixSelectedScanEvent" style="display:block;font-weight:700;color:#0B1F5C;margin-bottom:8px">Sélectionnez d’abord votre propre événement</label>
       <select id="betixSelectedScanEvent" aria-describedby="betixScanEventHelp" onchange="handleScanEventChange(this.value)" style="display:block;width:100%;min-height:54px;border:2px solid #0B1F5C;border-radius:12px;padding:12px 14px;font:inherit;font-size:1rem;font-weight:600;background:#fff;color:#111827"><option value="">Chargement de vos événements Pi…</option></select>
-      <p id="betixScanEventHelp" role="status" aria-live="polite" style="margin:10px 0 0;color:#475569;font-size:.9rem">Seuls les organisateurs ayant publié un événement avec ce compte Pi peuvent vérifier les tickets des participants de cet événement.</p>
+      <p id="betixScanEventHelp" role="status" aria-live="polite" style="margin:10px 0 0;color:#475569;font-size:.9rem">Seuls les événements publiés par @votre_nom_pi peuvent être autorisés à vérifier les tickets des participants.</p>
       <button type="button" id="betixRefreshOrganizerEvents" onclick="loadOrganizerEventsForScanner(true)" style="margin-top:10px;border:0;border-radius:10px;padding:10px 14px;background:#0B1F5C;color:#fff;font-weight:700;cursor:pointer"><i class="fas fa-sync-alt"></i> Actualiser mes événements</button>
-      <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#334155;font-size:.85rem"><i class="fas fa-shield-alt" style="color:#0B1F5C"></i> Seuls les événements dont votre compte Pi est propriétaire peuvent être sélectionnés.</div>
+      <div id="betixScanEventSafety" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#334155;font-size:.85rem"><i class="fas fa-shield-alt" style="color:#0B1F5C"></i> Seuls les événements publiés par @votre_nom_pi peuvent être autorisés à vérifier les tickets des participants.</div>
     </section>
 
 
@@ -1748,10 +1748,15 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
     try {
         if (!window.Pi || typeof window.Pi.authenticate !== 'function') throw new Error('Ouvrez Betix dans Pi Browser pour vous connecter avec Pi.');
         const auth = await window.Pi.authenticate(['username'], function() {});
-        if (!auth?.accessToken || !auth?.user) throw new Error('Connexion Pi requise. Connectez-vous puis actualisez la liste.');
+        if (!auth?.accessToken) throw new Error('Connexion Pi requise. Connectez-vous puis actualisez la liste.');
         scannerPiAccessToken = auth.accessToken;
-        verifiedScannerUsername = String(auth.user.username || '').trim();
-        verifiedScannerPiUid = String(auth.user.uid || auth.user.user_id || '').trim() || null;
+        verifiedScannerUsername = String(auth.user?.username || '').trim();
+        verifiedScannerPiUid = String(auth.user?.uid || auth.user?.user_id || '').trim() || null;
+        const identityLabel = verifiedScannerUsername ? '@' + verifiedScannerUsername : 'votre compte Pi';
+        const safetyText = `Seuls les événements publiés par ${identityLabel} peuvent être autorisés à vérifier les tickets des participants.`;
+        const safety = document.getElementById('betixScanEventSafety');
+        if (safety) safety.textContent = safetyText;
+        help.textContent = `Recherche des événements publiés par ${identityLabel}…`;
         const response = await fetch('https://api.betix-app.com/api/organizer/events', {
             method: 'GET', cache: 'no-store',
             headers: { Authorization: 'Bearer ' + scannerPiAccessToken, Accept: 'application/json' }
@@ -1759,10 +1764,15 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) throw new Error(result.message || `Chargement impossible (HTTP ${response.status}).`);
         const events = Array.isArray(result.events) ? result.events : [];
+        if (result.username) {
+            verifiedScannerUsername = String(result.username).trim();
+            const safety = document.getElementById('betixScanEventSafety');
+            if (safety) safety.textContent = `Seuls les événements publiés par @${verifiedScannerUsername} peuvent être autorisés à vérifier les tickets des participants.`;
+        }
         select.innerHTML = '<option value="">— Sélectionnez votre événement —</option>' + events.map(ev => '<option value="' + escapeHtml(String(ev.id)) + '">' + escapeHtml(ev.title || ('Événement ' + ev.id)) + '</option>').join('');
         if (previousValue && events.some(ev => String(ev.id) === previousValue)) select.value = previousValue;
         if (!events.length) {
-            help.textContent = 'Aucun événement publié par ce compte Pi n’a été trouvé. Vérifiez que vous êtes connecté avec le compte qui a créé l’événement, puis actualisez la liste.';
+            help.textContent = 'Aucun événement associé à ce compte Pi n’a été trouvé. Vérifiez le compte utilisé lors de la publication de l’événement. Si le problème persiste, contactez le support Betix.';
             localStorage.removeItem('betix_selected_scan_event');
         } else {
             help.textContent = `${events.length} événement(s) publié(s) par ce compte Pi. Sélectionnez l’événement concerné avant de démarrer le scanner.`;
@@ -3560,6 +3570,6 @@ window.initBetixEmbeddedScanner = function () {
 <script>
     window.BETIX_CONFIG = { backendURL: "https://api.betix-app.com" };
 </script>
-<script src="script.js?v=event-detail-final-20261227"></script>
+<script src="script.js?v=betix-scan-owner-20270101"></script>
 </body>
 </html>
