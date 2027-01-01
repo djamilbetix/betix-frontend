@@ -6586,13 +6586,14 @@ async function connectFromWelcomeScreen() {
 function initBetixStartupLoader() {
     const startup = document.getElementById('betixStartupLoader');
     const gate = document.getElementById('betixAuthGate');
-    if (!startup) {
-        if (!getBetixPiAuthSession()?.accessToken) openBetixAuthGate();
-        return;
-    }
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
+
     if (hasSession) {
-        startup.style.display = 'none';
+        if (startup) {
+            startup.style.display = 'none';
+            startup.style.opacity = '0';
+            startup.setAttribute('aria-hidden', 'true');
+        }
         if (gate) {
             gate.hidden = true;
             gate.setAttribute('aria-hidden', 'true');
@@ -6601,39 +6602,50 @@ function initBetixStartupLoader() {
         return;
     }
 
-    // Keep the animated Betix mark visible briefly, then cross-fade into login.
-    startup.style.display = 'flex';
-    startup.style.transition = 'opacity .62s ease';
-    startup.style.opacity = '1';
+    // No login content is allowed to appear during this four-second loader phase.
     setBetixAuthChromeHidden(true);
+    if (gate) {
+        gate.hidden = true;
+        gate.setAttribute('aria-hidden', 'true');
+        gate.style.display = 'none';
+        gate.style.opacity = '0';
+    }
 
-    setTimeout(() => {
+    if (!startup) {
+        // Defensive fallback for a missing loader element.
         if (gate) {
-            gate.style.opacity = '0';
-            gate.style.transform = 'translateY(8px)';
+            gate.style.removeProperty('display');
             gate.hidden = false;
             gate.removeAttribute('aria-hidden');
-            // Allow the browser (including Pi Browser on iOS) to paint the visible gate.
-            setTimeout(() => {
-                gate.style.opacity = '1';
-                gate.style.transform = 'translateY(0)';
-            }, 35);
+            gate.style.opacity = '1';
         }
+        setBetixAuthChromeHidden(true);
+        return;
+    }
+
+    startup.style.display = 'flex';
+    startup.style.opacity = '1';
+    startup.style.transition = 'none';
+    startup.setAttribute('aria-hidden', 'false');
+
+    // Reveal the sign-in page once, only after exactly 4,000 ms.
+    window.setTimeout(() => {
+        startup.style.display = 'none';
         startup.style.opacity = '0';
-        setTimeout(() => {
-            startup.style.display = 'none';
-            startup.setAttribute('aria-hidden', 'true');
-            if (gate) {
-                gate.style.removeProperty('transition');
-                gate.style.removeProperty('transform');
-                gate.style.opacity = '1';
-            }
-            setBetixAuthChromeHidden(true);
-        }, 650);
-    }, 3500);
+        startup.setAttribute('aria-hidden', 'true');
+
+        if (gate) {
+            gate.style.removeProperty('display');
+            gate.hidden = false;
+            gate.removeAttribute('aria-hidden');
+            gate.style.opacity = '1';
+            gate.style.transform = 'none';
+        }
+        setBetixAuthChromeHidden(true);
+    }, 4000);
 }
 
-function initBetixAuthGate() {
+function initBetixAuthGate(deferReveal = false) {
     const connectBtn = document.getElementById('betixAuthConnectBtn');
     const piBtn = document.getElementById('betixAuthPiBtn');
     if (connectBtn && !connectBtn.dataset.bound) {
@@ -6651,8 +6663,13 @@ function initBetixAuthGate() {
 
     const gate = document.getElementById('betixAuthGate');
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
-    if (gate) gate.hidden = hasSession;
-    setBetixAuthChromeHidden(!hasSession);
+    // During startup, keep the login gate hidden until the full loader interval ends.
+    if (gate) {
+        gate.hidden = hasSession || deferReveal;
+        if (hasSession || deferReveal) gate.setAttribute('aria-hidden', 'true');
+        else gate.removeAttribute('aria-hidden');
+    }
+    setBetixAuthChromeHidden(!hasSession || deferReveal);
 }
 
 window.getBetixPiAuthSession = getBetixPiAuthSession;
@@ -6847,7 +6864,7 @@ async function bootBetixApplication() {
         }
     } finally {
         const hasSession = !!getBetixPiAuthSession()?.accessToken;
-        try { initBetixAuthGate(); } catch (error) {
+        try { initBetixAuthGate(!hasSession); } catch (error) {
             console.error('[Betix] Sign-in screen init:', error);
         }
 
