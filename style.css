@@ -7765,3 +7765,45 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
     #scanPage .betix-scan-history-heading h3 { font-size:.9rem; }
     #scanPage .betix-scan-history-refresh { padding:8px 10px; font-size:.68rem; }
 }
+
+
+/* Betix organizer scan history: event filter and participant export */
+.betix-organizer-scan-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 12px 0 14px;
+}
+.betix-organizer-scan-controls label {
+    color: #0B1F5C;
+    font-size: .82rem;
+    font-weight: 700;
+}
+.betix-organizer-scan-controls select {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #dbe2ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #0B1F5C;
+    font: inherit;
+}
+.betix-organizer-scan-controls button {
+    flex: 0 0 auto;
+    padding: 11px 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #F5B400;
+    color: #0B1F5C;
+    font-weight: 700;
+    cursor: pointer;
+}
+@media (max-width: 520px) {
+    .betix-organizer-scan-controls { align-items: stretch; }
+    .betix-organizer-scan-controls label { flex-basis: 100%; }
+    .betix-organizer-scan-controls select,
+    .betix-organizer-scan-controls button { flex: 1 1 100%; width: 100%; }
+}
