@@ -5183,91 +5183,97 @@ let betixOrganizerScanRows = [];
 let betixOrganizerScanEventId = 'all';
 
 function exportOrganizerScannedParticipants() {
-    const rows = betixOrganizerScanRows.filter(row => betixOrganizerScanEventId === 'all' || String(row.event_id || '') === betixOrganizerScanEventId);
-    if (!rows.length) {
-        showToast('Export', 'No verified participants to export for this event.', 'info');
-        return;
-    }
-    const csvRows = [['Event', 'Participant', 'Pi UID', 'Ticket ID', 'Ticket type', 'Checked in at']];
-    rows.forEach(row => csvRows.push([
-        row.event_title || '', row.buyer_name || '', row.buyer_pi_uid || '',
-        row.id || '', row.ticket_type || '', row.used_at || ''
-    ]));
+    const rows = betixOrganizerScanRows;
+    if (!rows.length) { showToast('Export', 'No scan operations to export.', 'info'); return; }
+    const csvRows = [['Date', 'Event', 'Participant', 'Ticket ID', 'Ticket type', 'Status', 'Message', 'Checked in by']];
+    rows.forEach(row => csvRows.push([row.used_at || '', row.event_title || '', row.buyer_name || '', row.code || row.id || '', row.ticket_type || '', row.status || '', row.message || '', row.scanned_by_name || '']));
     const csv = '\uFEFF' + csvRows.map(row => row.map(value => '"' + String(value ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = url;
-    link.download = 'betix-participants-scanned-' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    link.href = url; link.download = 'betix-scan-operations-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
 }
 
 function filterOrganizerScanHistory(eventId) {
-    betixOrganizerScanEventId = String(eventId || 'all');
+    betixOrganizerScanEventId = 'all';
     const container = document.getElementById('organizerScanHistoryList');
     if (!container) return;
-    const rows = betixOrganizerScanRows.filter(row => betixOrganizerScanEventId === 'all' || String(row.event_id || '') === betixOrganizerScanEventId);
+    const rows = betixOrganizerScanRows;
     if (!rows.length) {
         container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryEmpty')) + '</p>';
         return;
     }
+    const labels = { valid: 'VALID', used: 'ALREADY USED', invalid: 'INVALID', expired: 'EXPIRED', refunded: 'REFUNDED' };
     container.innerHTML = '<div class="betix-checkin-history-list">' + rows.map(row => {
         const checked = row.used_at ? new Date(row.used_at).toLocaleString() : '—';
-        return '<article class="betix-checkin-row"><span class="betix-checkin-row-icon"><i class="fas fa-check"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || scanEnglish('scanAttendee')) + '</strong><span>' + escapeHtml(row.event_title || scanEnglish('scanEvent')) + '</span><small>' + escapeHtml(scanEnglish('scanVerifiedAt')) + ' · ' + escapeHtml(checked) + '</small></div><span class="betix-checkin-used">' + escapeHtml(scanEnglish('scanUsedBadge')) + '</span></article>';
+        const status = String(row.status || 'invalid').toLowerCase();
+        const valid = status === 'valid';
+        const icon = valid ? 'fa-check' : status === 'used' ? 'fa-ban' : 'fa-times';
+        return '<article class="betix-checkin-row betix-checkin-row-' + escapeHtml(status) + '"><span class="betix-checkin-row-icon"><i class="fas ' + icon + '"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || 'Unknown ticket') + '</strong><span>' + escapeHtml(row.event_title || 'Unknown event') + '</span><small>' + escapeHtml(checked) + (row.message ? ' · ' + escapeHtml(row.message) : '') + '</small></div><span class="betix-checkin-used">' + escapeHtml(labels[status] || status.toUpperCase()) + '</span></article>';
     }).join('') + '</div>';
 }
 
 async function renderOrganizerScanHistory() {
     const container = document.getElementById('organizerScanHistoryList');
     if (!container) return;
-    const heading = document.querySelector('.betix-checkin-history-heading h3');
-    if (heading) heading.textContent = scanEnglish('scanHistoryTitle');
     container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryLoading')) + '</p>';
     try {
         const auth = getBetixPiAuthSession();
         if (!auth?.accessToken) {
-            container.innerHTML = '<p class="betix-checkin-empty">Connectez-vous depuis l’écran d’accueil Betix pour consulter cet historique.</p>';
+            container.innerHTML = '<p class="betix-checkin-empty">Sign in with Pi to view your saved scan history.</p>';
             return;
         }
-        const operatorId = String(auth.user?.uid || auth.user?.user_id || window.piSignInIdentity?.uid || '');
-        if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">Pi identity could not be verified.</p>'; return; }
-
-        // Read only events owned by the Pi-authenticated organizer.
-        const { data: ownedEvents, error: eventsError } = await supabaseClient.from('events')
-            .select('id,title,organizer_pi_uid,event_date').eq('organizer_pi_uid', String(auth.user?.username || window.piSignInIdentity?.username || currentUser.piUid || operatorId)).order('event_date', { ascending: false });
-        if (eventsError) throw eventsError;
-        const headingWrap = document.querySelector('.betix-checkin-history-heading');
+        const base = String(window.BETIX_CONFIG?.backendURL || 'https://api.betix-app.com').replace(/\/+$/, '');
+        const response = await fetch(base + '/api/scan-history', {
+            method: 'GET', cache: 'no-store',
+            headers: { 'Authorization': 'Bearer ' + auth.accessToken, 'Accept': 'application/json', 'Cache-Control': 'no-cache' }
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.success) throw new Error(payload.message || 'Could not load saved scan history.');
+        betixOrganizerScanRows = (payload.entries || []).map(row => ({
+            id: row.id, code: row.ticket_code || row.ticket_id || '',
+            event_id: row.event_id || '', event_title: row.event_title || 'N/A',
+            buyer_name: row.buyer_name || 'N/A', ticket_type: row.ticket_type || 'standard',
+            used_at: row.scanned_at, status: row.status || 'invalid',
+            message: row.message || '', scanned_by_name: row.scanned_by_name || ''
+        }));
+        const headingWrap = document.querySelector('.betix-scan-history-heading');
         if (headingWrap && !document.getElementById('betixOrganizerScanControls')) {
             const controls = document.createElement('div');
             controls.id = 'betixOrganizerScanControls';
             controls.className = 'betix-organizer-scan-controls';
-            controls.innerHTML = '<label for="betixScanEventFilter">Event</label><select id="betixScanEventFilter"><option value="all">All my events</option></select><button type="button" id="betixExportScannedParticipants"><i class="fas fa-file-csv"></i> Export participants</button>';
+            controls.innerHTML = '<button type="button" id="betixExportScannedParticipants"><i class="fas fa-file-csv"></i> Download CSV</button><button type="button" id="betixPrintScannedParticipants"><i class="fas fa-print"></i> Print</button>';
             headingWrap.insertAdjacentElement('afterend', controls);
-            controls.querySelector('#betixScanEventFilter').addEventListener('change', event => filterOrganizerScanHistory(event.target.value));
             controls.querySelector('#betixExportScannedParticipants').addEventListener('click', exportOrganizerScannedParticipants);
+            controls.querySelector('#betixPrintScannedParticipants').addEventListener('click', printOrganizerScanHistory);
         }
         const selector = document.getElementById('betixScanEventFilter');
         if (selector) {
             const current = betixOrganizerScanEventId;
-            selector.innerHTML = '<option value="all">All my events</option>' + ownedEvents.map(event =>
-                '<option value="' + escapeHtml(String(event.id)) + '">' + escapeHtml(event.title || 'Event') + '</option>'
+            const uniqueEvents = [...new Map(betixOrganizerScanRows.filter(row => row.event_id).map(row => [String(row.event_id), row])).values()];
+            selector.innerHTML = '<option value="all">All operations</option>' + uniqueEvents.map(row =>
+                '<option value="' + escapeHtml(String(row.event_id)) + '">' + escapeHtml(row.event_title || 'Event') + '</option>'
             ).join('');
             selector.value = [...selector.options].some(option => option.value === current) ? current : 'all';
             betixOrganizerScanEventId = selector.value;
         }
-
-        // The server-side RPC records the verified Pi UID in tickets.used_by.
-        const { data, error } = await supabaseClient.from('tickets')
-            .select('id,event_id,event_title,buyer_name,buyer_pi_uid,ticket_type,used_at,used_by,status')
-            .eq('used_by', operatorId).eq('status', 'Used')
-            .order('used_at', { ascending: false }).limit(1000);
-        if (error) throw error;
-        betixOrganizerScanRows = data || [];
         filterOrganizerScanHistory(betixOrganizerScanEventId);
     } catch (error) {
         console.error('Organizer check-in history error:', error);
         container.innerHTML = '<p class="betix-checkin-empty error">' + escapeHtml(error.message || scanEnglish('scanInvalid')) + '</p>';
     }
+}
+function printOrganizerScanHistory() {
+    if (!betixOrganizerScanRows.length) {
+        showToast('Print', 'No scan operations to print.', 'info');
+        return;
+    }
+    document.body.classList.add('betix-print-organizer-history');
+    const cleanup = () => document.body.classList.remove('betix-print-organizer-history');
+    window.addEventListener('afterprint', cleanup, { once: true });
+    setTimeout(() => { window.print(); setTimeout(cleanup, 1200); }, 150);
 }
 
 async function validateScannedTicket(rawCode) {
@@ -6532,21 +6538,37 @@ async function connectFromWelcomeScreen() {
 
 function initBetixStartupLoader() {
     const startup = document.getElementById('betixStartupLoader');
-    if (!startup) return;
+    const gate = document.getElementById('betixAuthGate');
+    if (!startup) {
+        if (!getBetixPiAuthSession()?.accessToken) openBetixAuthGate();
+        return;
+    }
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
     if (hasSession) {
         startup.style.display = 'none';
+        if (gate) {
+            gate.hidden = true;
+            gate.setAttribute('aria-hidden', 'true');
+        }
+        setBetixAuthChromeHidden(false);
         return;
     }
+
+    // Reveal the login screen only after the animated loader has completed.
+    startup.style.display = 'flex';
+    startup.style.opacity = '1';
+    setBetixAuthChromeHidden(true);
     setTimeout(() => {
         startup.style.opacity = '0';
         setTimeout(() => {
             startup.style.display = 'none';
-            const gate = document.getElementById('betixAuthGate');
-            if (gate) gate.hidden = false;
+            if (gate) {
+                gate.hidden = false;
+                gate.removeAttribute('aria-hidden');
+            }
             setBetixAuthChromeHidden(true);
-        }, 220);
-    }, 850);
+        }, 240);
+    }, 950);
 }
 
 function initBetixAuthGate() {
@@ -6734,12 +6756,26 @@ function restorePiSignInIdentity() {
 // ============================================================
 async function bootBetixApplication() {
     const startup = document.getElementById('betixStartupLoader');
+    const gate = document.getElementById('betixAuthGate');
+
+    // Always paint the animated Betix loader first (including iOS Pi Browser).
     if (startup) {
         startup.style.display = 'flex';
         startup.style.opacity = '1';
         startup.setAttribute('aria-hidden', 'false');
     }
+    if (gate) {
+        gate.hidden = true;
+        gate.setAttribute('aria-hidden', 'true');
+    }
+
     try {
+        // A fresh app launch must pass through the welcome screen. Preserve the
+        // session only when Pi is returning from the OAuth authorization redirect.
+        const hash = String(window.location.hash || '');
+        const isPiOAuthCallback = /(?:^|[&#])(?:access_token|error)=/.test(hash);
+        if (!isPiOAuthCallback) clearBetixPiAuthSession();
+
         await handlePiSignInCallback();
         await initApp();
     } catch (error) {
@@ -6748,10 +6784,24 @@ async function bootBetixApplication() {
             showToast('Betix', 'Some content could not be loaded. You can still continue.', 'warning');
         }
     } finally {
-        try { initBetixAuthGate(); } catch (error) { console.error('[Betix] Sign-in screen init:', error); }
+        const hasSession = !!getBetixPiAuthSession()?.accessToken;
+        try { initBetixAuthGate(); } catch (error) {
+            console.error('[Betix] Sign-in screen init:', error);
+        }
+
+        // If there is no verified session, reveal the login page after the loader.
+        if (!hasSession && gate) {
+            gate.hidden = true;
+            gate.setAttribute('aria-hidden', 'true');
+        }
         try { initBetixStartupLoader(); } catch (error) {
             console.error('[Betix] Startup loader init:', error);
             if (startup) startup.style.display = 'none';
+            if (!hasSession && gate) {
+                gate.hidden = false;
+                gate.removeAttribute('aria-hidden');
+                setBetixAuthChromeHidden(true);
+            }
         }
     }
 }
