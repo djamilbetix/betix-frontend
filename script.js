@@ -1659,7 +1659,7 @@ async function saveEventToSupabase(eventData) {
         const imageUrls = eventData.images && eventData.images.length > 0 ? JSON.stringify(eventData.images) : null;
         const dbEvent = {
             id: eventData.id,
-            organizer_pi_uid: eventData.organizerPiUid || currentUser.piUid || currentUser.pi_uid || eventData.organizer || currentUser.wallet || 'unknown',
+            organizer_pi_uid: eventData.organizerPiUid || eventData.organizer || currentUser.wallet || 'unknown',
             organizer_name: eventData.organizerName || eventData.organizer || currentUser.name || 'Anonymous',
             title: eventData.title || 'Untitled',
             description: eventData.description || '',
@@ -5090,91 +5090,28 @@ async function stopTicketScanner() {
     if (stopBtn) stopBtn.disabled = true;
     if (startBtn) startBtn.disabled = false;
 }
-let betixOrganizerScanRows = [];
-let betixOrganizerScanEventId = 'all';
-
-function exportOrganizerScannedParticipants() {
-    const rows = betixOrganizerScanRows.filter(row => betixOrganizerScanEventId === 'all' || String(row.event_id || '') === betixOrganizerScanEventId);
-    if (!rows.length) {
-        showToast('Export', 'No verified participants to export for this event.', 'info');
-        return;
-    }
-    const csvRows = [['Event', 'Participant', 'Pi UID', 'Ticket ID', 'Ticket type', 'Checked in at']];
-    rows.forEach(row => csvRows.push([
-        row.event_title || '', row.buyer_name || '', row.buyer_pi_uid || '',
-        row.id || '', row.ticket_type || '', row.used_at || ''
-    ]));
-    const csv = '\uFEFF' + csvRows.map(row => row.map(value => '"' + String(value ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'betix-participants-scanned-' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
-}
-
-function filterOrganizerScanHistory(eventId) {
-    betixOrganizerScanEventId = String(eventId || 'all');
-    const container = document.getElementById('organizerScanHistoryList');
-    if (!container) return;
-    const rows = betixOrganizerScanRows.filter(row => betixOrganizerScanEventId === 'all' || String(row.event_id || '') === betixOrganizerScanEventId);
-    if (!rows.length) {
-        container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryEmpty')) + '</p>';
-        return;
-    }
-    container.innerHTML = '<div class="betix-checkin-history-list">' + rows.map(row => {
-        const checked = row.used_at ? new Date(row.used_at).toLocaleString() : '—';
-        return '<article class="betix-checkin-row"><span class="betix-checkin-row-icon"><i class="fas fa-check"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || scanEnglish('scanAttendee')) + '</strong><span>' + escapeHtml(row.event_title || scanEnglish('scanEvent')) + '</span><small>' + escapeHtml(scanEnglish('scanVerifiedAt')) + ' · ' + escapeHtml(checked) + '</small></div><span class="betix-checkin-used">' + escapeHtml(scanEnglish('scanUsedBadge')) + '</span></article>';
-    }).join('') + '</div>';
-}
-
 async function renderOrganizerScanHistory() {
     const container = document.getElementById('organizerScanHistoryList');
     if (!container) return;
     const heading = document.querySelector('.betix-checkin-history-heading h3');
     if (heading) heading.textContent = scanEnglish('scanHistoryTitle');
+    let operatorId = '';
     container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryLoading')) + '</p>';
     try {
-        if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
-            container.innerHTML = '<p class="betix-checkin-empty">Open Betix in Pi Browser and sign in.</p>';
-            return;
+        // Use Pi's verified UID, not the username stored in the local profile.
+        if (window.Pi && typeof window.Pi.authenticate === 'function') {
+            const auth = await window.Pi.authenticate(['username'], function() {});
+            operatorId = String(auth?.user?.uid || auth?.user?.user_id || '');
         }
-        const auth = await window.Pi.authenticate(['username'], function() {});
-        const operatorId = String(auth?.user?.uid || auth?.user?.user_id || '');
-        if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">Pi identity could not be verified.</p>'; return; }
-
-        // Read only events owned by the Pi-authenticated organizer.
-        const { data: ownedEvents, error: eventsError } = await supabaseClient.from('events')
-            .select('id,title,organizer_pi_uid,event_date').eq('organizer_pi_uid', operatorId).order('event_date', { ascending: false });
-        if (eventsError) throw eventsError;
-        const headingWrap = document.querySelector('.betix-checkin-history-heading');
-        if (headingWrap && !document.getElementById('betixOrganizerScanControls')) {
-            const controls = document.createElement('div');
-            controls.id = 'betixOrganizerScanControls';
-            controls.className = 'betix-organizer-scan-controls';
-            controls.innerHTML = '<label for="betixScanEventFilter">Event</label><select id="betixScanEventFilter"><option value="all">All my events</option></select><button type="button" id="betixExportScannedParticipants"><i class="fas fa-file-csv"></i> Export participants</button>';
-            headingWrap.insertAdjacentElement('afterend', controls);
-            controls.querySelector('#betixScanEventFilter').addEventListener('change', event => filterOrganizerScanHistory(event.target.value));
-            controls.querySelector('#betixExportScannedParticipants').addEventListener('click', exportOrganizerScannedParticipants);
-        }
-        const selector = document.getElementById('betixScanEventFilter');
-        if (selector) {
-            const current = betixOrganizerScanEventId;
-            selector.innerHTML = '<option value="all">All my events</option>' + ownedEvents.map(event =>
-                '<option value="' + escapeHtml(String(event.id)) + '">' + escapeHtml(event.title || 'Event') + '</option>'
-            ).join('');
-            selector.value = [...selector.options].some(option => option.value === current) ? current : 'all';
-            betixOrganizerScanEventId = selector.value;
-        }
-
-        // The server-side RPC records the verified Pi UID in tickets.used_by.
-        const { data, error } = await supabaseClient.from('tickets')
-            .select('id,event_id,event_title,buyer_name,buyer_pi_uid,ticket_type,used_at,used_by,status')
-            .eq('used_by', operatorId).eq('status', 'Used')
-            .order('used_at', { ascending: false }).limit(1000);
+        if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">Open Betix in Pi Browser and sign in.</p>'; return; }
+        // Existing tickets.used_by / used_at fields are the authoritative scan history.
+        const { data, error } = await supabaseClient.from('tickets').select('id,event_id,event_title,buyer_name,buyer_pi_uid,qr_code,used_at,used_by,status').eq('used_by', operatorId).eq('status', 'Used').order('used_at', { ascending: false }).limit(100);
         if (error) throw error;
-        betixOrganizerScanRows = data || [];
-        filterOrganizerScanHistory(betixOrganizerScanEventId);
+        if (!data || !data.length) { container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryEmpty')) + '</p>'; return; }
+        container.innerHTML = '<div class="betix-checkin-history-list">' + data.map(row => {
+            const checked = row.used_at ? new Date(row.used_at).toLocaleString() : '—';
+            return '<article class="betix-checkin-row"><span class="betix-checkin-row-icon"><i class="fas fa-check"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || scanEnglish('scanAttendee')) + '</strong><span>' + escapeHtml(row.event_title || scanEnglish('scanEvent')) + '</span><small>' + escapeHtml(scanEnglish('scanVerifiedAt')) + ' · ' + escapeHtml(checked) + '</small></div><span class="betix-checkin-used">' + escapeHtml(scanEnglish('scanUsedBadge')) + '</span></article>';
+        }).join('') + '</div>';
     } catch (error) {
         console.error('Organizer check-in history error:', error);
         container.innerHTML = '<p class="betix-checkin-empty error">' + escapeHtml(error.message || scanEnglish('scanInvalid')) + '</p>';
