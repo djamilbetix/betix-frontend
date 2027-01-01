@@ -8634,3 +8634,23 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
     z-index: 2147483647 !important;
     opacity: 1;
 }
+
+
+/* Simple rotating loading symbol; keep the sign-in page invisible until ready. */
+.betix-startup-spinner {
+    display: block !important;
+    width: 48px !important;
+    height: 48px !important;
+    border: 4px solid #e7ebf3 !important;
+    border-top-color: #08143f !important;
+    border-radius: 50% !important;
+    animation: betix-startup-rotate .8s linear infinite !important;
+    -webkit-animation: betix-startup-rotate .8s linear infinite !important;
+}
+#betixAuthGate[hidden],
+#betixAuthGate[aria-hidden="true"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
