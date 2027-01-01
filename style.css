@@ -8287,12 +8287,7 @@ body.betix-auth-required #chatWidget,
 body.betix-auth-required #chatFloatBtn,
 body.betix-auth-required [id*="chat" i],
 body.betix-auth-required [class*="chat" i],
-body.betix-auth-required footer,
-body.betix-auth-required header {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-}
+body.betix-auth-required #mainHeader, body.betix-auth-required #bottomNav, body.betix-auth-required #chatFloatBtn, body.betix-auth-required #chatWidget { display:none !important; visibility:hidden !important; pointer-events:none !important; }
 #betixAuthGate {
     background: #ffffff !important;
     background-image: none !important;
@@ -8456,3 +8451,23 @@ header .logo img,
     50% { width: .8em; }
     75%, 100% { width: 1.2em; }
 }
+
+
+/* Restore app navigation after authentication; never disable its controls. */
+body:not(.betix-auth-required) #main-content { visibility:visible !important; pointer-events:auto !important; }
+body:not(.betix-auth-required) #mainHeader,
+body:not(.betix-auth-required) #bottomNav,
+body:not(.betix-auth-required) #chatFloatBtn {
+    visibility:visible !important;
+    pointer-events:auto !important;
+}
+body:not(.betix-auth-required) #bottomNav {
+    display:flex !important;
+    z-index:10000 !important;
+}
+body:not(.betix-auth-required) #bottomNav .nav-item {
+    pointer-events:auto !important;
+    cursor:pointer !important;
+}
+body:not(.betix-auth-required) #chatFloatBtn { display:flex !important; z-index:10001 !important; }
+body:not(.betix-auth-required) #mainHeader { display:flex !important; }
