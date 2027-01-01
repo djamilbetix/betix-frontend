@@ -5346,8 +5346,55 @@ function showPage(pageName) {
     const pages = ['homePage','createPage','ticketsPage','historyPage','profilePage','settingsPage','ratingsPage','adminPage','slidesPage','myeventsPage','notificationsPage','scanPage','followingPage'];
     pages.forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.classList.add('hidden-page'); } });
     let displayPage = pageName;
-    if (pageName === 'home') { document.getElementById('homePage').style.display = 'block'; renderEventsByCategory(); displayPage = 'home'; }
-    else { const target = document.getElementById(pageName + 'Page'); if (target) { target.style.display = 'block'; target.classList.remove('hidden-page'); } displayPage = pageName; }
+    if (pageName === 'home') {
+        const homeTarget = document.getElementById('homePage');
+        if (homeTarget) {
+            homeTarget.style.display = 'block';
+            homeTarget.classList.remove('hidden-page');
+        }
+        renderEventsByCategory();
+        displayPage = 'home';
+    } else {
+        const target = document.getElementById(pageName + 'Page');
+        if (target) {
+            target.style.display = 'block';
+            target.classList.remove('hidden-page');
+        }
+        displayPage = pageName;
+    }
+
+    // Apply a light, page-specific entrance animation after the target is visible.
+    // Animation classes are presentation-only and do not alter page data or handlers.
+    const transitionTarget = document.getElementById((pageName === 'home' ? 'homePage' : pageName + 'Page'));
+    if (transitionTarget) {
+        const transitionClasses = [
+            'betix-enter-fade', 'betix-enter-up', 'betix-enter-left',
+            'betix-enter-zoom', 'betix-enter-right'
+        ];
+        pages.forEach(id => {
+            const pageEl = document.getElementById(id);
+            if (pageEl) pageEl.classList.remove(...transitionClasses);
+        });
+        const transitionByPage = {
+            home: 'betix-enter-fade',
+            create: 'betix-enter-up',
+            myevents: 'betix-enter-left',
+            profile: 'betix-enter-zoom',
+            tickets: 'betix-enter-up',
+            history: 'betix-enter-up',
+            scan: 'betix-enter-fade',
+            notifications: 'betix-enter-right',
+            settings: 'betix-enter-up',
+            admin: 'betix-enter-up'
+        };
+        const animationClass = transitionByPage[pageName];
+        if (animationClass) {
+            // Restart the animation when the same page is selected again.
+            void transitionTarget.offsetWidth;
+            transitionTarget.classList.add(animationClass);
+        }
+    }
+
     if (pageHistory[pageHistory.length - 1] !== displayPage) pageHistory.push(displayPage);
     const backBtn = document.getElementById('backBtn');
     if (backBtn) {
@@ -6554,21 +6601,36 @@ function initBetixStartupLoader() {
         return;
     }
 
-    // Reveal the login screen only after the animated loader has completed.
+    // Keep the animated Betix mark visible briefly, then cross-fade into login.
     startup.style.display = 'flex';
+    startup.style.transition = 'opacity .62s ease';
     startup.style.opacity = '1';
     setBetixAuthChromeHidden(true);
+
     setTimeout(() => {
+        if (gate) {
+            gate.style.opacity = '0';
+            gate.style.transform = 'translateY(8px)';
+            gate.hidden = false;
+            gate.removeAttribute('aria-hidden');
+            // Allow the browser (including Pi Browser on iOS) to paint the visible gate.
+            setTimeout(() => {
+                gate.style.opacity = '1';
+                gate.style.transform = 'translateY(0)';
+            }, 35);
+        }
         startup.style.opacity = '0';
         setTimeout(() => {
             startup.style.display = 'none';
+            startup.setAttribute('aria-hidden', 'true');
             if (gate) {
-                gate.hidden = false;
-                gate.removeAttribute('aria-hidden');
+                gate.style.removeProperty('transition');
+                gate.style.removeProperty('transform');
+                gate.style.opacity = '1';
             }
             setBetixAuthChromeHidden(true);
-        }, 240);
-    }, 950);
+        }, 650);
+    }, 1050);
 }
 
 function initBetixAuthGate() {
