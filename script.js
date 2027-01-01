@@ -5145,7 +5145,7 @@ async function renderOrganizerScanHistory() {
 
         // Read only events owned by the Pi-authenticated organizer.
         const { data: ownedEvents, error: eventsError } = await supabaseClient.from('events')
-            .select('id,title,organizer_pi_uid').eq('organizer_pi_uid', operatorId).order('date', { ascending: false });
+            .select('id,title,organizer_pi_uid,event_date').eq('organizer_pi_uid', operatorId).order('event_date', { ascending: false });
         if (eventsError) throw eventsError;
         const headingWrap = document.querySelector('.betix-checkin-history-heading');
         if (headingWrap && !document.getElementById('betixOrganizerScanControls')) {
