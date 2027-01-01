@@ -24,9 +24,12 @@
 <!-- LOADER -->
 <!-- BETIX ENTRY / SIGN-IN GATE -->
 <div id="betixStartupLoader" class="betix-startup-loader" role="status" aria-live="polite">
-    <img src="/Logo.jpg.jpeg" alt="Betix" onerror="this.onerror=null;this.src='/logo.jpg.jpeg';">
-    <span class="betix-startup-spinner"></span>
-    <p>Loading Betix…</p>
+    <div class="betix-startup-mark" aria-hidden="true">
+        <span class="betix-startup-ring"></span>
+        <span class="betix-startup-b">B</span>
+    </div>
+    <div class="betix-startup-wordmark">Betix<span class="betix-startup-dots">...</span></div>
+    <p>Loading your experience</p>
 </div>
 <section id="betixAuthGate" class="betix-auth-gate" aria-labelledby="betixAuthTitle" style="background:#ffffff !important;color:#08143f;">
     <div class="betix-auth-card" style="background:#ffffff !important;color:#08143f;border:2px solid #dce4f4;">
@@ -63,7 +66,6 @@
             <span class="back-btn-label" data-betix-i18n="back">Back</span>
         </button>
         <div class="logo" id="mainLogo" onclick="handleLogoClick()">
-            <img src="/Logo.jpg.jpeg" alt="Betix Logo" class="logo-img" onerror="this.onerror=null;this.src='/logo.jpg.jpeg';" />
             <span class="logo-text">Betix</span>
         </div>
     </div>
