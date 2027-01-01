@@ -8123,3 +8123,74 @@ body:has(#betixAuthGate:not([hidden])) .betix-auth-secondary {
 }
 @keyframes betixAuthSpin { to { transform: rotate(360deg); } }
 .betix-auth-primary.is-loading { opacity: .78; cursor: progress; }
+
+
+/* SINGLE WHITE LOGIN PAGE — authoritative visibility rules */
+body.betix-auth-required {
+    background: #ffffff !important;
+    color: #08143f !important;
+    overflow: hidden !important;
+}
+body.betix-auth-required #main-content,
+body.betix-auth-required #bottomNav,
+body.betix-auth-required #chatWidget,
+body.betix-auth-required #chatFloatBtn,
+body.betix-auth-required .bottom-nav,
+body.betix-auth-required .chat-widget,
+body.betix-auth-required .chat-float-btn,
+body.betix-auth-required .chat-float-button,
+body.betix-auth-required .chat-container,
+body.betix-auth-required .chat-launcher,
+body.betix-auth-required .loader-container {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+body.betix-auth-required #betixAuthGate {
+    display: grid !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    background: #ffffff !important;
+    z-index: 2147483647 !important;
+}
+body.betix-auth-required #betixAuthGate[hidden] { display: none !important; }
+body.betix-auth-required .betix-auth-card {
+    background: #ffffff !important;
+    color: #08143f !important;
+    border: 2px solid #dce4f4 !important;
+    box-shadow: 0 14px 42px rgba(8,20,63,.08) !important;
+    backdrop-filter: none !important;
+}
+body.betix-auth-required .betix-auth-card h1 { color: #08143f !important; }
+body.betix-auth-required .betix-auth-subtitle,
+body.betix-auth-required .betix-auth-note { color: #52617d !important; }
+body.betix-auth-required .betix-auth-primary {
+    background: #f5b400 !important;
+    color: #08143f !important;
+    border: 2px solid #08143f !important;
+}
+body.betix-auth-required .betix-auth-secondary {
+    background: #ffffff !important;
+    color: #08143f !important;
+    border: 2px solid #08143f !important;
+}
+
+.betix-auth-loading {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    min-height: 26px;
+    color: #08143f !important;
+    font-weight: 700;
+}
+.betix-auth-loading[hidden] { display: none !important; }
