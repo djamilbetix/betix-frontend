@@ -7812,3 +7812,119 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
 .betix-scan-event-select select { width:100%; max-width:100%; min-width:0; }
 #betixScanEventSafety { line-height:1.55; overflow-wrap:anywhere; }
 #betixRefreshOrganizerEvents:disabled { cursor:wait; opacity:.6; }\n
+
+
+/* ============================================================
+   BETIX — FIRST SCREEN SIGN-IN GATE
+   ============================================================ */
+.betix-auth-gate[hidden] { display: none !important; }
+.betix-auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow-y: auto;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(245,180,0,.20), transparent 34%),
+        radial-gradient(circle at 90% 85%, rgba(39,93,190,.34), transparent 38%),
+        linear-gradient(145deg, #06143f 0%, #0b1f5c 58%, #142d69 100%);
+}
+.betix-auth-card {
+    width: min(100%, 460px);
+    padding: clamp(26px, 6vw, 42px);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 28px;
+    color: #fff;
+    text-align: center;
+    background: rgba(255,255,255,.085);
+    box-shadow: 0 24px 70px rgba(0,0,0,.30);
+    backdrop-filter: blur(16px);
+}
+.betix-auth-brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+.betix-auth-mark {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    color: #08143f;
+    background: #f5b400;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 0;
+}
+.betix-auth-eyebrow {
+    margin: 0 0 10px;
+    color: #f5b400;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+}
+.betix-auth-card h1 {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: clamp(27px, 6vw, 36px);
+    line-height: 1.2;
+    font-weight: 800;
+}
+.betix-auth-subtitle {
+    margin: 0 auto 28px;
+    max-width: 340px;
+    color: rgba(255,255,255,.82);
+    font-size: 14px;
+    line-height: 1.7;
+}
+.betix-auth-primary, .betix-auth-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 13px;
+    padding: 14px 18px;
+    border-radius: 15px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+.betix-auth-primary {
+    border: 0;
+    color: #08143f;
+    background: #f5b400;
+    box-shadow: 0 10px 24px rgba(245,180,0,.22);
+}
+.betix-auth-secondary {
+    border: 1px solid rgba(255,255,255,.55);
+    color: #fff;
+    background: rgba(255,255,255,.09);
+}
+.betix-auth-primary:active, .betix-auth-secondary:active { transform: scale(.985); }
+.betix-auth-primary:disabled, .betix-auth-secondary:disabled { opacity: .65; cursor: wait; }
+.betix-auth-note {
+    margin: 22px 0 0;
+    color: rgba(255,255,255,.68);
+    font-size: 11px;
+}
+.betix-auth-note i { color: #f5b400; margin-right: 5px; }
+.betix-auth-feedback { min-height: 18px; margin: 12px 0 0; color: #ffe08a; font-size: 12px; }
+@media (max-width: 480px) {
+    .betix-auth-gate { padding: 18px; }
+    .betix-auth-card { border-radius: 23px; }
+}
+
+#sidebarPiSignInBtn, #piSignInStatus { display: none !important; }
