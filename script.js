@@ -5194,17 +5194,10 @@ async function validateScannedTicket(rawCode) {
         // copied from localStorage or a browser profile.
         const auth = await window.Pi.authenticate(['username'], function() {});
         if (!auth || !auth.accessToken) throw new Error('Pi authentication required. Please reconnect.');
-        const selectedEventId = String(document.getElementById('betixSelectedScanEvent')?.value || '').trim();
-        if (!selectedEventId) {
-            const message = 'Sélectionnez votre événement avant de scanner.';
-            setTicketScanStatus(message, 'error');
-            showTicketScanResult('Événement obligatoire', message, 'error');
-            return;
-        }
         const response = await fetch('https://api.betix-app.com/api/tickets/validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
-            body: JSON.stringify({ qrCode: code, eventId: selectedEventId })
+            body: JSON.stringify({ qrCode: code })
         });
         const result = await response.json().catch(() => ({}));
         if (response.status === 409 || result.code === 'TICKET_ALREADY_USED') {
