@@ -8573,3 +8573,51 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
 .betix-startup-loader {
     z-index: 2147483647 !important;
 }
+
+
+/* Betix startup -> login: a soft cross-fade instead of an abrupt screen swap. */
+#betixAuthGate:not([hidden]) {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .58s ease, transform .58s cubic-bezier(.2,.7,.2,1);
+    will-change: opacity, transform;
+}
+#betixAuthGate[hidden] {
+    opacity: 0 !important;
+    transform: translateY(8px) !important;
+}
+
+/* Page entrance motion */
+@keyframes betixPageFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes betixPageSlideUp {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes betixPageSlideLeft {
+    from { opacity: 0; transform: translate3d(26px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes betixPageZoom {
+    from { opacity: 0; transform: scale(.965); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes betixPageSlideRight {
+    from { opacity: 0; transform: translate3d(-26px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.betix-enter-fade { animation: betixPageFadeIn .38s ease both; }
+.betix-enter-up { animation: betixPageSlideUp .42s cubic-bezier(.2,.7,.2,1) both; }
+.betix-enter-left { animation: betixPageSlideLeft .42s cubic-bezier(.2,.7,.2,1) both; }
+.betix-enter-zoom { animation: betixPageZoom .40s cubic-bezier(.2,.7,.2,1) both; }
+.betix-enter-right { animation: betixPageSlideRight .42s cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    #betixAuthGate:not([hidden]) { transition: none !important; }
+    .betix-enter-fade, .betix-enter-up, .betix-enter-left,
+    .betix-enter-zoom, .betix-enter-right {
+        animation: none !important;
+    }
+}
