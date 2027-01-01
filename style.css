@@ -8319,3 +8319,48 @@ body.betix-auth-required header {
     background: #ffffff !important;
     border: 2px solid #08143f !important;
 }
+
+
+/* Startup logo/spinner followed by one white sign-in screen. */
+.betix-startup-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #fff !important;
+    color: #08143f;
+    transition: opacity .22s ease;
+}
+.betix-startup-loader img {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+}
+.betix-startup-spinner {
+    width: 27px;
+    height: 27px;
+    border: 3px solid #e1e7f2;
+    border-top-color: #f5b400;
+    border-right-color: #08143f;
+    border-radius: 50%;
+    animation: betix-start-spin .75s linear infinite;
+}
+.betix-startup-loader p { margin: 0; font-weight: 650; color: #08143f; }
+@keyframes betix-start-spin { to { transform: rotate(360deg); } }
+
+/* Hide all app chrome explicitly while login gate is active. */
+body.betix-auth-required #bottomNav,
+body.betix-auth-required #chatFloatBtn,
+body.betix-auth-required #chatWidget,
+body.betix-auth-required #main-content,
+body.betix-auth-required header,
+body.betix-auth-required footer {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+#betixAuthGate[hidden] { display: none !important; }
