@@ -1659,7 +1659,7 @@ async function saveEventToSupabase(eventData) {
         const imageUrls = eventData.images && eventData.images.length > 0 ? JSON.stringify(eventData.images) : null;
         const dbEvent = {
             id: eventData.id,
-            organizer_pi_uid: eventData.organizerPiUid || eventData.organizer || currentUser.wallet || 'unknown',
+            organizer_pi_uid: eventData.organizerPiUid || currentUser.piUid || currentUser.pi_uid || eventData.organizer || currentUser.wallet || 'unknown',
             organizer_name: eventData.organizerName || eventData.organizer || currentUser.name || 'Anonymous',
             title: eventData.title || 'Untitled',
             description: eventData.description || '',
