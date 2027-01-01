@@ -6612,11 +6612,20 @@ function initBetixStartupLoader() {
             startup.setAttribute('aria-hidden', 'true');
         }
         if (gate) {
-            gate.style.removeProperty('display');
+            // Remove every initial inline hiding rule (some were !important).
             gate.hidden = false;
             gate.removeAttribute('aria-hidden');
-            gate.style.opacity = '1';
-            gate.style.transform = 'none';
+            gate.style.removeProperty('display');
+            gate.style.removeProperty('visibility');
+            gate.style.removeProperty('opacity');
+            gate.style.removeProperty('pointer-events');
+            gate.style.removeProperty('transform');
+            // Explicitly reveal on mobile Pi Browser / WebKit as well.
+            gate.style.setProperty('display', 'grid', 'important');
+            gate.style.setProperty('visibility', 'visible', 'important');
+            gate.style.setProperty('opacity', '1', 'important');
+            gate.style.setProperty('pointer-events', 'auto', 'important');
+            gate.style.setProperty('z-index', '2147483647', 'important');
         }
         setBetixAuthChromeHidden(true);
     }, 4000);
@@ -6859,9 +6868,15 @@ async function bootBetixApplication() {
                 setBetixAuthChromeHidden(true);
                 window.setTimeout(() => {
                     if (startup) startup.style.display = 'none';
-                    gate.style.removeProperty('display');
                     gate.hidden = false;
                     gate.removeAttribute('aria-hidden');
+                    gate.style.removeProperty('display');
+                    gate.style.removeProperty('visibility');
+                    gate.style.removeProperty('opacity');
+                    gate.style.setProperty('display', 'grid', 'important');
+                    gate.style.setProperty('visibility', 'visible', 'important');
+                    gate.style.setProperty('opacity', '1', 'important');
+                    gate.style.setProperty('z-index', '2147483647', 'important');
                 }, 4000);
             }
         }
