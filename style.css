@@ -8514,3 +8514,62 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
     #betixScanEventPanel { padding: 18px !important; }
     #betixRefreshOrganizerEvents { min-height: 46px; touch-action: manipulation; }
 }
+
+@media print {
+    body.betix-print-scan-history * { visibility:hidden !important; }
+    body.betix-print-scan-history #historyModal,
+    body.betix-print-scan-history #historyModal * { visibility:visible !important; }
+    body.betix-print-scan-history #historyModal {
+        display:block !important; position:static !important; inset:auto !important;
+        width:100% !important; height:auto !important; max-height:none !important;
+        overflow:visible !important; background:#fff !important; color:#111 !important;
+        box-shadow:none !important; border:0 !important;
+    }
+    body.betix-print-scan-history #historyModal .history-header,
+    body.betix-print-scan-history #historyModal .history-filters,
+    body.betix-print-scan-history #historyModal .history-actions,
+    body.betix-print-scan-history #historyModal .close-history { display:none !important; }
+    body.betix-print-scan-history #historyModal .history-content,
+    body.betix-print-scan-history #historyModal .history-table-wrapper { display:block !important; max-height:none !important; overflow:visible !important; }
+    body.betix-print-scan-history #historyModal th,
+    body.betix-print-scan-history #historyModal td { border:1px solid #cbd5e1 !important; padding:6px !important; color:#111 !important; }
+    body.betix-print-organizer-history * { visibility:hidden !important; }
+    body.betix-print-organizer-history #scanPage .betix-scan-history-panel,
+    body.betix-print-organizer-history #scanPage .betix-scan-history-panel * { visibility:visible !important; }
+    body.betix-print-organizer-history #scanPage .betix-scan-history-panel { display:block !important; position:static !important; width:100% !important; margin:0 !important; padding:12px !important; background:#fff !important; color:#111 !important; box-shadow:none !important; }
+    body.betix-print-organizer-history #scanPage .betix-scan-history-refresh,
+    body.betix-print-organizer-history #scanPage #betixOrganizerScanControls { display:none !important; }
+}
+.betix-startup-ring {
+    -webkit-transform:translateZ(0); transform:translateZ(0);
+    -webkit-animation:betix-startup-rotate .85s linear infinite !important;
+    animation:betix-startup-rotate .85s linear infinite !important;
+    will-change:transform;
+}
+@-webkit-keyframes betix-startup-rotate { to { -webkit-transform:rotate(360deg); transform:rotate(360deg); } }
+
+.betix-checkin-row-invalid .betix-checkin-used,
+.betix-checkin-row-expired .betix-checkin-used,
+.betix-checkin-row-refunded .betix-checkin-used { background:#fee2e2; color:#991b1b; }
+.betix-checkin-row-used .betix-checkin-used { background:#fef3c7; color:#92400e; }
+.betix-checkin-row-valid .betix-checkin-used { background:#dcfce7; color:#166534; }
+
+
+/* Startup sequence: show the Betix welcome/login screen only after the loader. */
+.betix-auth-gate[hidden] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+.betix-auth-gate:not([hidden]) {
+    display: grid !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483646 !important;
+    background: #ffffff !important;
+}
+.betix-startup-loader {
+    z-index: 2147483647 !important;
+}
