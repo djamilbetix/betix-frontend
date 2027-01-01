@@ -1461,13 +1461,13 @@
 <!-- MAIN -->
 <main class="scan-main">
 
-    <section class="betix-scan-event-select" id="betixScanEventPanel" style="display:block;position:relative;z-index:2;background:#fff;border:2px solid #F5B400;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 8px 24px rgba(11,31,92,.10)">
+    <section class="betix-scan-event-select" id="betixScanEventPanel" style="display:block;position:relative;z-index:2;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);border:2px solid #F5B400;border-radius:22px;padding:clamp(16px,3vw,24px);margin:0 0 18px;box-shadow:0 12px 32px rgba(11,31,92,.10)">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#0B1F5C;font-weight:800;font-size:1.05rem"><i class="fas fa-calendar-check" style="color:#D99B00"></i><span>1. Choisir l’événement à contrôler</span></div>
       <label for="betixSelectedScanEvent" style="display:block;font-weight:700;color:#0B1F5C;margin-bottom:8px">Sélectionnez d’abord votre propre événement</label>
       <select id="betixSelectedScanEvent" aria-describedby="betixScanEventHelp" onchange="handleScanEventChange(this.value)" style="display:block;width:100%;min-height:54px;border:2px solid #0B1F5C;border-radius:12px;padding:12px 14px;font:inherit;font-size:1rem;font-weight:600;background:#fff;color:#111827"><option value="">Chargement de vos événements Pi…</option></select>
-      <p id="betixScanEventHelp" role="status" aria-live="polite" style="margin:10px 0 0;color:#475569;font-size:.9rem">Seuls les événements publiés par @votre_nom_pi peuvent être autorisés à vérifier les tickets des participants.</p>
+      <p id="betixScanEventHelp" role="status" aria-live="polite" style="margin:12px 0 0;color:#475569;font-size:.92rem;line-height:1.55">Seuls les événements publiés par @votre_nom_pi peuvent être autorisés à vérifier les tickets des participants.</p>
       <button type="button" id="betixRefreshOrganizerEvents" onclick="loadOrganizerEventsForScanner(true)" style="margin-top:10px;border:0;border-radius:10px;padding:10px 14px;background:#0B1F5C;color:#fff;font-weight:700;cursor:pointer"><i class="fas fa-sync-alt"></i> Actualiser mes événements</button>
-      <div id="betixScanEventSafety" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#334155;font-size:.85rem"><i class="fas fa-shield-alt" style="color:#0B1F5C"></i> Seuls les événements publiés par @votre_nom_pi peuvent être autorisés à vérifier les tickets des participants.</div>
+      <div id="betixScanEventSafety" style="margin-top:14px;padding:14px 16px;border-radius:14px;background:#eef3fa;color:#26364f;font-size:.88rem;line-height:1.55;border:1px solid #e1e8f2"><i class="fas fa-shield-alt" style="color:#0B1F5C"></i> Seuls les événements publiés par @votre_nom_pi peuvent être autorisés à vérifier les tickets des participants.</div>
     </section>
 
 
@@ -1645,6 +1645,9 @@ let scanHistory = [];
 let currentHistoryFilter = 'all';
 let currentScanIdForDeletion = null;
 let audioCtx = null;
+let scannerPiAccessToken = null;
+let verifiedScannerUsername = '';
+let verifiedScannerPiUid = '';
 
 // ============================================================
 // INITIALISATION
@@ -1750,8 +1753,10 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
         const auth = await window.Pi.authenticate(['username'], function() {});
         if (!auth?.accessToken) throw new Error('Connexion Pi requise. Connectez-vous puis actualisez la liste.');
         scannerPiAccessToken = auth.accessToken;
-        verifiedScannerUsername = String(auth.user?.username || '').trim();
-        verifiedScannerPiUid = String(auth.user?.uid || auth.user?.user_id || '').trim() || null;
+        let signedIdentity = null;
+        try { signedIdentity = JSON.parse(sessionStorage.getItem('betix_pi_signin_identity') || 'null'); } catch (_) {}
+        verifiedScannerUsername = String(auth.user?.username || signedIdentity?.username || '').trim();
+        verifiedScannerPiUid = String(auth.user?.uid || auth.user?.user_id || signedIdentity?.uid || '').trim() || null;
         const identityLabel = verifiedScannerUsername ? '@' + verifiedScannerUsername : 'votre compte Pi';
         const safetyText = `Seuls les événements publiés par ${identityLabel} peuvent être autorisés à vérifier les tickets des participants.`;
         const safety = document.getElementById('betixScanEventSafety');
@@ -1781,7 +1786,7 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
         if (manualRefresh && events.length) showToast('Liste actualisée', `${events.length} événement(s) trouvé(s).`, 'success');
     } catch (err) {
         select.innerHTML = '<option value="">— Impossible de charger les événements —</option>';
-        help.textContent = `${err.message || 'Connexion Pi nécessaire.'} Appuyez sur « Actualiser mes événements » après vous être reconnecté.`;
+        help.textContent = `${err.message || 'Connexion Pi nécessaire.'} Vérifiez votre connexion Pi, puis appuyez sur « Actualiser mes événements ». Si le problème continue, le serveur doit vérifier les correspondances d’identité dans users et events.`;
         console.warn('Organizer events load:', err);
     } finally {
         select.disabled = false;
