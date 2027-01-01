@@ -20,35 +20,8 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" async></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     </head>
-<body>
+<body class="betix-auth-required">
 <!-- LOADER -->
-<div id="loader" class="loader-container">
-    <div class="loader-content">
-        <!-- Cercle rotatif premium -->
-        <div class="betix-spinner">
-            <svg viewBox="0 0 100 100" class="betix-spinner-svg">
-                <defs>
-                    <linearGradient id="betix-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#0B1F5C"/>
-                        <stop offset="50%" stop-color="#1a2a4a"/>
-                        <stop offset="100%" stop-color="#F5B400"/>
-                    </linearGradient>
-                </defs>
-                <circle class="spinner-track" cx="50" cy="50" r="42" />
-                <circle class="spinner-arc" cx="50" cy="50" r="42" />
-            </svg>
-            <div class="betix-spinner-dot"></div>
-        </div>
-        <!-- Texte -->
-        <div class="loader-brand">
-            <span class="loader-brand-text">Betix</span>
-            <span class="loader-brand-dot"></span>
-            <span class="loader-brand-dot"></span>
-            <span class="loader-brand-dot"></span>
-        </div>
-    </div>
-</div>
-
 <!-- BETIX ENTRY / SIGN-IN GATE -->
 <section id="betixAuthGate" class="betix-auth-gate" aria-labelledby="betixAuthTitle" hidden>
     <div class="betix-auth-card">
