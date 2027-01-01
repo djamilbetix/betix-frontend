@@ -8614,3 +8614,23 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
         animation: none !important;
     }
 }
+
+
+/* Strict startup gate: hide the login screen until the 4-second loader completes. */
+#betixAuthGate[hidden],
+#betixAuthGate[aria-hidden="true"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+#betixAuthGate:not([hidden]):not([aria-hidden="true"]) {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+#betixStartupLoader {
+    z-index: 2147483647 !important;
+    opacity: 1;
+}
