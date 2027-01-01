@@ -1212,14 +1212,16 @@ const CACHE_DURATION_TICKETS = 60 * 1000;
 const CACHE_DURATION_SLIDES = 10 * 60 * 1000;
 
 function getCachedData(key, maxAge) {
-    const cached = localStorage.getItem(key);
-    if (!cached) return null;
     try {
+        const cached = localStorage.getItem(key);
+        if (!cached) return null;
         const parsed = JSON.parse(cached);
         if (!parsed || typeof parsed !== 'object') return null;
         const age = Date.now() - Number(parsed.timestamp || 0);
         if (age >= 0 && age < maxAge) return parsed.data;
-    } catch (e) { console.warn('Cache read error:', key, e); }
+    } catch (e) {
+        console.warn('Cache read error:', key, e);
+    }
     return null;
 }
 
@@ -1778,17 +1780,34 @@ async function saveTicketToSupabase(ticketData) {
 // ============================================================
 // CHARGEMENT DES TICKETS DEPUIS SUPABASE
 // ============================================================
+
+function getBetixTicketOwnerIdentifiers(primaryId) {
+    const values = [primaryId, currentUser?.piUid, currentUser?.wallet, currentUser?.oauthPiUid]
+        .map(value => String(value || '').trim())
+        .filter(Boolean);
+    return [...new Set(values)];
+}
+function getBetixTicketCacheKey(primaryId) {
+    const ids = getBetixTicketOwnerIdentifiers(primaryId);
+    return 'betix_cached_tickets_v2_' + encodeURIComponent(ids.join('|'));
+}
+
 async function loadTicketsFromSupabase(piUid, forceRefresh = false) {
     if (!piUid) return [];
-    const cacheKey = 'betix_cached_tickets_' + piUid;
-    // A ticket may have been checked in by an organizer on another device.
-    // Never use a stale cache when opening My Tickets or Ticket History.
+    const identifiers = getBetixTicketOwnerIdentifiers(piUid);
+    const cacheKey = getBetixTicketCacheKey(piUid);
     if (forceRefresh) localStorage.removeItem(cacheKey);
     const cached = forceRefresh ? null : getCachedData(cacheKey, CACHE_DURATION_TICKETS);
-    if (cached) { console.log('📦 Using cached tickets for user', piUid); return cached; }
+    if (Array.isArray(cached)) return cached;
+
     try {
-        const { data, error } = await supabaseClient.from('tickets').select('*').eq('buyer_pi_uid', piUid).order('purchase_date', { ascending: false });
+        const { data, error } = await supabaseClient
+            .from('tickets')
+            .select('*')
+            .in('buyer_pi_uid', identifiers)
+            .order('purchase_date', { ascending: false });
         if (error) throw error;
+
         const mapped = (data || []).map(t => ({
             id: t.id, eventId: t.event_id, eventTitle: t.event_title || 'Event',
             eventDate: deriveEventDateFromExpiration(t.expiration_date) || t.purchase_date,
@@ -1801,47 +1820,78 @@ async function loadTicketsFromSupabase(piUid, forceRefresh = false) {
             organizerName: t.organizer_name || '', organizerPiUid: t.organizer_pi_uid || '', pays: t.pays || 'France',
             ticketNumber: t.ticket_number, usedAt: t.used_at || null, usedBy: t.used_by || null
         }));
-        setCachedData(cacheKey, mapped);
+        if (mapped.length > 0) setCachedData(cacheKey, mapped);
         return mapped;
-    } catch (error) { console.error('Error loading tickets from Supabase:', error); return []; }
+    } catch (error) {
+        console.error('Error loading tickets from Supabase:', error);
+        return [];
+    }
 }
-
 // ============================================================
 // CHARGEMENT DES ÉVÉNEMENTS DEPUIS SUPABASE
 // ============================================================
-async function loadEventsFromSupabase() {
+async function loadEventsFromSupabase(forceRefresh = false) {
     const cacheKey = 'betix_cached_events';
-    const cached = getCachedData(cacheKey, CACHE_DURATION_EVENTS);
-    if (cached) { console.log('📦 Using cached events'); return cached; }
-    try {
-        const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
-        if (error) throw error;
-        const mapped = (data || []).map(e => {
-            let imagesArray = [];
-            if (e.image_urls) {
-                try { const parsed = JSON.parse(e.image_urls); if (Array.isArray(parsed)) imagesArray = parsed.filter(url => url && typeof url === 'string' && url.startsWith('http')); }
-                catch(parseErr) { console.warn('Could not parse image_urls for event', e.id, parseErr); }
-            }
-            if (imagesArray.length === 0 && e.image_url && e.image_url.startsWith('http')) imagesArray.push(e.image_url);
-            if (imagesArray.length === 0) imagesArray.push(eventImagesList[e.category] || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&h=400&fit=crop');
-            const standardSeats = e.standard_seats || 0;
-            const standardSold = e.standard_sold || 0;
-            return {
-                id: String(e.id), title: e.title || 'Untitled', category: e.category || '', pays: e.pays || 'France', country: e.pays || 'France',
-                date: e.event_date || new Date().toISOString(), location: e.location || '', description: e.description || '', conditions: e.conditions || '',
-                price: e.ticket_price_standard || 0, seatsTotal: e.max_tickets || 0, seatsLeft: (e.max_tickets || 0) - standardSold,
-                images: imagesArray, coverImage: imagesArray[0] || '', organizer: e.organizer_pi_uid || '', organizerName: e.organizer_name || '', organizerPiUid: e.organizer_pi_uid || '',
-                createdAt: e.created_at || new Date().toISOString(), durationValue: e.duration_value || null, durationUnit: e.duration_unit || null,
-                standardSeats, standardSold, standardLeft: standardSeats - standardSold, isDemo: Boolean(e.is_demo),
-                status: e.status || 'active', cancelledAt: e.cancelled_at || null, cancellationReason: e.cancellation_reason || null,
-                ticketTypes: { standard: { enabled: e.ticket_standard_enabled || false, price: e.ticket_price_standard || 0 } }
-            };
-        });
-        setCachedData(cacheKey, mapped);
-        return mapped;
-    } catch (error) { console.error('Error loading events from Supabase:', error); return []; }
-}
+    if (forceRefresh) localStorage.removeItem(cacheKey);
+    const cached = forceRefresh ? null : getCachedData(cacheKey, CACHE_DURATION_EVENTS);
+    if (Array.isArray(cached) && cached.length > 0) {
+        console.log('📦 Using cached events');
+        return cached;
+    }
 
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const { data, error } = await supabaseClient
+                .from('events')
+                .select('*')
+                .order('event_date', { ascending: true });
+            if (error) throw error;
+
+            const mapped = (data || []).map(e => {
+                let imagesArray = [];
+                if (e.image_urls) {
+                    try {
+                        const parsed = JSON.parse(e.image_urls);
+                        if (Array.isArray(parsed)) imagesArray = parsed.filter(url => url && typeof url === 'string' && url.startsWith('http'));
+                    } catch (parseErr) {
+                        console.warn('Could not parse image_urls for event', e.id, parseErr);
+                    }
+                }
+                if (imagesArray.length === 0 && e.image_url && e.image_url.startsWith('http')) imagesArray.push(e.image_url);
+                if (imagesArray.length === 0) imagesArray.push(eventImagesList[e.category] || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&h=400&fit=crop');
+                const standardSeats = e.standard_seats || 0;
+                const standardSold = e.standard_sold || 0;
+                return {
+                    id: String(e.id), title: e.title || 'Untitled', category: e.category || '', pays: e.pays || 'France', country: e.pays || 'France',
+                    date: e.event_date || new Date().toISOString(), location: e.location || '', description: e.description || '', conditions: e.conditions || '',
+                    price: e.ticket_price_standard || 0, seatsTotal: e.max_tickets || 0, seatsLeft: (e.max_tickets || 0) - standardSold,
+                    images: imagesArray, coverImage: imagesArray[0] || '', organizer: e.organizer_pi_uid || '', organizerName: e.organizer_name || '', organizerPiUid: e.organizer_pi_uid || '',
+                    createdAt: e.created_at || new Date().toISOString(), durationValue: e.duration_value || null, durationUnit: e.duration_unit || null,
+                    standardSeats, standardSold, standardLeft: standardSeats - standardSold, isDemo: Boolean(e.is_demo),
+                    status: e.status || 'active', cancelledAt: e.cancelled_at || null, cancellationReason: e.cancellation_reason || null,
+                    ticketTypes: { standard: { enabled: e.ticket_standard_enabled || false, price: e.ticket_price_standard || 0 } }
+                };
+            });
+            // Do not cache a blank response: mobile networks can briefly return empty data during startup.
+            if (mapped.length > 0) setCachedData(cacheKey, mapped);
+            return mapped;
+        } catch (error) {
+            lastError = error;
+            console.warn(`[Betix] Events fetch attempt ${attempt}/3 failed:`, error);
+            if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        }
+    }
+
+    console.error('Error loading events from Supabase after retries:', lastError);
+    try {
+        const local = JSON.parse(localStorage.getItem('betix_events') || '[]');
+        if (Array.isArray(local) && local.length) return local;
+        const backup = restoreBackupData();
+        if (Array.isArray(backup?.events) && backup.events.length) return backup.events;
+    } catch (_) {}
+    return [];
+}
 // ============================================================
 // SAUVEGARDE PERMANENTE
 // ============================================================
@@ -1886,14 +1936,15 @@ async function loadAllFromSupabase() {
     console.log('=== LOAD ALL FROM SUPABASE ==='); loadUsedTickets(); updateSyncStatus('loading');
     const userIdentifier = currentUser.piUid || currentUser.wallet;
     const eventsCached = getCachedData('betix_cached_events', CACHE_DURATION_EVENTS);
-    const ticketsCached = userIdentifier ? getCachedData('betix_cached_tickets_' + userIdentifier, CACHE_DURATION_TICKETS) : [];
-    if (!eventsCached) showEventSkeletons(6);
-    if (eventsCached && (!userIdentifier || ticketsCached)) {
+    const ticketsCached = userIdentifier ? getCachedData(getBetixTicketCacheKey(userIdentifier), CACHE_DURATION_TICKETS) : [];
+    const hasUsableEventCache = Array.isArray(eventsCached) && eventsCached.length > 0;
+    if (!hasUsableEventCache) showEventSkeletons(6);
+    if (hasUsableEventCache && (!userIdentifier || Array.isArray(ticketsCached))) {
         console.log('✅ Using full cache for events and tickets'); events = normalizeDemoEventSeats(eventsCached); if (userIdentifier) tickets = ticketsCached; else tickets = JSON.parse(localStorage.getItem('betix_tickets') || '[]');
         saveBackupData(events,tickets); updateSyncStatus('success'); renderEventsByCategory(); renderTickets(); renderHistory(); updateProfilePage(); return;
     }
     try {
-        const supabaseEvents = await loadEventsFromSupabase();
+        const supabaseEvents = await loadEventsFromSupabase(false);
         const localEvents = JSON.parse(localStorage.getItem('betix_events') || '[]');
         events = normalizeDemoEventSeats(mergeArraysById(localEvents, supabaseEvents)); localStorage.setItem('betix_events', JSON.stringify(events)); saveBackupData(events,tickets);
     } catch(error) { console.error('Error loading events from Supabase:',error); events=normalizeDemoEventSeats(JSON.parse(localStorage.getItem('betix_events')||'[]')); }
