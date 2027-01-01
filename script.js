@@ -6035,13 +6035,11 @@ async function initApp() {
         saveUser();
         initBetixAuthGate();
 
+        // The entry screen is handled by betixAuthGate. Do not show a second legacy loader/page.
         const loader = document.getElementById('loader');
-        const main = document.getElementById('main-content');
-        if (loader && main) {
-            setTimeout(() => {
-                loader.classList.add('hidden');
-                setTimeout(() => { loader.style.display = 'none'; main.style.display = 'block'; updateUserInfo(); updateProfilePage(); updateConnectButtons(); }, 600);
-            }, 3000);
+        if (loader) {
+            loader.classList.add('hidden');
+            loader.style.display = 'none';
         }
         await loadAppSettings();
         detectLanguage();
@@ -6329,10 +6327,26 @@ function clearBetixPiAuthSession() {
 
 function closeBetixAuthGate() {
     const gate = document.getElementById('betixAuthGate');
-    if (gate) gate.hidden = true;
+    if (gate) {
+        gate.hidden = true;
+        gate.removeAttribute('aria-hidden');
+    }
     document.body.classList.remove('betix-auth-required');
     const main = document.getElementById('main-content');
-    if (main) main.style.display = 'block';
+    if (main) {
+        main.hidden = false;
+        main.style.display = 'block';
+        main.style.visibility = 'visible';
+        main.style.opacity = '1';
+    }
+    ['loader', 'globalLoader'].forEach(id => {
+        const legacyLoader = document.getElementById(id);
+        if (legacyLoader) {
+            legacyLoader.classList.add('hidden');
+            legacyLoader.style.display = 'none';
+            legacyLoader.setAttribute('aria-hidden', 'true');
+        }
+    });
 }
 
 function openBetixAuthGate(message) {
@@ -6340,7 +6354,11 @@ function openBetixAuthGate(message) {
     const feedback = document.getElementById('betixAuthFeedback');
     if (feedback && message) feedback.textContent = message;
     document.body.classList.add('betix-auth-required');
-    if (gate) gate.hidden = false;
+    if (gate) {
+        gate.hidden = false;
+        gate.style.removeProperty('display');
+        gate.removeAttribute('aria-hidden');
+    }
 }
 
 
@@ -6358,53 +6376,53 @@ async function connectFromWelcomeScreen() {
         button.classList.add('is-loading');
     }
     if (loader) loader.hidden = false;
-    if (feedback) feedback.textContent = 'Waiting for Pi Browser approval…';
+    if (feedback) feedback.textContent = 'Connecting to Pi Network…';
 
     try {
-        const ready = await ensurePiSDKReady();
-        const piSdk = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
-        if (!ready || !piSdk || typeof piSdk.authenticate !== 'function') {
-            throw new Error('Pi SDK is unavailable. Please open Betix inside Pi Browser.');
+        // Use the exact same connection flow as the existing menu button.
+        // This keeps one Pi authentication path for the entire application.
+        await connectToPi();
+
+        const session = getBetixPiAuthSession();
+        if (!session?.accessToken || !currentUser?.wallet || currentUser.wallet === 'demo_user') {
+            throw new Error('Pi sign-in was not completed. Please approve the request in Pi Browser and try again.');
         }
 
-        // Only request username for app access. Payment permission is requested
-        // later, at checkout, when the user actually chooses to buy a ticket.
-        const auth = await piSdk.authenticate(['username'], onIncompletePaymentFound);
-        if (!auth?.accessToken || !auth?.user?.username) {
-            throw new Error('Pi did not return a valid login session. Please try again.');
+        // Explicitly enter the existing application after successful Pi authentication.
+        const gate = document.getElementById('betixAuthGate');
+        if (gate) gate.hidden = true;
+        document.body.classList.remove('betix-auth-required');
+
+        const main = document.getElementById('main-content');
+        if (main) {
+            main.hidden = false;
+            main.style.display = 'block';
+            main.style.visibility = 'visible';
+            main.style.opacity = '1';
         }
 
-        saveBetixPiAuthSession(auth);
-        piPaymentScopeReady = false;
-        piUser = auth.user;
-        currentUser.wallet = auth.user.username;
-        currentUser.piUid = auth.user.username;
-        currentUser.name = auth.user.username;
-        if (!currentUser.memberSince) currentUser.memberSince = String(new Date().getFullYear());
-        if (!currentUser.loyaltyPoints) currentUser.loyaltyPoints = 0;
-        saveUser();
+        // Remove any legacy loading overlay so the old blue welcome screen cannot reappear.
+        ['loader', 'globalLoader'].forEach(id => {
+            const oldLoader = document.getElementById(id);
+            if (oldLoader) {
+                oldLoader.classList.add('hidden');
+                oldLoader.style.display = 'none';
+                oldLoader.setAttribute('aria-hidden', 'true');
+            }
+        });
 
-        // A network/profile sync failure must not undo a successful Pi sign-in.
-        try { await loadProfileData(); } catch (e) { console.warn('[Betix login] Profile load skipped:', e); }
-        try { await syncUserToSupabase(); } catch (e) { console.warn('[Betix login] User sync skipped:', e); }
-
-        updateActivity();
         updateUserInfo();
         updateProfilePage();
         updateConnectButtons();
-        closeBetixAuthGate();
-
-        // Continue normal application hydration after authentication.
-        try { await loadAllFromSupabase(); } catch (e) { console.warn('[Betix login] Data refresh skipped:', e); }
-        try { renderEventsByCategory(); } catch (e) { console.warn('[Betix login] Event render skipped:', e); }
-        try { initRealtimeNotifications(); } catch (e) { console.warn('[Betix login] Realtime init skipped:', e); }
-        try { trackUserConnection(); } catch (e) { console.warn('[Betix login] Connection tracking skipped:', e); }
-        showToast('Betix', 'Connected as @' + auth.user.username, 'success');
+        try { renderEventsByCategory(); } catch (e) { console.warn('[Betix] Initial render:', e); }
+        showToast('Betix', 'Welcome, @' + currentUser.wallet, 'success');
     } catch (error) {
-        console.error('[Betix welcome login] Pi authentication failed:', error);
-        if (feedback) {
-            feedback.textContent = error?.message || 'Unable to connect to Pi Network. Please try again.';
-        }
+        console.error('[Betix welcome login] Connection failed:', error);
+        if (feedback) feedback.textContent = error?.message || 'Unable to connect. Please try again.';
+        // Stay on the single white login page when authentication fails.
+        const gate = document.getElementById('betixAuthGate');
+        if (gate) gate.hidden = false;
+        document.body.classList.add('betix-auth-required');
     } finally {
         if (button) {
             button.dataset.busy = '0';
