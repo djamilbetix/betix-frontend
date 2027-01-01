@@ -3544,22 +3544,10 @@ async function confirmPurchase(eventId, quantity) {
             return;
         }
 
-        // Request the Pi payments scope only when the user starts a purchase.
-        if (!piPaymentScopeReady) {
-            setPurchaseFeedback('Authorizing Pi payments…', 'info');
-            const paymentAuth = await Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
-            if (!paymentAuth?.user?.username) {
-                throw new Error('Pi payment authorization was not completed.');
-            }
-            piUser = paymentAuth.user;
-            saveBetixPiAuthSession(paymentAuth);
-            piPaymentScopeReady = true;
-            currentUser.wallet = paymentAuth.user.username;
-            currentUser.piUid = paymentAuth.user.username;
-            currentUser.name = paymentAuth.user.username;
-            saveUser();
-            updateUserInfo();
-            updateConnectButtons();
+        // Pi identity and payment permissions were approved once on the welcome page.
+        // Never call Pi.authenticate() from checkout: go straight to Pi Wallet.
+        if (!piPaymentScopeReady || !piUser?.username) {
+            throw new Error('Your Pi session is not ready. Please return to the Betix welcome page and connect once before purchasing.');
         }
 
         closeQuantityPopup();
@@ -6521,10 +6509,10 @@ async function connectFromWelcomeScreen() {
             throw new Error('Pi SDK is unavailable. Open Betix inside Pi Browser and try again.');
         }
 
-        // Login uses identity permission only. Payment permission is requested
-        // by the existing checkout flow when a user actually buys a ticket.
+        // Request identity and Pi payment permissions together on the welcome page.
+        // Checkout reuses this approved session and must never open another auth prompt.
         const auth = await Promise.race([
-            piSdk.authenticate(['username'], onIncompletePaymentFound),
+            piSdk.authenticate(['username', 'payments'], onIncompletePaymentFound),
             new Promise((_, reject) => setTimeout(
                 () => reject(new Error('Pi sign-in timed out. Please approve the request in Pi Browser and retry.')),
                 60000
@@ -6536,7 +6524,7 @@ async function connectFromWelcomeScreen() {
         }
 
         saveBetixPiAuthSession(auth);
-        piPaymentScopeReady = false;
+        piPaymentScopeReady = true;
         piUser = auth.user;
         currentUser.wallet = auth.user.username;
         currentUser.piUid = auth.user.uid || auth.user.user_id || auth.user.username;
@@ -6597,43 +6585,32 @@ function initBetixStartupLoader() {
         if (gate) {
             gate.hidden = true;
             gate.setAttribute('aria-hidden', 'true');
+            gate.style.setProperty('display', 'none', 'important');
         }
         setBetixAuthChromeHidden(false);
         return;
     }
 
-    // No login content is allowed to appear during this four-second loader phase.
+    // Keep the login page completely hidden while the simple spinner runs.
     setBetixAuthChromeHidden(true);
     if (gate) {
         gate.hidden = true;
         gate.setAttribute('aria-hidden', 'true');
-        gate.style.display = 'none';
+        gate.style.setProperty('display', 'none', 'important');
         gate.style.opacity = '0';
     }
-
-    if (!startup) {
-        // Defensive fallback for a missing loader element.
-        if (gate) {
-            gate.style.removeProperty('display');
-            gate.hidden = false;
-            gate.removeAttribute('aria-hidden');
-            gate.style.opacity = '1';
-        }
-        setBetixAuthChromeHidden(true);
-        return;
+    if (startup) {
+        startup.style.display = 'flex';
+        startup.style.opacity = '1';
+        startup.setAttribute('aria-hidden', 'false');
     }
 
-    startup.style.display = 'flex';
-    startup.style.opacity = '1';
-    startup.style.transition = 'none';
-    startup.setAttribute('aria-hidden', 'false');
-
-    // Reveal the sign-in page once, only after exactly 4,000 ms.
     window.setTimeout(() => {
-        startup.style.display = 'none';
-        startup.style.opacity = '0';
-        startup.setAttribute('aria-hidden', 'true');
-
+        if (startup) {
+            startup.style.display = 'none';
+            startup.style.opacity = '0';
+            startup.setAttribute('aria-hidden', 'true');
+        }
         if (gate) {
             gate.style.removeProperty('display');
             gate.hidden = false;
@@ -6654,11 +6631,7 @@ function initBetixAuthGate(deferReveal = false) {
     }
     if (piBtn && !piBtn.dataset.bound) {
         piBtn.dataset.bound = '1';
-        piBtn.addEventListener('click', () => {
-            const feedback = document.getElementById('betixAuthFeedback');
-            if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
-            startPiSignIn();
-        });
+        piBtn.addEventListener('click', connectFromWelcomeScreen);
     }
 
     const gate = document.getElementById('betixAuthGate');
@@ -6875,11 +6848,21 @@ async function bootBetixApplication() {
         }
         try { initBetixStartupLoader(); } catch (error) {
             console.error('[Betix] Startup loader init:', error);
-            if (startup) startup.style.display = 'none';
+            if (startup) {
+                startup.style.display = 'flex';
+                startup.style.opacity = '1';
+            }
             if (!hasSession && gate) {
-                gate.hidden = false;
-                gate.removeAttribute('aria-hidden');
+                gate.hidden = true;
+                gate.setAttribute('aria-hidden', 'true');
+                gate.style.setProperty('display', 'none', 'important');
                 setBetixAuthChromeHidden(true);
+                window.setTimeout(() => {
+                    if (startup) startup.style.display = 'none';
+                    gate.style.removeProperty('display');
+                    gate.hidden = false;
+                    gate.removeAttribute('aria-hidden');
+                }, 4000);
             }
         }
     }
