@@ -1785,9 +1785,9 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
         updateScanEventSelectionUI();
         if (manualRefresh && events.length) showToast('Liste actualisée', `${events.length} événement(s) trouvé(s).`, 'success');
     } catch (err) {
-        select.innerHTML = '<option value="">— Événements indisponibles —</option>';
+        select.innerHTML = '<option value="">— Liste momentanément indisponible —</option>';
         help.textContent = '';
-        showToast('Événements indisponibles', 'Impossible de charger vos événements pour le moment. Réessayez.', 'error');
+        if (manualRefresh) showToast('Événements indisponibles', 'La liste n’a pas pu être actualisée. Réessayez dans un instant.', 'error');
         console.warn('Organizer events load:', err);
     } finally {
         select.disabled = false;
