@@ -6328,22 +6328,31 @@ function clearBetixPiAuthSession() {
 
 function setBetixAuthChromeHidden(hidden) {
     document.body.classList.toggle('betix-auth-required', !!hidden);
-    ['bottomNav', 'chatFloatBtn', 'chatWidget'].forEach(id => {
+    const ids = ['mainHeader', 'bottomNav', 'chatFloatBtn', 'chatWidget'];
+    ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.style.setProperty('display', hidden ? 'none' : '', 'important');
-        el.style.setProperty('visibility', hidden ? 'hidden' : '', 'important');
-        el.style.setProperty('pointer-events', hidden ? 'none' : '', 'important');
+        if (hidden) {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+        } else {
+            el.style.removeProperty('display');
+            el.style.removeProperty('visibility');
+            el.style.removeProperty('pointer-events');
+        }
     });
     const main = document.getElementById('main-content');
     if (main) {
         main.hidden = !!hidden;
         if (hidden) {
             main.style.setProperty('display', 'none', 'important');
+            main.style.setProperty('pointer-events', 'none', 'important');
         } else {
             main.style.removeProperty('display');
-            main.style.removeProperty('visibility');
-            main.style.removeProperty('opacity');
+            main.style.removeProperty('pointer-events');
+            main.style.visibility = 'visible';
+            main.style.opacity = '1';
         }
     }
 }
@@ -6355,6 +6364,7 @@ function closeBetixAuthGate() {
         gate.removeAttribute('aria-hidden');
     }
     setBetixAuthChromeHidden(false);
+    initBetixPrimaryNavigation();
     const main = document.getElementById('main-content');
     if (main) {
         main.hidden = false;
@@ -6468,6 +6478,22 @@ async function connectFromWelcomeScreen() {
     }
 }
 
+
+
+function initBetixPrimaryNavigation() {
+    const bindings = [
+        ['navHome', () => { if (typeof window.showPage === 'function') window.showPage('home'); }],
+        ['navCreate', () => { if (typeof window.showPage === 'function') window.showPage('create'); }],
+        ['navMenu', () => { if (typeof window.openSidebar === 'function') window.openSidebar(); }]
+    ];
+    bindings.forEach(([id, action]) => {
+        const button = document.getElementById(id);
+        if (button && button.dataset.betixPrimaryBound !== '1') {
+            button.dataset.betixPrimaryBound = '1';
+            button.addEventListener('click', action);
+        }
+    });
+}
 
 function initBetixStartupLoader() {
     const startup = document.getElementById('betixStartupLoader');
@@ -6690,3 +6716,5 @@ window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublic
 
 window.startPiSignIn = startPiSignIn;
 window.handlePiSignInCallback = handlePiSignInCallback;
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBetixPrimaryNavigation); else initBetixPrimaryNavigation();
