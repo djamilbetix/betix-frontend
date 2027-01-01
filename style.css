@@ -8267,3 +8267,55 @@ body:has(#betixAuthGate:not([hidden])) .betix-auth-secondary {
     color: #08143f !important;
     border: 2px solid #08143f !important;
 }
+
+
+/* FINAL SINGLE ENTRY SCREEN — suppress legacy blue splash/loader */
+html, body { min-height: 100%; }
+body.betix-auth-required {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #08143f !important;
+    overflow: hidden !important;
+}
+body.betix-auth-required #main-content,
+body.betix-auth-required #loader,
+body.betix-auth-required #globalLoader,
+body.betix-auth-required .bottom-nav,
+body.betix-auth-required .bottom-navigation,
+body.betix-auth-required #bottomNav,
+body.betix-auth-required #chatWidget,
+body.betix-auth-required #chatFloatBtn,
+body.betix-auth-required [id*="chat" i],
+body.betix-auth-required [class*="chat" i],
+body.betix-auth-required footer,
+body.betix-auth-required header {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+#betixAuthGate {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #08143f !important;
+}
+#betixAuthGate .betix-auth-card {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #08143f !important;
+    border: 2px solid #dce4f4 !important;
+    box-shadow: 0 14px 42px rgba(8,20,63,.08) !important;
+    backdrop-filter: none !important;
+}
+#betixAuthGate .betix-auth-card h1 { color: #08143f !important; }
+#betixAuthGate .betix-auth-subtitle,
+#betixAuthGate .betix-auth-note { color: #52617d !important; }
+#betixAuthGate .betix-auth-primary {
+    color: #08143f !important;
+    background: #f5b400 !important;
+    border: 2px solid #08143f !important;
+}
+#betixAuthGate .betix-auth-secondary {
+    color: #08143f !important;
+    background: #ffffff !important;
+    border: 2px solid #08143f !important;
+}
