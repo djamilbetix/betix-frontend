@@ -8364,3 +8364,95 @@ body.betix-auth-required footer {
     pointer-events: none !important;
 }
 #betixAuthGate[hidden] { display: none !important; }
+
+
+/* BETIX — text-only home header */
+#main-content header img,
+header .brand-logo,
+header .logo img,
+.app-header .logo img,
+.navbar-brand img {
+    display: none !important;
+}
+#main-content header .brand,
+#main-content header .logo,
+#main-content header .brand-name,
+#main-content header .navbar-brand,
+.app-header .brand,
+.app-header .logo,
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0 !important;
+}
+#main-content header .brand::before,
+#main-content header .logo::before,
+#main-content header .brand-name::before,
+#main-content header .navbar-brand::before,
+.app-header .brand::before,
+.app-header .logo::before,
+.navbar-brand::before {
+    content: none !important;
+}
+.betix-startup-loader {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    background: #ffffff !important;
+    color: #08143f !important;
+    transition: opacity .22s ease;
+}
+.betix-startup-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 3px;
+}
+.betix-startup-ring {
+    position: absolute;
+    inset: 0;
+    border: 5px solid #e6ebf5;
+    border-top-color: #f5b400;
+    border-right-color: #08143f;
+    border-radius: 50%;
+    animation: betix-startup-rotate .85s linear infinite;
+}
+.betix-startup-b {
+    color: #08143f;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+}
+.betix-startup-wordmark {
+    color: #08143f;
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: .4px;
+}
+.betix-startup-dots {
+    display: inline-block;
+    width: 1.2em;
+    text-align: left;
+    overflow: hidden;
+    animation: betix-startup-ellipsis 1.2s steps(4, end) infinite;
+}
+.betix-startup-loader p {
+    margin: 3px 0 0;
+    color: #65718a;
+    font-size: 13px;
+    font-weight: 600;
+}
+@keyframes betix-startup-rotate { to { transform: rotate(360deg); } }
+@keyframes betix-startup-ellipsis {
+    0% { width: 0; }
+    25% { width: .4em; }
+    50% { width: .8em; }
+    75%, 100% { width: 1.2em; }
+}
