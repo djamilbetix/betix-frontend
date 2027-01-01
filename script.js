@@ -3861,6 +3861,8 @@ async function connectToPi() {
                 const scopes = ['username', 'payments'];
                 const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
                 if (auth && auth.user) {
+                    saveBetixPiAuthSession(auth);
+                    closeBetixAuthGate();
                     piUser = auth.user;
                     currentUser.wallet = piUser.username;
                     currentUser.piUid = piUser.username;
@@ -3880,6 +3882,7 @@ async function connectToPi() {
                     trackUserConnection();
                     renderEventsByCategory();
                     updateConnectButtons();
+                    closeBetixAuthGate();
                     await loadAllFromSupabase();
                     await syncAllToSupabase();
                     currentFilter = 'All';
@@ -5135,17 +5138,17 @@ async function renderOrganizerScanHistory() {
     if (heading) heading.textContent = scanEnglish('scanHistoryTitle');
     container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryLoading')) + '</p>';
     try {
-        if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
-            container.innerHTML = '<p class="betix-checkin-empty">Open Betix in Pi Browser and sign in.</p>';
+        const auth = getBetixPiAuthSession();
+        if (!auth?.accessToken) {
+            container.innerHTML = '<p class="betix-checkin-empty">Connectez-vous depuis l’écran d’accueil Betix pour consulter cet historique.</p>';
             return;
         }
-        const auth = await window.Pi.authenticate(['username'], function() {});
-        const operatorId = String(auth?.user?.uid || auth?.user?.user_id || '');
+        const operatorId = String(auth.user?.uid || auth.user?.user_id || window.piSignInIdentity?.uid || '');
         if (!operatorId) { container.innerHTML = '<p class="betix-checkin-empty">Pi identity could not be verified.</p>'; return; }
 
         // Read only events owned by the Pi-authenticated organizer.
         const { data: ownedEvents, error: eventsError } = await supabaseClient.from('events')
-            .select('id,title,organizer_pi_uid,event_date').eq('organizer_pi_uid', operatorId).order('event_date', { ascending: false });
+            .select('id,title,organizer_pi_uid,event_date').eq('organizer_pi_uid', String(auth.user?.username || window.piSignInIdentity?.username || currentUser.piUid || operatorId)).order('event_date', { ascending: false });
         if (eventsError) throw eventsError;
         const headingWrap = document.querySelector('.betix-checkin-history-heading');
         if (headingWrap && !document.getElementById('betixOrganizerScanControls')) {
@@ -5187,13 +5190,8 @@ async function validateScannedTicket(rawCode) {
     ticketScanBusy = true;
     setTicketScanStatus(scanEnglish('scanVerifying'));
     try {
-        if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
-            throw new Error('Open Betix in Pi Browser and sign in to verify your identity.');
-        }
-        // Obtain a fresh Pi access token for every validation. Never trust a UID
-        // copied from localStorage or a browser profile.
-        const auth = await window.Pi.authenticate(['username'], function() {});
-        if (!auth || !auth.accessToken) throw new Error('Pi authentication required. Please reconnect.');
+        const auth = getBetixPiAuthSession();
+        if (!auth?.accessToken) throw new Error('Votre session Pi a expiré. Reconnectez-vous depuis l’écran d’accueil Betix.');
         const response = await fetch('https://api.betix-app.com/api/tickets/validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
@@ -6000,6 +5998,7 @@ async function initApp() {
         // Preserve existing Betix profile fields and use Pi username for legacy relations.
         restorePiSignInIdentity();
         saveUser();
+        initBetixAuthGate();
 
         const loader = document.getElementById('loader');
         const main = document.getElementById('main-content');
@@ -6256,6 +6255,91 @@ window.exportEventsCSV=exportEventsCSV;window.exportTicketsCSV=exportTicketsCSV;
 // PI SIGN-IN (OAuth implicit flow) — external-browser identity
 // This is deliberately separate from Pi.authenticate(), which remains
 // responsible for native Pi Browser payment authorization.
+// One authenticated Pi session is shared by the whole Betix app.
+// Keep the short-lived bearer token in sessionStorage only (never localStorage).
+let betixPiAuthSession = null;
+
+function saveBetixPiAuthSession(auth) {
+    if (!auth || !auth.accessToken) return false;
+    betixPiAuthSession = {
+        accessToken: String(auth.accessToken),
+        user: auth.user || null,
+        savedAt: Date.now()
+    };
+    try {
+        sessionStorage.setItem('betix_pi_auth_session', JSON.stringify(betixPiAuthSession));
+    } catch (_) {}
+    return true;
+}
+
+function getBetixPiAuthSession() {
+    if (betixPiAuthSession?.accessToken) return betixPiAuthSession;
+    try {
+        const raw = sessionStorage.getItem('betix_pi_auth_session');
+        if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved?.accessToken) {
+                betixPiAuthSession = saved;
+                return saved;
+            }
+        }
+    } catch (_) {}
+    return null;
+}
+
+function clearBetixPiAuthSession() {
+    betixPiAuthSession = null;
+    try { sessionStorage.removeItem('betix_pi_auth_session'); } catch (_) {}
+}
+
+function closeBetixAuthGate() {
+    const gate = document.getElementById('betixAuthGate');
+    if (gate) gate.hidden = true;
+}
+
+function openBetixAuthGate(message) {
+    const gate = document.getElementById('betixAuthGate');
+    const feedback = document.getElementById('betixAuthFeedback');
+    if (feedback && message) feedback.textContent = message;
+    if (gate) gate.hidden = false;
+}
+
+function initBetixAuthGate() {
+    const connectBtn = document.getElementById('betixAuthConnectBtn');
+    const piBtn = document.getElementById('betixAuthPiBtn');
+    if (connectBtn && !connectBtn.dataset.bound) {
+        connectBtn.dataset.bound = '1';
+        connectBtn.addEventListener('click', async () => {
+            const feedback = document.getElementById('betixAuthFeedback');
+            connectBtn.disabled = true;
+            if (feedback) feedback.textContent = 'Connexion à Pi Network…';
+            try {
+                await connectToPi();
+                if (getBetixPiAuthSession()?.accessToken) closeBetixAuthGate();
+                else if (feedback) feedback.textContent = 'La connexion n’a pas abouti. Réessayez.';
+            } finally {
+                connectBtn.disabled = false;
+            }
+        });
+    }
+    if (piBtn && !piBtn.dataset.bound) {
+        piBtn.dataset.bound = '1';
+        piBtn.addEventListener('click', () => startPiSignIn());
+    }
+
+    const gate = document.getElementById('betixAuthGate');
+    if (gate) {
+        // Let the existing Betix loading animation finish before showing the entry screen.
+        gate.hidden = true;
+        window.setTimeout(() => {
+            gate.hidden = !getBetixPiAuthSession()?.accessToken;
+        }, 3650);
+    }
+}
+
+window.getBetixPiAuthSession = getBetixPiAuthSession;
+window.closeBetixAuthGate = closeBetixAuthGate;
+
 const BETIX_PI_SIGNIN_CLIENT_ID = 'eVjASv42g2Z-Vq3L-PpdjK4kVSTeixD514hoE1APuAU';
 const BETIX_PI_SIGNIN_REDIRECT_URI = 'https://betix-app.com';
 window.piSignInIdentity = window.piSignInIdentity || null;
@@ -6348,7 +6432,9 @@ async function handlePiSignInCallback() {
             verifiedAt: new Date().toISOString()
         };
         window.piSignInIdentity = identity;
+        saveBetixPiAuthSession({ accessToken, user: me });
         sessionStorage.setItem('betix_pi_signin_identity', JSON.stringify(identity));
+        closeBetixAuthGate();
         window.dispatchEvent(new CustomEvent('betix:pi-signin', { detail: identity }));
 
         // Do not write OAuth uid into piUid: the existing Betix data model uses
