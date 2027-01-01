@@ -1387,22 +1387,24 @@ async function showBetixInterstitialNow(reason) {
 }
 
 async function ensurePiSDKReady() {
-    const deadline = Date.now() + 20000;
+    const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
-        if (window.Pi && typeof window.Pi.init === 'function') {
+        const pi = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
+        if (pi && typeof pi.init === 'function' && typeof pi.authenticate === 'function') {
             try {
                 if (!piSDKReady) {
-                    window.Pi.init({ version: '2.0', sandbox: false });
+                    pi.init({ version: '2.0', sandbox: false });
                     piSDKReady = true;
                 }
-                if (typeof window.Pi.authenticate === 'function') return true;
+                return true;
             } catch (error) {
-                console.warn('[Betix] Pi SDK initialization retry:', error);
+                console.error('[Betix] Pi SDK init failed:', error);
+                throw new Error('Pi SDK initialization failed: ' + (error.message || 'Please reopen Betix in Pi Browser.'));
             }
         }
-        await new Promise(resolve => setTimeout(resolve, 400));
+        await new Promise(resolve => setTimeout(resolve, 250));
     }
-    return !!(window.Pi && typeof window.Pi.authenticate === 'function');
+    throw new Error('Pi SDK was not detected. Open Betix inside Pi Browser, then tap Connect again.');
 }
 
 const BACKEND_URL = String(
@@ -3833,7 +3835,7 @@ async function connectToPi() {
                     const ready = await ensurePiSDKReady();
                     if (!ready) throw new Error('Pi SDK not available after waiting.');
                 }
-                if (typeof Pi === 'undefined') {
+                if (!(window.Pi || (typeof Pi !== 'undefined' && Pi))) {
                     if (confirm(t('demoMode'))) {
                         currentUser.wallet = 'demo_user';
                         currentUser.piUid = 'demo_user';
@@ -3865,7 +3867,8 @@ async function connectToPi() {
                 }
 
                 const scopes = ['username', 'payments'];
-                const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+                const piSdk = window.Pi || Pi;
+                const auth = await piSdk.authenticate(scopes, onIncompletePaymentFound);
                 if (auth && auth.user) {
                     saveBetixPiAuthSession(auth);
                     closeBetixAuthGate();
@@ -6339,10 +6342,11 @@ function initBetixAuthGate() {
                     throw new Error('Pi SDK is unavailable. Please open this page in Pi Browser and try again.');
                 }
                 await connectToPi();
-                if (getBetixPiAuthSession()?.accessToken) {
+                const session = getBetixPiAuthSession();
+                if (session?.accessToken) {
                     closeBetixAuthGate();
                 } else {
-                    throw new Error('Pi sign-in was not completed. Please try again.');
+                    throw new Error('Pi authentication did not return a session. Please check Pi Browser permissions and retry.');
                 }
             } catch (error) {
                 console.error('[Betix entry] Connection failed:', error);
@@ -6366,17 +6370,9 @@ function initBetixAuthGate() {
     const gate = document.getElementById('betixAuthGate');
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
     document.body.classList.toggle('betix-auth-required', !hasSession);
+    if (gate) gate.hidden = hasSession;
     if (!hasSession) {
         document.body.classList.add('betix-auth-required');
-    }
-    if (gate) {
-        // Wait for the existing splash animation, then show the sign-in gate.
-        gate.hidden = true;
-        window.setTimeout(() => {
-            const authenticated = !!getBetixPiAuthSession()?.accessToken;
-            document.body.classList.toggle('betix-auth-required', !authenticated);
-            gate.hidden = authenticated;
-        }, 3650);
     }
 }
 
