@@ -8046,3 +8046,80 @@ body.betix-auth-required .betix-auth-note i {
 body.betix-auth-required .betix-auth-feedback {
     color: #08143f !important;
 }
+
+
+/* Final auth-only presentation: white page and no application navigation. */
+body:has(#betixAuthGate:not([hidden])) {
+    background: #fff !important;
+    overflow: hidden !important;
+}
+body:has(#betixAuthGate:not([hidden])) #main-content,
+body:has(#betixAuthGate:not([hidden])) footer,
+body:has(#betixAuthGate:not([hidden])) nav,
+body:has(#betixAuthGate:not([hidden])) [class*="bottom-nav"],
+body:has(#betixAuthGate:not([hidden])) [id*="bottomNav"],
+body:has(#betixAuthGate:not([hidden])) [id*="chat"],
+body:has(#betixAuthGate:not([hidden])) [class*="chat"],
+body:has(#betixAuthGate:not([hidden])) .bottom-navigation,
+body:has(#betixAuthGate:not([hidden])) .bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+body:has(#betixAuthGate:not([hidden])) .betix-auth-gate {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)) !important;
+    display: grid !important;
+    place-items: center !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+    z-index: 2147483647 !important;
+}
+body:has(#betixAuthGate:not([hidden])) .betix-auth-card {
+    background: #fff !important;
+    color: #08143f !important;
+    border: 2px solid #e2e8f5 !important;
+    box-shadow: 0 18px 48px rgba(8,20,63,.09) !important;
+    backdrop-filter: none !important;
+}
+body:has(#betixAuthGate:not([hidden])) .betix-auth-card h1 { color: #08143f !important; }
+body:has(#betixAuthGate:not([hidden])) .betix-auth-subtitle { color: #52617d !important; }
+body:has(#betixAuthGate:not([hidden])) .betix-auth-primary {
+    color: #08143f !important;
+    background: #f5b400 !important;
+    border: 2px solid #08143f !important;
+}
+body:has(#betixAuthGate:not([hidden])) .betix-auth-secondary {
+    color: #08143f !important;
+    background: #fff !important;
+    border: 2px solid #08143f !important;
+}
+.betix-auth-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 30px;
+    margin: 0 0 10px;
+    color: #08143f;
+    font-size: 13px;
+    font-weight: 650;
+}
+.betix-auth-loading[hidden] { display: none !important; }
+.betix-auth-spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid #dce4f4;
+    border-top-color: #f5b400;
+    border-right-color: #08143f;
+    border-radius: 50%;
+    animation: betixAuthSpin .75s linear infinite;
+}
+@keyframes betixAuthSpin { to { transform: rotate(360deg); } }
+.betix-auth-primary.is-loading { opacity: .78; cursor: progress; }
