@@ -7807,3 +7807,8 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
     .betix-organizer-scan-controls select,
     .betix-organizer-scan-controls button { flex: 1 1 100%; width: 100%; }
 }
+
+/* Betix scanner: clear owner identity and mobile-friendly event selection */
+.betix-scan-event-select select { width:100%; max-width:100%; min-width:0; }
+#betixScanEventSafety { line-height:1.55; overflow-wrap:anywhere; }
+#betixRefreshOrganizerEvents:disabled { cursor:wait; opacity:.6; }\n
