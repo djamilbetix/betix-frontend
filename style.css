@@ -8654,3 +8654,17 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
     opacity: 0 !important;
     pointer-events: none !important;
 }
+
+
+/* Pi Browser/WebKit fallback: once the startup timer removes [hidden],
+   the welcome screen must be visibly painted above the rest of the app. */
+#betixAuthGate:not([hidden]) {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 2147483647 !important;
+}
+#betixAuthGate[hidden] {
+    display: none !important;
+}
