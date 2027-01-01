@@ -25,13 +25,13 @@
 <!-- BETIX ENTRY / SIGN-IN GATE -->
 <div id="betixStartupLoader" class="betix-startup-loader" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;color:#08143f;opacity:1;">
     <div class="betix-startup-mark" aria-hidden="true">
-        <span class="betix-startup-ring"></span>
+        <span class="betix-startup-ring" style="display:block;width:76px;height:76px;border:5px solid #e6ebf5;border-top-color:#f5b400;border-right-color:#08143f;border-radius:50%;will-change:transform;-webkit-animation:betix-startup-rotate .85s linear infinite;animation:betix-startup-rotate .85s linear infinite;"></span>
         <span class="betix-startup-b">B</span>
     </div>
     <div class="betix-startup-wordmark">Betix<span class="betix-startup-dots">...</span></div>
     <p>Loading your experience</p>
 </div>
-<section id="betixAuthGate" class="betix-auth-gate" aria-labelledby="betixAuthTitle" style="background:#ffffff !important;color:#08143f;">
+<section id="betixAuthGate" class="betix-auth-gate" hidden aria-labelledby="betixAuthTitle" style="background:#ffffff !important;color:#08143f;">
     <div class="betix-auth-card" style="background:#ffffff !important;color:#08143f;border:2px solid #dce4f4;">
         <div class="betix-auth-brand">
             <img src="/Logo.jpg.jpeg" alt="Betix logo" class="betix-auth-logo"
@@ -1461,18 +1461,7 @@
 
 <!-- MAIN -->
 <main class="scan-main">
-
-    <section class="betix-scan-event-select" id="betixScanEventPanel" style="display:block;position:relative;z-index:2;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);border:2px solid #F5B400;border-radius:22px;padding:clamp(16px,3vw,24px);margin:0 0 18px;box-shadow:0 12px 32px rgba(11,31,92,.10)">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#0B1F5C;font-weight:800;font-size:1.05rem"><i class="fas fa-calendar-check" style="color:#D99B00"></i><span>1. Choisir l’événement à contrôler</span></div>
-      <label for="betixSelectedScanEvent" style="display:block;font-weight:700;color:#0B1F5C;margin-bottom:8px">Sélectionnez d’abord votre propre événement</label>
-      <select id="betixSelectedScanEvent" aria-describedby="betixScanEventHelp" onchange="handleScanEventChange(this.value)" style="display:block;width:100%;min-height:54px;border:2px solid #0B1F5C;border-radius:12px;padding:12px 14px;font:inherit;font-size:1rem;font-weight:600;background:#fff;color:#111827"><option value="">Chargement de vos événements Pi…</option></select>
-      <p id="betixScanEventHelp" role="status" aria-live="polite" style="display:block;margin-top:8px;color:#52627a;font-size:.82rem">Seuls les événements publiés par votre compte Pi peuvent être autorisés à vérifier les tickets des participants.</p>
-      <button type="button" id="betixRefreshOrganizerEvents" onclick="loadOrganizerEventsForScanner(true)" style="margin-top:10px;border:0;border-radius:10px;padding:10px 14px;background:#0B1F5C;color:#fff;font-weight:700;cursor:pointer"><i class="fas fa-sync-alt"></i> Actualiser mes événements</button>
-      <div id="betixScanEventSafety" style="margin-top:14px;padding:14px 16px;border-radius:14px;background:#eef3fa;color:#26364f;font-size:.88rem;line-height:1.55;border:1px solid #e1e8f2"><i class="fas fa-shield-alt" style="color:#0B1F5C"></i> Seuls les événements publiés par votre compte Pi peuvent être autorisés à vérifier les tickets des participants.</div>
-    </section>
-
-
-    <div class="scan-stats">
+<div class="scan-stats">
         <div class="stat-mini">
             <div class="num" id="statToday">0</div>
             <div class="label">Today</div>
@@ -1578,7 +1567,10 @@
 
     <div class="history-actions">
         <button class="btn-export-history" onclick="exportHistoryCSV()">
-            <i class="fas fa-file-csv"></i> Exporter CSV
+            <i class="fas fa-file-csv"></i> Télécharger CSV
+        </button>
+        <button class="btn-export-history" onclick="printScanHistory()">
+            <i class="fas fa-print"></i> Imprimer
         </button>
         <button class="btn-clear-history" onclick="clearHistory()">
             <i class="fas fa-trash"></i> Vider l'historique
@@ -1739,140 +1731,6 @@ function updateStatsUI() {
     document.getElementById('statValid').textContent = scanStats.valid || 0;
 }
 
-async function loadOrganizerEventsForScanner(manualRefresh = false) {
-    const select = document.getElementById('betixSelectedScanEvent');
-    const help = document.getElementById('betixScanEventHelp');
-    const refreshButton = document.getElementById('betixRefreshOrganizerEvents');
-    if (!select || !help) return;
-
-    const previousValue = String(select.value || localStorage.getItem('betix_selected_scan_event') || '');
-    select.disabled = true;
-    if (refreshButton) { refreshButton.disabled = true; refreshButton.style.opacity = '.65'; }
-    select.innerHTML = '<option value="">Loading your events…</option>';
-    help.textContent = 'Verifying your Pi account and loading your published events…';
-
-    try {
-        const auth = typeof window.getBetixPiAuthSession === 'function'
-            ? window.getBetixPiAuthSession()
-            : null;
-        const accessToken = auth?.accessToken || '';
-        if (!accessToken) {
-            throw new Error('Your Pi session is unavailable. Sign in from the Betix welcome screen, then reopen Scan Ticket.');
-        }
-
-        scannerPiAccessToken = accessToken;
-        let signedIdentity = null;
-        try { signedIdentity = JSON.parse(sessionStorage.getItem('betix_pi_signin_identity') || 'null'); } catch (_) {}
-        verifiedScannerUsername = String(auth?.user?.username || signedIdentity?.username || window.piSignInIdentity?.username || currentUser?.wallet || '').trim();
-        verifiedScannerPiUid = String(auth?.user?.uid || auth?.user?.user_id || signedIdentity?.uid || window.piSignInIdentity?.uid || currentUser?.oauthPiUid || currentUser?.piUid || '').trim() || null;
-
-        const safety = document.getElementById('betixScanEventSafety');
-        if (safety) safety.textContent = `Only events published by ${verifiedScannerUsername ? '@' + verifiedScannerUsername : 'your verified Pi account'} can be selected to validate tickets.`;
-
-        const backendBase = String(window.BETIX_CONFIG?.backendURL || 'https://api.betix-app.com').replace(/\/+$/, '');
-        let result = null;
-        let lastError = null;
-
-        for (let attempt = 1; attempt <= 2; attempt++) {
-            const controller = new AbortController();
-            const requestTimer = setTimeout(() => controller.abort(), 22000);
-            try {
-                const response = await fetch(backendBase + '/api/organizer/events', {
-                    method: 'GET',
-                    cache: 'no-store',
-                    credentials: 'omit',
-                    signal: controller.signal,
-                    headers: {
-                        Authorization: 'Bearer ' + accessToken,
-                        Accept: 'application/json',
-                        'Cache-Control': 'no-cache'
-                    }
-                });
-                const payload = await response.json().catch(() => ({}));
-                if (!response.ok || !payload.success) {
-                    const error = new Error(payload.message || `Unable to load events (HTTP ${response.status}).`);
-                    error.status = response.status;
-                    throw error;
-                }
-                result = payload;
-                break;
-            } catch (error) {
-                lastError = error;
-                if (error.status === 401 || error.status === 403) break;
-                if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 900));
-            } finally {
-                clearTimeout(requestTimer);
-            }
-        }
-        if (!result) throw lastError || new Error('Unable to contact the Betix server. Check your connection and retry.');
-
-        const events = Array.isArray(result.events) ? result.events : [];
-        if (result.username) {
-            verifiedScannerUsername = String(result.username).trim();
-            if (safety) safety.textContent = `Only events published by @${verifiedScannerUsername} can be selected to validate participants’ tickets.`;
-        }
-
-        if (events.length) {
-            select.innerHTML = '<option value="">— Select your event —</option>' + events.map(ev => {
-                const eventId = String(ev.id ?? '');
-                const title = String(ev.title || ('Event ' + eventId));
-                return '<option value="' + escapeHtml(eventId) + '">' + escapeHtml(title) + '</option>';
-            }).join('');
-            if (previousValue && events.some(ev => String(ev.id) === previousValue)) {
-                select.value = previousValue;
-            } else {
-                select.value = '';
-                localStorage.removeItem('betix_selected_scan_event');
-            }
-            help.textContent = `${events.length} event(s) found. Select the event whose tickets you want to verify.`;
-        } else {
-            select.innerHTML = '<option value="">No published events found for this Pi account</option>';
-            select.value = '';
-            localStorage.removeItem('betix_selected_scan_event');
-            help.textContent = 'No published event is linked to this Pi account yet. Check that you are signed in with the organizer account.';
-        }
-        updateScanEventSelectionUI();
-        if (manualRefresh) showToast('Events refreshed', `${events.length} event(s) found.`, 'success');
-    } catch (err) {
-        const message = err?.name === 'AbortError'
-            ? 'The request took too long. Check your mobile connection and tap Refresh.'
-            : (err?.message || 'Unable to load your events. Please try again.');
-        select.innerHTML = '<option value="">— Unable to load events —</option>';
-        help.textContent = message;
-        console.warn('[Betix Scan] Organizer events load failed:', err);
-        if (manualRefresh) showToast('Events unavailable', message, 'error');
-    } finally {
-        select.disabled = false;
-        if (refreshButton) { refreshButton.disabled = false; refreshButton.style.opacity = '1'; }
-    }
-}
-
-function handleScanEventChange(eventId) {
-  const id = String(eventId || '').trim();
-  if (id) localStorage.setItem('betix_selected_scan_event', id); else localStorage.removeItem('betix_selected_scan_event');
-  updateScanEventSelectionUI();
-}
-function updateScanEventSelectionUI() {
-  const select = document.getElementById('betixSelectedScanEvent');
-  const help = document.getElementById('betixScanEventHelp');
-  const panel = document.getElementById('betixScanEventPanel');
-  const selected = !!(select && String(select.value || '').trim());
-  if (panel) panel.style.borderColor = selected ? '#10b981' : '#F5B400';
-  if (help) help.textContent = '';
-}
-function requireSelectedScanEvent() {
-  const select = document.getElementById('betixSelectedScanEvent');
-  const id = String(select?.value || '').trim();
-  if (id) return id;
-  const help = document.getElementById('betixScanEventHelp');
-  const panel = document.getElementById('betixScanEventPanel');
-  if (help) help.textContent = '';
-  if (panel) { panel.scrollIntoView({behavior:'smooth',block:'center'}); panel.style.borderColor='#dc2626'; setTimeout(()=>{panel.style.borderColor='#F5B400';},1800); }
-  if (select) select.focus({preventScroll:true});
-  showToast('Événement obligatoire','Sélectionnez votre événement avant de scanner.','error');
-  return null;
-}
-
 // ============================================================
 // HISTORIQUE LOCAL + SUPABASE
 // ============================================================
@@ -1894,80 +1752,60 @@ function saveScanHistory() {
     } catch (e) { console.error('Erreur sauvegarde historique:', e); }
 }
 
+function getScannerAccessToken() {
+    const appSession = typeof window.getBetixPiAuthSession === 'function' ? window.getBetixPiAuthSession() : null;
+    return scannerPiAccessToken || appSession?.accessToken || '';
+}
+function getScannerBackendBase() {
+    return String(window.BETIX_CONFIG?.backendURL || 'https://api.betix-app.com').replace(/\/+$/, '');
+}
 async function saveScanToSupabase(entry) {
     try {
-        const userId = currentUser.piUid || currentUser.wallet;
-        if (!userId) return null;
-
-        const dbEntry = {
-            ticket_id: entry.code || '',
-            ticket_code: entry.code || '',
-            event_id: entry.eventId || '',
-            event_title: entry.eventTitle || 'N/A',
-            buyer_name: entry.buyerName || 'N/A',
-            buyer_email: entry.buyerEmail || '',
-            buyer_phone: entry.buyerPhone || '',
-            ticket_type: entry.ticketType || 'standard',
-            price: parseFloat(entry.price) || 0,
-            status: entry.status || 'valid',
-            message: entry.message || '',
-            scanned_by_pi_uid: userId,
-            scanned_by_name: currentUser.name || currentUser.first_name || 'Organisateur',
-            scanned_at: entry.timestamp || new Date().toISOString()
-        };
-
-        const { data, error } = await supabaseClient
-            .from('scan_history')
-            .insert(dbEntry)
-            .select()
-            .single();
-
-        if (error) {
-            console.error('❌ Erreur save scan Supabase:', error);
+        const accessToken = getScannerAccessToken();
+        if (!accessToken) return null;
+        const response = await fetch(getScannerBackendBase() + '/api/scan-history', {
+            method: 'POST', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + accessToken, 'Accept': 'application/json' },
+            body: JSON.stringify({
+                code: entry.code || '', eventId: entry.eventId || '',
+                eventTitle: entry.eventTitle || 'N/A', buyerName: entry.buyerName || 'N/A',
+                buyerEmail: entry.buyerEmail || '', buyerPhone: entry.buyerPhone || '',
+                ticketType: entry.ticketType || 'standard', price: Number(entry.price) || 0,
+                status: entry.status || 'invalid', message: entry.message || ''
+            })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.success) {
+            console.warn('[Betix Scan] Cloud history save failed:', payload.message || response.status);
             return null;
         }
-        console.log('✅ Scan sauvegardé dans Supabase:', data.id);
-        return data;
-    } catch (err) {
-        console.error('saveScanToSupabase exception:', err);
+        return payload.entry || null;
+    } catch (error) {
+        console.warn('[Betix Scan] Cloud history save exception:', error);
         return null;
     }
 }
-
 async function loadScanHistoryFromSupabase() {
     try {
-        const userId = currentUser.piUid || currentUser.wallet;
-        if (!userId) return [];
-
-        const { data, error } = await supabaseClient
-            .from('scan_history')
-            .select('*')
-            .eq('scanned_by_pi_uid', userId)
-            .order('scanned_at', { ascending: false })
-            .limit(500);
-
-        if (error) {
-            console.error('❌ Erreur load scan Supabase:', error);
-            return [];
-        }
-
-        return (data || []).map(row => ({
-            id: row.id,
-            timestamp: row.scanned_at,
-            code: row.ticket_code || row.ticket_id || '',
-            eventId: row.event_id || '',
-            eventTitle: row.event_title || 'N/A',
-            buyerName: row.buyer_name || 'N/A',
-            buyerEmail: row.buyer_email || '',
-            buyerPhone: row.buyer_phone || '',
-            ticketType: row.ticket_type || 'standard',
-            price: row.price || 0,
-            status: row.status || 'valid',
-            message: row.message || '',
-            scannedBy: row.scanned_by_name || row.scanned_by_pi_uid || 'Anonyme'
+        const accessToken = getScannerAccessToken();
+        if (!accessToken) return [];
+        const response = await fetch(getScannerBackendBase() + '/api/scan-history', {
+            method: 'GET', cache: 'no-store',
+            headers: { 'Authorization': 'Bearer ' + accessToken, 'Accept': 'application/json', 'Cache-Control': 'no-cache' }
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.success) throw new Error(payload.message || 'Unable to load cloud scan history.');
+        return (Array.isArray(payload.entries) ? payload.entries : []).map(row => ({
+            id: String(row.id), timestamp: row.scanned_at || new Date().toISOString(),
+            code: row.ticket_code || row.ticket_id || '', eventId: row.event_id || '',
+            eventTitle: row.event_title || 'N/A', buyerName: row.buyer_name || 'N/A',
+            buyerEmail: row.buyer_email || '', buyerPhone: row.buyer_phone || '',
+            ticketType: row.ticket_type || 'standard', price: row.price || 0,
+            status: row.status || 'invalid', message: row.message || '',
+            scannedBy: row.scanned_by_name || row.scanned_by_pi_uid || 'Pi organizer'
         }));
-    } catch (err) {
-        console.error('loadScanHistoryFromSupabase exception:', err);
+    } catch (error) {
+        console.warn('[Betix Scan] Cloud history load failed:', error);
         return [];
     }
 }
@@ -2234,6 +2072,18 @@ function exportHistoryCSV() {
     showToast('Export réussi', filtered.length + ' scan(s) exporté(s).', 'success');
 }
 
+
+function printScanHistory() {
+    if (!scanHistory.length) {
+        showToast('Print', 'No scan history to print.', 'info');
+        return;
+    }
+    document.body.classList.add('betix-print-scan-history');
+    const cleanup = () => document.body.classList.remove('betix-print-scan-history');
+    window.addEventListener('afterprint', cleanup, { once: true });
+    setTimeout(() => { window.print(); setTimeout(cleanup, 1200); }, 180);
+}
+
 async function clearHistory() {
     if (!confirm('Voulez-vous vraiment vider tout l\'historique des scans ? Cette action supprimera aussi le cloud.')) return;
 
@@ -2266,14 +2116,17 @@ function initQrScanner() {
 async function toggleScanner() {
     const btn = document.getElementById('startBtn');
     if (isScanning) { await stopScanner(); return; }
-    if (!requireSelectedScanEvent()) return;
     if (!qrScanner) { showToast('Erreur', 'Scanner non disponible', 'error'); return; }
 
     const config = {
-        fps: 10,
-        qrbox: { width: 250, height: 250 },
+        fps: 15,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const edge = Math.max(180, Math.min(320, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.78)));
+            return { width: edge, height: edge };
+        },
         aspectRatio: 1.0,
-        disableFlip: false
+        disableFlip: false,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
     };
 
     try {
@@ -2489,21 +2342,26 @@ function launchConfetti() {
 // ============================================================
 async function processTicketCode(code) {
     if (isProcessing) return;
-    const selectedEventId = requireSelectedScanEvent();
-    if (!selectedEventId) return;
     const overlayPromise = showScanningOverlay();
     try {
-        if (!window.Pi || typeof Pi.authenticate !== 'function') {
-            throw new Error('Open the scanner in Pi Browser and sign in to Pi Network.');
+        let auth = typeof window.getBetixPiAuthSession === 'function' ? window.getBetixPiAuthSession() : null;
+        if (!auth?.accessToken) {
+            if (!window.Pi || typeof Pi.authenticate !== 'function') {
+                throw new Error('Open Betix in Pi Browser and sign in to Pi Network.');
+            }
+            auth = await Pi.authenticate(['username'], () => {});
         }
-        const auth = await Pi.authenticate(['username'], () => {});
-        if (!auth || !auth.accessToken || !auth.user) {
-            throw new Error('Pi sign-in is required to verify this ticket.');
-        }
-        const response = await fetch('https://api.betix-app.com/api/tickets/validate', {
+        if (!auth || !auth.accessToken || !auth.user) throw new Error('Pi sign-in is required to verify this ticket.');
+        scannerPiAccessToken = auth.accessToken;
+        verifiedScannerUsername = String(auth.user.username || '');
+        verifiedScannerPiUid = String(auth.user.uid || auth.user.user_id || '');
+        currentUser.wallet = verifiedScannerUsername || currentUser.wallet;
+        currentUser.piUid = verifiedScannerPiUid || currentUser.piUid;
+        currentUser.name = verifiedScannerUsername || currentUser.name;
+        const response = await fetch(getScannerBackendBase() + '/api/tickets/validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
-            body: JSON.stringify({ ticketId: code, qrCode: code, eventId: selectedEventId })
+            body: JSON.stringify({ ticketId: code, qrCode: code })
         });
         const result = await response.json().catch(() => ({}));
         await overlayPromise;
@@ -2809,6 +2667,7 @@ window.closeHistoryModal = closeHistoryModal;
 window.closeResult = closeResult;
 window.deleteCurrentScan = deleteCurrentScan;
 window.exportHistoryCSV = exportHistoryCSV;
+window.printScanHistory = printScanHistory;
 window.goBack = goBack;
 window.openHistoryModal = openHistoryModal;
 window.scanAgain = scanAgain;
@@ -2819,8 +2678,6 @@ window.toggleScanner = toggleScanner;
 window.validateManualCode = validateManualCode;
 // These two functions are referenced by inline handlers in the scanner markup.
 // They must be exposed because the scanner implementation is wrapped in an IIFE.
-window.loadOrganizerEventsForScanner = loadOrganizerEventsForScanner;
-window.handleScanEventChange = handleScanEventChange;
 window.initBetixEmbeddedScanner = function () {
     const loader = document.getElementById('scanLoader');
     if (loader) {
@@ -2829,10 +2686,28 @@ window.initBetixEmbeddedScanner = function () {
     }
     if (!qrScanner) initQrScanner();
     updateStatsUI();
-    // The page is a SPA view and may be opened after Pi authentication has changed.
-    // Refresh the organizer-owned event list on each visit instead of relying on
-    // the one-time DOMContentLoaded timer.
-    loadOrganizerEventsForScanner(false);
+    // Reuse the authenticated app session; no second login or event selection is required.
+    const session = typeof window.getBetixPiAuthSession === 'function' ? window.getBetixPiAuthSession() : null;
+    if (session?.accessToken) {
+        scannerPiAccessToken = session.accessToken;
+        if (session.user) {
+            verifiedScannerUsername = String(session.user.username || '');
+            verifiedScannerPiUid = String(session.user.uid || session.user.user_id || '');
+            currentUser.wallet = verifiedScannerUsername || currentUser.wallet;
+            currentUser.piUid = verifiedScannerPiUid || currentUser.piUid;
+            currentUser.name = verifiedScannerUsername || currentUser.name;
+        }
+        loadScanHistoryFromSupabase().then(remote => {
+            if (remote.length) {
+                const localOnly = scanHistory.filter(local => !remote.some(cloud =>
+                    cloud.code === local.code && Math.abs(new Date(cloud.timestamp) - new Date(local.timestamp)) < 60000
+                ));
+                scanHistory = [...remote, ...localOnly].sort((x, y) => new Date(y.timestamp) - new Date(x.timestamp)).slice(0, 500);
+                saveScanHistory(); updateHistoryBadge(); updateStatsUI(); renderHistoryTable();
+            }
+        });
+    }
+
 };
 })();
 </script>
