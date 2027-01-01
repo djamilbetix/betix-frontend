@@ -48,6 +48,30 @@
         </div>
     </div>
 </div>
+
+<!-- BETIX ENTRY / SIGN-IN GATE -->
+<section id="betixAuthGate" class="betix-auth-gate" aria-labelledby="betixAuthTitle" hidden>
+    <div class="betix-auth-card">
+        <div class="betix-auth-brand">
+            <div class="betix-auth-mark">B</div>
+            <span>BETIX</span>
+        </div>
+        <p class="betix-auth-eyebrow">WELCOME TO BETIX</p>
+        <h1 id="betixAuthTitle">Bienvenue sur Betix</h1>
+        <p class="betix-auth-subtitle">Connectez-vous une seule fois pour accéder à vos événements, vos tickets et toutes les fonctionnalités Betix.</p>
+        <button type="button" id="betixAuthConnectBtn" class="betix-auth-primary">
+            <i class="fas fa-right-to-bracket"></i>
+            <span>Connexion</span>
+        </button>
+        <button type="button" id="betixAuthPiBtn" class="betix-auth-secondary">
+            <i class="fas fa-shield-halved"></i>
+            <span>Sign in with Pi</span>
+        </button>
+        <p class="betix-auth-note"><i class="fas fa-lock"></i> Connexion sécurisée avec votre compte Pi Network.</p>
+        <p id="betixAuthFeedback" class="betix-auth-feedback" role="status" aria-live="polite"></p>
+    </div>
+</section>
+
 <div id="main-content" style="display: none;">
 
 <!-- HEADER -->
@@ -82,11 +106,7 @@
         <h3 id="sidebarName">Guest</h3>
         <p id="sidebarWallet">Not connected</p>
         <button class="wallet-sidebar-btn" id="sidebarWalletBtn">Connect Pi</button>
-        <button class="betix-pi-signin-btn" id="sidebarPiSignInBtn" type="button" onclick="startPiSignIn()">
-            <i class="fas fa-shield-halved"></i> <span id="sidebarPiSignInLabel">Sign in with Pi</span>
-        </button>
-        <p class="betix-pi-signin-status" id="piSignInStatus" aria-live="polite"></p>
-    </div>
+</div>
     <div class="sidebar-nav">
         <button class="sidebar-item" data-page="home"><i class="fas fa-home"></i> Home</button>
         <button class="sidebar-item" data-page="myevents"><i class="fas fa-calendar-plus"></i> My Events</button>
@@ -1743,84 +1763,53 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
     const help = document.getElementById('betixScanEventHelp');
     const refreshButton = document.getElementById('betixRefreshOrganizerEvents');
     if (!select || !help) return;
+
     const previousValue = String(select.value || localStorage.getItem('betix_selected_scan_event') || '');
     select.disabled = true;
     if (refreshButton) { refreshButton.disabled = true; refreshButton.style.opacity = '.65'; }
     select.innerHTML = '<option value="">Chargement de vos événements…</option>';
+
     try {
-        // Pi SDK is loaded asynchronously in Pi Browser. Wait for it and initialize
-        // it before requesting authentication; never leave the controls disabled forever.
-        const waitForPi = async () => {
-            const started = Date.now();
-            while ((!window.Pi || typeof window.Pi.authenticate !== 'function') && Date.now() - started < 12000) {
-                await new Promise(resolve => setTimeout(resolve, 250));
-            }
-            if (!window.Pi || typeof window.Pi.authenticate !== 'function') throw new Error('Pi Browser n’a pas terminé le chargement. Rechargez Betix puis réessayez.');
-            try { window.Pi.init({ version: '2.0', sandbox: false, scopes: ['username'] }); } catch (_) { /* SDK may already be initialized by Betix */ }
-        };
-        await waitForPi();
-        const auth = await Promise.race([
-            window.Pi.authenticate(['username'], function() {}),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('La connexion Pi prend trop de temps. Fermez la fenêtre Pi éventuelle puis réessayez.')), 20000))
-        ]);
-        if (!auth?.accessToken) throw new Error('Connexion Pi requise. Connectez-vous puis actualisez la liste.');
-        scannerPiAccessToken = auth.accessToken;
+        const auth = typeof window.getBetixPiAuthSession === 'function'
+            ? window.getBetixPiAuthSession()
+            : null;
+        const accessToken = auth?.accessToken || '';
+        if (!accessToken) {
+            throw new Error('Connectez-vous une seule fois depuis l’écran d’accueil Betix, puis revenez au scan.');
+        }
+
+        scannerPiAccessToken = accessToken;
         let signedIdentity = null;
         try { signedIdentity = JSON.parse(sessionStorage.getItem('betix_pi_signin_identity') || 'null'); } catch (_) {}
-        verifiedScannerUsername = String(auth.user?.username || signedIdentity?.username || '').trim();
-        verifiedScannerPiUid = String(auth.user?.uid || auth.user?.user_id || signedIdentity?.uid || '').trim() || null;
-        const identityLabel = verifiedScannerUsername ? '@' + verifiedScannerUsername : 'votre compte Pi';
-        const safetyText = `Seuls les événements publiés par ${identityLabel} peuvent être autorisés à vérifier les tickets des participants.`;
+        verifiedScannerUsername = String(auth?.user?.username || signedIdentity?.username || window.piSignInIdentity?.username || currentUser?.wallet || '').trim();
+        verifiedScannerPiUid = String(auth?.user?.uid || auth?.user?.user_id || signedIdentity?.uid || window.piSignInIdentity?.uid || currentUser?.oauthPiUid || '').trim() || null;
+
         const safety = document.getElementById('betixScanEventSafety');
-        if (safety) safety.textContent = safetyText;
+        if (safety) safety.textContent = `Seuls les événements publiés par ${verifiedScannerUsername ? '@' + verifiedScannerUsername : 'votre compte Pi'} peuvent être autorisés à vérifier les tickets des participants.`;
         help.textContent = '';
-        // Primary source: the authenticated organizer endpoint. If it is temporarily
-        // unavailable or returns an empty list, use the same public events table that
-        // powers the Betix event feed, strictly filtered to the verified Pi UID.
-        let events = [];
-        let apiLoadError = null;
+
         const controller = new AbortController();
         const requestTimer = setTimeout(() => controller.abort(), 18000);
+        let result = {};
         try {
             const response = await fetch('https://api.betix-app.com/api/organizer/events', {
                 method: 'GET', cache: 'no-store', signal: controller.signal,
-                headers: { Authorization: 'Bearer ' + scannerPiAccessToken, Accept: 'application/json' }
+                headers: { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' }
             });
-            const result = await response.json().catch(() => ({}));
+            result = await response.json().catch(() => ({}));
             if (!response.ok || !result.success) {
-                apiLoadError = new Error(result.message || `Chargement API impossible (HTTP ${response.status}).`);
-            } else {
-                events = Array.isArray(result.events) ? result.events : [];
-                if (result.username) verifiedScannerUsername = String(result.username).trim();
+                throw new Error(result.message || `Chargement API impossible (HTTP ${response.status}).`);
             }
-        } catch (networkError) {
-            apiLoadError = networkError.name === 'AbortError'
-                ? new Error('Le serveur met trop de temps à répondre.')
-                : new Error('Le service des événements est momentanément inaccessible.');
-        } finally { clearTimeout(requestTimer); }
-
-        if (!events.length) {
-            if (!verifiedScannerPiUid) {
-                throw apiLoadError || new Error('Identité Pi introuvable pour charger vos événements.');
-            }
-            const { data: supabaseEvents, error: supabaseEventsError } = await supabaseClient
-                .from('events')
-                .select('id,title,organizer_pi_uid,event_date,status')
-                .eq('organizer_pi_uid', verifiedScannerPiUid)
-                .order('event_date', { ascending: false });
-            if (supabaseEventsError) {
-                console.error('Organizer events fallback query failed:', supabaseEventsError);
-                throw new Error(apiLoadError
-                    ? apiLoadError.message + ' Le chargement Supabase a également échoué : ' + supabaseEventsError.message
-                    : 'Impossible de lire vos événements depuis Supabase : ' + supabaseEventsError.message);
-            }
-            events = Array.isArray(supabaseEvents) ? supabaseEvents : [];
+        } finally {
+            clearTimeout(requestTimer);
         }
+
+        const events = Array.isArray(result.events) ? result.events : [];
         if (result.username) {
             verifiedScannerUsername = String(result.username).trim();
-            const safety = document.getElementById('betixScanEventSafety');
             if (safety) safety.textContent = `Seuls les événements publiés par @${verifiedScannerUsername} peuvent être autorisés à vérifier les tickets des participants.`;
         }
+
         if (events.length) {
             select.innerHTML = '<option value="">— Sélectionnez votre événement —</option>' + events.map(ev => {
                 const eventId = String(ev.id ?? '');
@@ -1842,13 +1831,12 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
             ? events.length + ' événement(s) disponible(s). Choisissez celui dont vous souhaitez contrôler les tickets.'
             : 'Aucun événement publié n’est associé au compte Pi actuellement connecté.';
         updateScanEventSelectionUI();
-        if (manualRefresh && events.length) showToast('Liste actualisée', `${events.length} événement(s) trouvé(s).`, 'success');
+        if (manualRefresh) showToast('Liste actualisée', `${events.length} événement(s) trouvé(s).`, 'success');
     } catch (err) {
         select.innerHTML = '<option value="">— Impossible de charger les événements —</option>';
-        help.textContent = '';
-        console.warn('Scanner event list unavailable:', err?.message || err);
-        if (manualRefresh) showToast('Événements indisponibles', 'La liste n’a pas pu être actualisée. Réessayez dans un instant.', 'error');
+        help.textContent = err?.message || 'Impossible de charger vos événements.';
         console.warn('Organizer events load:', err);
+        if (manualRefresh) showToast('Événements indisponibles', help.textContent, 'error');
     } finally {
         select.disabled = false;
         if (refreshButton) { refreshButton.disabled = false; refreshButton.style.opacity = '1'; }
