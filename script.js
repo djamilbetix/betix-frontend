@@ -3818,7 +3818,7 @@ function closeSuccessPopup() {
 async function connectToPi() {
     showConnectSpinner();
     const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Connection timeout (15s)')), 15000);
+        setTimeout(() => reject(new Error('Connection timeout (30s)')), 30000);
     });
     try {
         await Promise.race([
@@ -3913,6 +3913,12 @@ async function connectToPi() {
             console.warn('Betix connection attempt timed out; no popup shown.');
         } else {
             showToast(t('connectionError'), errorMsg, 'error');
+        }
+        const authFeedback = document.getElementById('betixAuthFeedback');
+        if (authFeedback && document.getElementById('betixAuthGate') && !document.getElementById('betixAuthGate').hidden) {
+            authFeedback.textContent = isConnectionTimeout
+                ? 'Pi did not respond. Please check Pi Browser and try again.'
+                : (error.message || 'Unable to connect. Please try again.');
         }
         const btn = document.getElementById('sidebarWalletBtn');
         if (btn) {
@@ -6295,6 +6301,9 @@ function clearBetixPiAuthSession() {
 function closeBetixAuthGate() {
     const gate = document.getElementById('betixAuthGate');
     if (gate) gate.hidden = true;
+    document.body.classList.remove('betix-auth-required');
+    const main = document.getElementById('main-content');
+    if (main) main.style.display = 'block';
 }
 
 function openBetixAuthGate(message) {
@@ -6312,27 +6321,47 @@ function initBetixAuthGate() {
         connectBtn.addEventListener('click', async () => {
             const feedback = document.getElementById('betixAuthFeedback');
             connectBtn.disabled = true;
-            if (feedback) feedback.textContent = 'Connexion à Pi Network…';
+            connectBtn.classList.add('is-loading');
+            if (feedback) feedback.textContent = 'Opening Pi Network sign-in…';
             try {
+                const ready = await ensurePiSDKReady();
+                if (!ready || !window.Pi || typeof window.Pi.authenticate !== 'function') {
+                    throw new Error('Pi Browser is required. Open Betix inside Pi Browser and try again.');
+                }
                 await connectToPi();
-                if (getBetixPiAuthSession()?.accessToken) closeBetixAuthGate();
-                else if (feedback) feedback.textContent = 'La connexion n’a pas abouti. Réessayez.';
+                if (getBetixPiAuthSession()?.accessToken) {
+                    closeBetixAuthGate();
+                } else if (feedback && !feedback.textContent) {
+                    feedback.textContent = 'Sign-in was not completed. Please try again.';
+                }
+            } catch (error) {
+                console.error('[Betix entry] Pi connection failed:', error);
+                if (feedback) feedback.textContent = error?.message || 'Unable to connect. Please try again.';
             } finally {
                 connectBtn.disabled = false;
+                connectBtn.classList.remove('is-loading');
             }
         });
     }
     if (piBtn && !piBtn.dataset.bound) {
         piBtn.dataset.bound = '1';
-        piBtn.addEventListener('click', () => startPiSignIn());
+        piBtn.addEventListener('click', () => {
+            const feedback = document.getElementById('betixAuthFeedback');
+            if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
+            startPiSignIn();
+        });
     }
 
     const gate = document.getElementById('betixAuthGate');
+    const hasSession = !!getBetixPiAuthSession()?.accessToken;
+    document.body.classList.toggle('betix-auth-required', !hasSession);
     if (gate) {
-        // Let the existing Betix loading animation finish before showing the entry screen.
+        // Wait for the existing splash animation, then show the sign-in gate.
         gate.hidden = true;
         window.setTimeout(() => {
-            gate.hidden = !getBetixPiAuthSession()?.accessToken;
+            const authenticated = !!getBetixPiAuthSession()?.accessToken;
+            document.body.classList.toggle('betix-auth-required', !authenticated);
+            gate.hidden = authenticated;
         }, 3650);
     }
 }
@@ -6502,11 +6531,13 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', async () => {
         await handlePiSignInCallback();
         await initApp();
+        initBetixAuthGate();
     });
 } else {
     (async () => {
         await handlePiSignInCallback();
         await initApp();
+        initBetixAuthGate();
     })();
 }
 window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublicProfile;window.togglePublicMemberFollow=togglePublicMemberFollow;window.showPublicFollowList=showPublicFollowList;window.showOwnFollowList=showOwnFollowList;
