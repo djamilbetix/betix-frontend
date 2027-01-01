@@ -1387,16 +1387,22 @@ async function showBetixInterstitialNow(reason) {
 }
 
 async function ensurePiSDKReady() {
-    let attempts = 0;
-    const maxAttempts = 15;
-    const timeout = 5000;
-    const startTime = Date.now();
-    while (!piSDKReady && attempts < maxAttempts && (Date.now() - startTime) < timeout) {
-        initPiSDK();
-        await new Promise(r => setTimeout(r, 500));
-        attempts++;
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+        if (window.Pi && typeof window.Pi.init === 'function') {
+            try {
+                if (!piSDKReady) {
+                    window.Pi.init({ version: '2.0', sandbox: false });
+                    piSDKReady = true;
+                }
+                if (typeof window.Pi.authenticate === 'function') return true;
+            } catch (error) {
+                console.warn('[Betix] Pi SDK initialization retry:', error);
+            }
+        }
+        await new Promise(resolve => setTimeout(resolve, 400));
     }
-    return piSDKReady;
+    return !!(window.Pi && typeof window.Pi.authenticate === 'function');
 }
 
 const BACKEND_URL = String(
@@ -6310,6 +6316,7 @@ function openBetixAuthGate(message) {
     const gate = document.getElementById('betixAuthGate');
     const feedback = document.getElementById('betixAuthFeedback');
     if (feedback && message) feedback.textContent = message;
+    document.body.classList.add('betix-auth-required');
     if (gate) gate.hidden = false;
 }
 
@@ -6320,26 +6327,30 @@ function initBetixAuthGate() {
         connectBtn.dataset.bound = '1';
         connectBtn.addEventListener('click', async () => {
             const feedback = document.getElementById('betixAuthFeedback');
+            const loader = document.getElementById('betixAuthLoading');
+            if (connectBtn.disabled) return;
             connectBtn.disabled = true;
             connectBtn.classList.add('is-loading');
-            if (feedback) feedback.textContent = 'Opening Pi Network sign-in…';
+            if (loader) loader.hidden = false;
+            if (feedback) feedback.textContent = 'Please approve the Pi sign-in request…';
             try {
                 const ready = await ensurePiSDKReady();
                 if (!ready || !window.Pi || typeof window.Pi.authenticate !== 'function') {
-                    throw new Error('Pi Browser is required. Open Betix inside Pi Browser and try again.');
+                    throw new Error('Pi SDK is unavailable. Please open this page in Pi Browser and try again.');
                 }
                 await connectToPi();
                 if (getBetixPiAuthSession()?.accessToken) {
                     closeBetixAuthGate();
-                } else if (feedback && !feedback.textContent) {
-                    feedback.textContent = 'Sign-in was not completed. Please try again.';
+                } else {
+                    throw new Error('Pi sign-in was not completed. Please try again.');
                 }
             } catch (error) {
-                console.error('[Betix entry] Pi connection failed:', error);
+                console.error('[Betix entry] Connection failed:', error);
                 if (feedback) feedback.textContent = error?.message || 'Unable to connect. Please try again.';
             } finally {
                 connectBtn.disabled = false;
                 connectBtn.classList.remove('is-loading');
+                if (loader) loader.hidden = true;
             }
         });
     }
@@ -6355,6 +6366,9 @@ function initBetixAuthGate() {
     const gate = document.getElementById('betixAuthGate');
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
     document.body.classList.toggle('betix-auth-required', !hasSession);
+    if (!hasSession) {
+        document.body.classList.add('betix-auth-required');
+    }
     if (gate) {
         // Wait for the existing splash animation, then show the sign-in gate.
         gate.hidden = true;
