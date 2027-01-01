@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/logo.jpg.jpeg?v=20261010" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=betix-scan-owner-20270101" />
+    <link rel="stylesheet" href="style.css?v=betix-scanner-correction-20270101" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -1671,7 +1671,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     updateStatsUI();
     initQrScanner();
-    setTimeout(loadOrganizerEventsForScanner, 300);
+
+    // Organizer events are loaded when the user actually opens the scanner,
+    // not during initial app startup (which could trigger an unexpected Pi prompt).
 
     // Charger l'historique depuis Supabase
     setTimeout(async () => {
@@ -1777,17 +1779,20 @@ async function loadOrganizerEventsForScanner(manualRefresh = false) {
         select.innerHTML = '<option value="">— Sélectionnez votre événement —</option>' + events.map(ev => '<option value="' + escapeHtml(String(ev.id)) + '">' + escapeHtml(ev.title || ('Événement ' + ev.id)) + '</option>').join('');
         if (previousValue && events.some(ev => String(ev.id) === previousValue)) select.value = previousValue;
         if (!events.length) {
-            help.textContent = '';
+            help.textContent = 'Aucun événement associé à ce compte Pi n’a été trouvé. Vérifiez que vous êtes connecté avec le compte qui a publié l’événement, puis actualisez.';
+            help.style.display = 'block';
             localStorage.removeItem('betix_selected_scan_event');
         } else {
-            help.textContent = '';
+            help.textContent = `${events.length} événement(s) trouvé(s). Sélectionnez celui que vous souhaitez contrôler.`;
+            help.style.display = 'block';
         }
         updateScanEventSelectionUI();
         if (manualRefresh && events.length) showToast('Liste actualisée', `${events.length} événement(s) trouvé(s).`, 'success');
     } catch (err) {
         select.innerHTML = '<option value="">— Liste momentanément indisponible —</option>';
-        help.textContent = '';
-        if (manualRefresh) showToast('Événements indisponibles', 'La liste n’a pas pu être actualisée. Réessayez dans un instant.', 'error');
+        help.textContent = err?.message || 'Impossible de charger vos événements. Vérifiez votre connexion Pi et réessayez.';
+        help.style.display = 'block';
+        if (manualRefresh) showToast('Événements indisponibles', help.textContent, 'error');
         console.warn('Organizer events load:', err);
     } finally {
         select.disabled = false;
@@ -2773,6 +2778,10 @@ window.initBetixEmbeddedScanner = function () {
     }
     if (!qrScanner) initQrScanner();
     updateStatsUI();
+    // Refresh the authenticated organizer's events whenever the scanner opens.
+    if (typeof loadOrganizerEventsForScanner === 'function') {
+        loadOrganizerEventsForScanner(false);
+    }
 };
 })();
 </script>
@@ -3576,6 +3585,6 @@ window.initBetixEmbeddedScanner = function () {
 <script>
     window.BETIX_CONFIG = { backendURL: "https://api.betix-app.com" };
 </script>
-<script src="script.js?v=betix-scan-owner-20270101"></script>
+<script src="script.js?v=betix-scanner-correction-20270101"></script>
 </body>
 </html>
