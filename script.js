@@ -6630,7 +6630,7 @@ function initBetixStartupLoader() {
             }
             setBetixAuthChromeHidden(true);
         }, 650);
-    }, 1050);
+    }, 3500);
 }
 
 function initBetixAuthGate() {
