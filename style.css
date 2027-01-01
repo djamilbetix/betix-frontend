@@ -5909,7 +5909,7 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
     height: auto !important;
     min-height: 0 !important;
     align-self: start !important;
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
   }
   #eventsByCategory .card-content-classic {
@@ -5931,7 +5931,7 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
 
 /* FINAL FIX — bottom publish action: restore the original plus icon and label */
 .bottom-nav .nav-item#navCreate {
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -5997,7 +5997,7 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
 /* BETIX FINAL OVERRIDE — keep the original plus button and show Publier below */
 @media (max-width: 768px) {
   .bottom-nav .nav-item#navCreate {
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -6172,7 +6172,7 @@ body.dark-mode .pc-close:hover { background:#374151; color:#f3f4f6; }
     line-height: 1.25 !important;
   }
   .betix-footer .footer-bottom {
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     align-items: center !important;
     gap: 9px !important;
@@ -6695,7 +6695,7 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
     height: min(88vh, 900px) !important;
     max-height: 88vh !important;
     min-height: 620px !important;
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     overflow: hidden !important;
     border-radius: 22px !important;
@@ -8393,7 +8393,7 @@ header .logo img,
     position: fixed !important;
     inset: 0 !important;
     z-index: 2147483647 !important;
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
@@ -8470,4 +8470,4 @@ body:not(.betix-auth-required) #bottomNav .nav-item {
     cursor:pointer !important;
 }
 body:not(.betix-auth-required) #chatFloatBtn { display:flex !important; z-index:10001 !important; }
-body:not(.betix-auth-required) #mainHeader { display:flex !important; }
+body:not(.betix-auth-required) #mainHeader { visibility:visible !important; pointer-events:auto !important; }
