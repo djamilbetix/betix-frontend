@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/Logo.jpg.jpeg" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=betix-white-entry-final-20270101" />
+    <link rel="stylesheet" href="style.css?v=betix-auth-repair-20270101-2252" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -23,6 +23,11 @@
 <body class="betix-auth-required">
 <!-- LOADER -->
 <!-- BETIX ENTRY / SIGN-IN GATE -->
+<div id="betixStartupLoader" class="betix-startup-loader" role="status" aria-live="polite">
+    <img src="/Logo.jpg.jpeg" alt="Betix" onerror="this.onerror=null;this.src='/logo.jpg.jpeg';">
+    <span class="betix-startup-spinner"></span>
+    <p>Loading Betix…</p>
+</div>
 <section id="betixAuthGate" class="betix-auth-gate" aria-labelledby="betixAuthTitle" style="background:#ffffff !important;color:#08143f;">
     <div class="betix-auth-card" style="background:#ffffff !important;color:#08143f;border:2px solid #dce4f4;">
         <div class="betix-auth-brand">
@@ -3606,6 +3611,6 @@ window.initBetixEmbeddedScanner = function () {
 <script>
     window.BETIX_CONFIG = { backendURL: "https://api.betix-app.com" };
 </script>
-<script src="script.js?v=betix-white-entry-final-20270101"></script>
+<script src="script.js?v=betix-auth-repair-20270101-2252"></script>
 </body>
 </html>
