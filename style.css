@@ -7928,3 +7928,121 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
 }
 
 #sidebarPiSignInBtn, #piSignInStatus { display: none !important; }
+
+
+/* Keep the full Betix app (including fixed navigation/chat) behind the entry screen. */
+body.betix-auth-required #main-content {
+    display: none !important;
+}
+body.betix-auth-required .bottom-nav,
+body.betix-auth-required .bottom-navigation,
+body.betix-auth-required #bottomNav,
+body.betix-auth-required #chatWidget,
+body.betix-auth-required .chat-widget,
+body.betix-auth-required .chat-float-button {
+    display: none !important;
+}
+.betix-auth-gate {
+    z-index: 2147483000 !important;
+    min-height: 100dvh;
+    box-sizing: border-box;
+}
+.betix-auth-brand { margin-bottom: 30px; }
+.betix-auth-logo {
+    display: block;
+    width: min(210px, 62vw);
+    max-height: 104px;
+    object-fit: contain;
+    margin: 0 auto;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.15));
+}
+.betix-auth-card h1 { letter-spacing: -.6px; }
+.betix-auth-subtitle { max-width: 355px; }
+
+
+/* ============================================================
+   BETIX AUTH SCREEN — WHITE / NAVY / YELLOW FINAL OVERRIDE
+   Hide all app chrome until the user has authenticated.
+   ============================================================ */
+body.betix-auth-required {
+    background: #ffffff !important;
+    overflow: hidden !important;
+}
+body.betix-auth-required #main-content,
+body.betix-auth-required .bottom-nav,
+body.betix-auth-required .bottom-navigation,
+body.betix-auth-required #bottomNav,
+body.betix-auth-required #chatWidget,
+body.betix-auth-required .chat-widget,
+body.betix-auth-required .chat-float-button,
+body.betix-auth-required [id*="chat" i],
+body.betix-auth-required [class*="chat" i],
+body.betix-auth-required nav,
+body.betix-auth-required .app-bottom-nav,
+body.betix-auth-required .mobile-bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+body.betix-auth-required .betix-auth-gate {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    padding: max(22px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    background: #ffffff !important;
+}
+body.betix-auth-required .betix-auth-card {
+    width: min(100%, 440px) !important;
+    padding: clamp(25px, 6vw, 42px) !important;
+    border: 1.5px solid #dce4f4 !important;
+    border-radius: 26px !important;
+    color: #08143f !important;
+    text-align: center !important;
+    background: #ffffff !important;
+    box-shadow: 0 18px 55px rgba(8,20,63,.10) !important;
+    backdrop-filter: none !important;
+}
+body.betix-auth-required .betix-auth-brand {
+    margin: 0 auto 26px !important;
+}
+body.betix-auth-required .betix-auth-logo {
+    width: min(190px, 58vw) !important;
+    max-height: 92px !important;
+    object-fit: contain !important;
+}
+body.betix-auth-required .betix-auth-eyebrow {
+    color: #d99a00 !important;
+}
+body.betix-auth-required .betix-auth-card h1 {
+    color: #08143f !important;
+}
+body.betix-auth-required .betix-auth-subtitle {
+    color: #53617c !important;
+}
+body.betix-auth-required .betix-auth-primary {
+    border: 2px solid #08143f !important;
+    color: #08143f !important;
+    background: #f5b400 !important;
+    box-shadow: 0 8px 20px rgba(8,20,63,.12) !important;
+}
+body.betix-auth-required .betix-auth-secondary {
+    border: 2px solid #08143f !important;
+    color: #08143f !important;
+    background: #ffffff !important;
+}
+body.betix-auth-required .betix-auth-note {
+    color: #65718a !important;
+}
+body.betix-auth-required .betix-auth-note i {
+    color: #d99a00 !important;
+}
+body.betix-auth-required .betix-auth-feedback {
+    color: #08143f !important;
+}
