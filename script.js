@@ -4,12 +4,16 @@
 const SUPABASE_URL = "https://tycebwzgsujiazgopkri.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5Y2Vid3pnc3VqaWF6Z29wa3JpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzODg2NTMsImV4cCI6MjA5Nzk2NDY1M30.7x1rouTbMJE2WcY008vRnqGuAWq3yM_eZCS4Q8_3TrQ";
 
-// Do not let an unavailable Supabase CDN stop the entire application bundle.
-// Pi sign-in and the welcome-screen buttons must remain usable even if data
-// services are temporarily unreachable. Existing data operations still use
-// this same client whenever the SDK is available.
-const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+// Supabase is a data service, not a prerequisite for registering the login buttons.
+// If its CDN is temporarily unavailable, keep the app bundle alive and retry lazily
+// when a data operation is actually requested.
+let betixSupabaseClient = null;
+function getBetixSupabaseClient() {
+    if (betixSupabaseClient) return betixSupabaseClient;
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        throw new Error('Supabase SDK is not available yet. Please retry the data operation.');
+    }
+    betixSupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
         db: { schema: 'public' },
         fetch: (url, options) => {
@@ -17,11 +21,16 @@ const supabaseClient = (window.supabase && typeof window.supabase.createClient =
             const timeoutId = setTimeout(() => controller.abort(), 30000);
             return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timeoutId));
         }
-    })
-    : null;
-if (!supabaseClient) {
-    console.error('[Betix] Supabase SDK did not load. Authentication screen will remain available; data features will retry when the SDK is available.');
+    });
+    return betixSupabaseClient;
 }
+const supabaseClient = new Proxy(Object.create(null), {
+    get(_target, property) {
+        const client = getBetixSupabaseClient();
+        const value = client[property];
+        return typeof value === 'function' ? value.bind(client) : value;
+    }
+});
 
 // ============================================================
 // LISTES ET TRADUCTIONS (complètes)
@@ -1382,30 +1391,36 @@ function requireProfileComplete() {
 let piSDKReady = false;
 let piPaymentScopeReady = false;
 let piSDKInitPromise = null;
-async function initPiSDK() {
+
+function initPiSDK() {
     const pi = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
     if (!pi || typeof pi.init !== 'function') return false;
-    if (piSDKReady) return true;
-    if (piSDKInitPromise) return piSDKInitPromise;
-    piSDKInitPromise = (async () => {
-        try {
-            // Pi.init may be asynchronous in current SDK builds. Await it before
-            // allowing authenticate() to run, otherwise mobile taps can appear inert.
-            await Promise.resolve(pi.init({ version: '2.0', sandbox: false }));
-            piSDKReady = true;
-            return true;
-        } catch (error) {
-            console.error('[Betix] Pi SDK initialization failed:', error);
-            return false;
-        } finally {
-            piSDKInitPromise = null;
-        }
-    })();
+    if (!piSDKInitPromise) {
+        piSDKInitPromise = Promise.resolve()
+            .then(() => pi.init({ version: '2.0', sandbox: false }))
+            .then(() => {
+                piSDKReady = true;
+                console.info('[Betix] Pi SDK initialized.');
+                return true;
+            })
+            .catch(error => {
+                piSDKInitPromise = null;
+                piSDKReady = false;
+                console.error('[Betix] Pi SDK initialization failed:', error);
+                throw error;
+            });
+    }
     return piSDKInitPromise;
 }
-initPiSDK();
+
+// Retry discovery only; never initialize multiple Pi SDK instances in parallel.
+try { Promise.resolve(initPiSDK()).catch(() => {}); } catch (_) {}
 [500, 1000, 2000, 3000, 5000].forEach(delay => {
-    setTimeout(() => { if (!piSDKReady) initPiSDK(); }, delay);
+    setTimeout(() => {
+        if (!piSDKReady) {
+            try { Promise.resolve(initPiSDK()).catch(() => {}); } catch (_) {}
+        }
+    }, delay);
 });
 
 
@@ -1434,15 +1449,26 @@ async function showBetixInterstitialNow(reason) {
 
 async function ensurePiSDKReady() {
     const deadline = Date.now() + 20000;
+    let lastInitError = null;
     while (Date.now() < deadline) {
         const pi = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
         if (pi && typeof pi.init === 'function' && typeof pi.authenticate === 'function') {
-            const initialized = await initPiSDK();
-            if (initialized) return true;
+            try {
+                await initPiSDK();
+                if (piSDKReady) return true;
+            } catch (error) {
+                lastInitError = error;
+                // Allow a later tap to retry after a transient SDK initialization failure.
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        } else {
+            await new Promise(resolve => setTimeout(resolve, 250));
         }
-        await new Promise(resolve => setTimeout(resolve, 250));
     }
-    throw new Error('Pi SDK is unavailable. Open Betix in Pi Browser, check your connection, then try again.');
+    if (lastInitError) {
+        throw new Error('Pi SDK initialization failed: ' + (lastInitError.message || 'Please reopen Betix in Pi Browser.'));
+    }
+    throw new Error('Pi SDK was not detected. Open Betix inside Pi Browser, then tap Connect again.');
 }
 
 const BACKEND_URL = String(
@@ -6650,7 +6676,7 @@ async function connectFromWelcomeScreen() {
         piPaymentScopeReady = true;
         piUser = auth.user;
         currentUser.wallet = auth.user.username;
-        currentUser.piUid = auth.user.username;
+        currentUser.piUid = auth.user.uid || auth.user.user_id || auth.user.username;
         currentUser.name = auth.user.username;
         if (!currentUser.memberSince) currentUser.memberSince = String(new Date().getFullYear());
         if (typeof currentUser.loyaltyPoints !== 'number') currentUser.loyaltyPoints = 0;
@@ -6759,13 +6785,7 @@ function initBetixAuthGate() {
     // Assign a single direct handler instead of relying on a late listener setup.
     // Re-running boot/init safely replaces the same handler and never double-authenticates.
     if (connectBtn) connectBtn.onclick = connectFromWelcomeScreen;
-    if (piBtn) piBtn.onclick = () => {
-        if (piBtn.disabled) return;
-        const feedback = document.getElementById('betixAuthFeedback');
-        setBetixWelcomeAuthBusy(true, 'Connecting to Pi Network…');
-        if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
-        startPiSignIn();
-    };
+    if (piBtn) piBtn.onclick = connectFromWelcomeScreen;
 
     const gate = document.getElementById('betixAuthGate');
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
@@ -6801,25 +6821,15 @@ function startPiSignIn() {
         sessionStorage.setItem('betix_pi_oauth_original_search', window.location.search || '');
         sessionStorage.setItem('betix_pi_oauth_started_at', String(Date.now()));
 
-        const piSdk = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
-        if (piSdk && typeof piSdk.signIn === 'function') {
-            // Official Pi SDK Sign-In helper (OAuth implicit flow).
-            piSdk.signIn({
-                clientId: BETIX_PI_SIGNIN_CLIENT_ID,
-                redirectUri: BETIX_PI_SIGNIN_REDIRECT_URI,
-                scopes: ['username', 'wallet_address'],
-                state
-            });
-            return;
-        }
-
-        // Standards-compliant fallback for browsers where the SDK helper is absent.
+        // Use the documented OAuth implicit endpoint directly. This avoids
+        // depending on whether the Pi SDK's optional Pi.signIn helper is present.
         const authorize = new URL('https://accounts.pinet.com/oauth/authorize');
         authorize.searchParams.set('response_type', 'token');
         authorize.searchParams.set('client_id', BETIX_PI_SIGNIN_CLIENT_ID);
         authorize.searchParams.set('redirect_uri', BETIX_PI_SIGNIN_REDIRECT_URI);
         authorize.searchParams.set('scope', 'username wallet_address');
         authorize.searchParams.set('state', state);
+
         window.location.assign(authorize.toString());
     } catch (error) {
         console.error('Pi Sign-In start failed:', error);
@@ -7035,8 +7045,16 @@ async function bootBetixApplication() {
     }
 }
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootBetixApplication, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+        try { initBetixAuthGate(); } catch (error) {
+            console.error('[Betix] Early sign-in button binding failed:', error);
+        }
+        bootBetixApplication();
+    }, { once: true });
 } else {
+    try { initBetixAuthGate(); } catch (error) {
+        console.error('[Betix] Early sign-in button binding failed:', error);
+    }
     bootBetixApplication();
 }
 window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublicProfile;window.togglePublicMemberFollow=togglePublicMemberFollow;window.showPublicFollowList=showPublicFollowList;window.showOwnFollowList=showOwnFollowList;
