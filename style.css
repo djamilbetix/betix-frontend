@@ -8867,3 +8867,14 @@ body.betix-auth-required .betix-auth-feedback {
   body.betix-auth-required .betix-auth-logo { width: 86px !important; max-height: 58px !important; }
   body.betix-auth-required .betix-auth-subtitle { margin-bottom: 12px !important; }
 }
+
+/* Startup sequencing guard: keep the four-second loader above the login gate. */
+#betixStartupLoader { z-index: 2147483647 !important; opacity: 1; }
+#betixAuthGate { z-index: 2147483000 !important; }
+.betix-scan-row-details { margin-top: 9px; }
+.betix-scan-row-details summary { cursor: pointer; color: #10265f; font-weight: 700; font-size: .9em; padding: 5px 0; }
+.betix-scan-detail-line { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid #e7eaf0; font-size:.88em; }
+.betix-scan-detail-line span { color:#687386; }
+.betix-scan-detail-line strong { text-align:right; overflow-wrap:anywhere; color:#17244b; }
+.betix-scan-detail-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.betix-scan-detail-actions button { border:0; border-radius:9px; padding:8px 12px; background:#10265f; color:#fff; font-weight:650; }
