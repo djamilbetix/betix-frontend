@@ -2260,9 +2260,17 @@ function generateSecureQRData(ticketId, userId, eventId) {
 // ============================================================
 // SPINNER GLOBAL
 // ============================================================
+// Global loader: keep it visible for at least 4 seconds to avoid flicker.
 function showLoader(text) {
     const loader = document.getElementById('globalLoader');
     if (!loader) return;
+
+    if (window.__betixLoaderHideTimer) {
+        clearTimeout(window.__betixLoaderHideTimer);
+        window.__betixLoaderHideTimer = null;
+    }
+
+    window.__betixLoaderStartedAt = Date.now();
     const label = document.getElementById('loaderText');
     if (label) label.textContent = text || 'Loading...';
     loader.style.display = 'flex';
@@ -2272,8 +2280,28 @@ function showLoader(text) {
 function hideLoader() {
     const loader = document.getElementById('globalLoader');
     if (!loader) return;
-    loader.style.display = 'none';
-    loader.setAttribute('aria-hidden', 'true');
+
+    const minimumDisplayMs = 4000;
+    const elapsed = Date.now() - (window.__betixLoaderStartedAt || Date.now());
+    const remaining = Math.max(0, minimumDisplayMs - elapsed);
+
+    if (window.__betixLoaderHideTimer) {
+        clearTimeout(window.__betixLoaderHideTimer);
+    }
+
+    const finishHiding = () => {
+        // Do not hide a loader that has been shown again in the meantime.
+        loader.style.display = 'none';
+        loader.setAttribute('aria-hidden', 'true');
+        window.__betixLoaderHideTimer = null;
+        window.__betixLoaderStartedAt = 0;
+    };
+
+    if (remaining > 0) {
+        window.__betixLoaderHideTimer = setTimeout(finishHiding, remaining);
+    } else {
+        finishHiding();
+    }
 }
 
 // ============================================================
