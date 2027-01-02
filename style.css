@@ -7865,6 +7865,13 @@ body.dark-mode .success-buttons { background: #1f2937 !important; }
     font-weight: 900;
     letter-spacing: 0;
 }
+.betix-auth-eyebrow {
+    margin: 0 0 10px;
+    color: #f5b400;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+}
 .betix-auth-card h1 {
     margin: 0 0 12px;
     color: #fff;
@@ -8616,55 +8623,79 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
 }
 
 
-/* Strict startup gate: hide the login screen until the 4-second loader completes. */
-#betixAuthGate[hidden],
-#betixAuthGate[aria-hidden="true"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-}
-#betixAuthGate:not([hidden]):not([aria-hidden="true"]) {
-    display: grid !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-}
+/* ============================================================
+   BETIX UNIFIED LOADING SPINNER — mobile + desktop
+   Matches the clean circular spinner shown in the reference.
+   ============================================================ */
 #betixStartupLoader {
+    position: fixed !important;
+    inset: 0 !important;
     z-index: 2147483647 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+    box-sizing: border-box;
+    background: #ffffff !important;
+    color: #08143f !important;
     opacity: 1;
 }
-
-
-/* Simple rotating loading symbol; keep the sign-in page invisible until ready. */
-.betix-startup-spinner {
-    display: block !important;
-    width: 48px !important;
-    height: 48px !important;
-    border: 4px solid #e7ebf3 !important;
-    border-top-color: #08143f !important;
-    border-radius: 50% !important;
-    animation: betix-startup-rotate .8s linear infinite !important;
-    -webkit-animation: betix-startup-rotate .8s linear infinite !important;
+.betix-loading-spinner {
+    display: block;
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    box-sizing: border-box;
+    border: 7px solid #e7ebf3;
+    border-top-color: #08143f;
+    border-left-color: #08143f;
+    border-radius: 50%;
+    animation: betix-loading-rotate .9s linear infinite;
+    -webkit-animation: betix-loading-rotate .9s linear infinite;
+    will-change: transform;
 }
-#betixAuthGate[hidden],
-#betixAuthGate[aria-hidden="true"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+.betix-loading-text {
+    margin: 0;
+    color: #08143f;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    font-weight: 600;
+    text-align: center;
 }
-
-
-/* Pi Browser/WebKit fallback: once the startup timer removes [hidden],
-   the welcome screen must be visibly painted above the rest of the app. */
-#betixAuthGate:not([hidden]) {
-    display: grid !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    z-index: 2147483647 !important;
+.betix-global-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: rgba(255,255,255,.96);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
 }
-#betixAuthGate[hidden] {
-    display: none !important;
+.betix-global-loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: min(100%, 320px);
+    text-align: center;
+}
+@-webkit-keyframes betix-loading-rotate {
+    to { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+@keyframes betix-loading-rotate {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .betix-loading-spinner { animation-duration: 2.5s; -webkit-animation-duration: 2.5s; }
 }
