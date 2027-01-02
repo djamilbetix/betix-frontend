@@ -6417,6 +6417,23 @@ function clearBetixPiAuthSession() {
     try { sessionStorage.removeItem('betix_pi_auth_session'); } catch (_) {}
 }
 
+// Pi SDK authorization and Pi Sign-In OAuth are two separate credentials.
+// OAuth verifies identity in ordinary browsers; only Pi.authenticate grants
+// the SDK payments scope required by Pi Wallet checkout.
+function hasBetixOAuthIdentity() {
+    try {
+        const raw = sessionStorage.getItem('betix_pi_signin_identity');
+        if (!raw) return false;
+        const identity = JSON.parse(raw);
+        return !!(identity && identity.uid && identity.username);
+    } catch (_) {
+        return false;
+    }
+}
+
+function isBetixAuthenticated() {
+    return !!getBetixPiAuthSession()?.accessToken || hasBetixOAuthIdentity();
+}
 
 function setBetixAuthChromeHidden(hidden) {
     document.body.classList.toggle('betix-auth-required', !!hidden);
@@ -6497,8 +6514,7 @@ async function connectFromWelcomeScreen(event) {
     const feedback = document.getElementById('betixAuthFeedback');
     const loader = document.getElementById('betixAuthLoading');
     const buttons = [
-        document.getElementById('betixAuthConnectBtn'),
-        document.getElementById('betixAuthPiBtn')
+        document.getElementById('betixAuthConnectBtn')
     ].filter(Boolean);
 
     if (window.betixPiLoginInFlight) return;
@@ -6529,8 +6545,8 @@ async function connectFromWelcomeScreen(event) {
             piSDKReady = true;
         }
 
-        // One approval grants the identity and payment scopes used by Betix.
-        // Both visible buttons call this exact same action.
+        // This action is exclusively for Pi Browser SDK authentication.
+        // Pi Sign-In OAuth is handled by startPiSignIn() in ordinary browsers.
         const authPromise = piSdk.authenticate(
             ['username', 'payments'],
             onIncompletePaymentFound
@@ -6551,6 +6567,9 @@ async function connectFromWelcomeScreen(event) {
         }
 
         saveBetixPiAuthSession(auth);
+        // A successful SDK login supersedes any OAuth-only identity in this tab.
+        try { sessionStorage.removeItem('betix_pi_signin_identity'); } catch (_) {}
+        window.piSignInIdentity = null;
         piPaymentScopeReady = true;
         piUser = auth.user;
         currentUser.wallet = auth.user.username;
@@ -6607,7 +6626,7 @@ function initBetixStartupLoader() {
     const startup = document.getElementById('betixStartupLoader');
     const gate = document.getElementById('betixAuthGate');
 
-    if (getBetixPiAuthSession()?.accessToken) {
+    if (isBetixAuthenticated()) {
         if (window.betixStartupTimer) {
             window.clearTimeout(window.betixStartupTimer);
             window.betixStartupTimer = null;
@@ -6646,7 +6665,7 @@ function initBetixStartupLoader() {
         window.betixStartupTimer = null;
 
         // An OAuth callback or Pi session may have completed during the countdown.
-        if (getBetixPiAuthSession()?.accessToken) {
+        if (isBetixAuthenticated()) {
             if (startup) {
                 startup.style.display = 'none';
                 startup.style.opacity = '0';
@@ -6687,15 +6706,19 @@ function initBetixAuthGate(deferReveal = false) {
     const piBtn = document.getElementById('betixAuthPiBtn');
     if (connectBtn && !connectBtn.dataset.bound) {
         connectBtn.dataset.bound = '1';
+        connectBtn.setAttribute('aria-label', 'Connect with Pi SDK in Pi Browser');
+        connectBtn.title = 'Connect with Pi SDK in Pi Browser';
         connectBtn.addEventListener('click', connectFromWelcomeScreen);
     }
     if (piBtn && !piBtn.dataset.bound) {
         piBtn.dataset.bound = '1';
-        piBtn.addEventListener('click', connectFromWelcomeScreen);
+        piBtn.setAttribute('aria-label', 'Sign in with Pi using OAuth in another browser or on desktop');
+        piBtn.title = 'Sign in with Pi from another browser or desktop';
+        piBtn.addEventListener('click', startPiSignIn);
     }
 
     const gate = document.getElementById('betixAuthGate');
-    const hasSession = !!getBetixPiAuthSession()?.accessToken;
+    const hasSession = isBetixAuthenticated();
     // During startup, keep the login gate hidden until the full loader interval ends.
     if (gate) {
         gate.hidden = hasSession || deferReveal;
@@ -6720,21 +6743,39 @@ function createPiOAuthState() {
     return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 
-function startPiSignIn() {
+function startPiSignIn(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    const button = document.getElementById('betixAuthPiBtn');
+    const feedback = document.getElementById('betixAuthFeedback');
+    const loader = document.getElementById('betixAuthLoading');
+
+    if (window.betixPiOAuthInFlight) return;
+    window.betixPiOAuthInFlight = true;
+
     try {
-        const button = document.getElementById('sidebarPiSignInBtn');
         if (button) {
             button.disabled = true;
-            button.classList.add('loading');
+            button.classList.add('is-loading');
         }
+        if (loader) {
+            loader.hidden = false;
+            const label = loader.querySelector('span:last-child');
+            if (label) label.textContent = 'Redirecting to Pi Sign-In…';
+        }
+        if (feedback) feedback.textContent = 'Continue in Pi Network, then you will return to Betix…';
 
         const state = createPiOAuthState();
         sessionStorage.setItem('betix_pi_oauth_state', state);
         sessionStorage.setItem('betix_pi_oauth_original_search', window.location.search || '');
         sessionStorage.setItem('betix_pi_oauth_started_at', String(Date.now()));
 
-        // Use the documented OAuth implicit endpoint directly. This avoids
-        // depending on whether the Pi SDK's optional Pi.signIn helper is present.
+        // Pi Sign-In OAuth works from ordinary browsers and desktop. The
+        // authorization server hands off Pi account approval, then redirects
+        // back to this exact registered Betix domain.
         const authorize = new URL('https://accounts.pinet.com/oauth/authorize');
         authorize.searchParams.set('response_type', 'token');
         authorize.searchParams.set('client_id', BETIX_PI_SIGNIN_CLIENT_ID);
@@ -6745,17 +6786,18 @@ function startPiSignIn() {
         window.location.assign(authorize.toString());
     } catch (error) {
         console.error('Pi Sign-In start failed:', error);
-        const button = document.getElementById('sidebarPiSignInBtn');
+        window.betixPiOAuthInFlight = false;
         if (button) {
             button.disabled = false;
-            button.classList.remove('loading');
+            button.classList.remove('is-loading');
         }
+        if (loader) loader.hidden = true;
+        if (feedback) feedback.textContent = error.message || 'Unable to start Pi Sign-In. Please try again.';
         if (typeof showToast === 'function') {
             showToast('Pi Sign-In', error.message || 'Unable to start Pi Sign-In.', 'error');
         }
     }
 }
-
 async function handlePiSignInCallback() {
     const params = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
     const accessToken = params.get('access_token');
@@ -6800,8 +6842,12 @@ async function handlePiSignInCallback() {
             verifiedAt: new Date().toISOString()
         };
         window.piSignInIdentity = identity;
-        saveBetixPiAuthSession({ accessToken, user: me });
         sessionStorage.setItem('betix_pi_signin_identity', JSON.stringify(identity));
+        // OAuth is identity-only: do not populate betixPiAuthSession, piUser,
+        // or piPaymentScopeReady. Pi Sign-In does not grant the payments scope.
+        piUser = null;
+        piPaymentScopeReady = false;
+        if (typeof restorePiSignInIdentity === 'function') restorePiSignInIdentity();
         closeBetixAuthGate();
         window.dispatchEvent(new CustomEvent('betix:pi-signin', { detail: identity }));
 
@@ -6893,7 +6939,7 @@ async function bootBetixApplication() {
         if (isPiOAuthCallback) {
             try { await handlePiSignInCallback(); }
             catch (error) { console.error('[Betix] Pi callback:', error); }
-            if (getBetixPiAuthSession()?.accessToken) {
+            if (isBetixAuthenticated()) {
                 if (startup) {
                     startup.style.display = 'none';
                     startup.style.opacity = '0';
@@ -6928,7 +6974,7 @@ async function bootBetixApplication() {
             showToast('Betix', 'Some content could not be loaded. You can still continue.', 'warning');
         }
     } finally {
-        const hasSession = !!getBetixPiAuthSession()?.accessToken;
+        const hasSession = isBetixAuthenticated();
         try { initBetixAuthGate(true); } catch (error) {
             console.error('[Betix] Sign-in screen init:', error);
         }
@@ -6964,3 +7010,5 @@ window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublic
 
 window.startPiSignIn = startPiSignIn;
 window.handlePiSignInCallback = handlePiSignInCallback;
+
+window.connectFromWelcomeScreen = connectFromWelcomeScreen;
