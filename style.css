@@ -8699,3 +8699,35 @@ body:not(.betix-auth-required) #mainHeader { visibility:visible !important; poin
 @media (prefers-reduced-motion: reduce) {
     .betix-loading-spinner { animation-duration: 2.5s; -webkit-animation-duration: 2.5s; }
 }
+
+
+/* ============================================================
+   BETIX GLOBAL LOADER — compact size matching the reference
+   ============================================================ */
+.betix-global-loader {
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.betix-global-loader-content {
+    gap: 14px !important;
+    width: min(100%, 240px) !important;
+}
+
+.betix-loading-spinner {
+    width: 48px !important;
+    height: 48px !important;
+    flex: 0 0 48px !important;
+    border-width: 5px !important;
+    border-color: #e7ebf3 !important;
+    border-top-color: #08143f !important;
+    border-left-color: #08143f !important;
+}
+
+.betix-loading-text {
+    color: #08143f !important;
+    font-size: 1rem !important;
+    line-height: 1.4 !important;
+    font-weight: 600 !important;
+}
