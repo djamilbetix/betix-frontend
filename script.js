@@ -4,31 +4,13 @@
 const SUPABASE_URL = "https://tycebwzgsujiazgopkri.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5Y2Vid3pnc3VqaWF6Z29wa3JpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzODg2NTMsImV4cCI6MjA5Nzk2NDY1M30.7x1rouTbMJE2WcY008vRnqGuAWq3yM_eZCS4Q8_3TrQ";
 
-// Supabase is a data service, not a prerequisite for registering the login buttons.
-// If its CDN is temporarily unavailable, keep the app bundle alive and retry lazily
-// when a data operation is actually requested.
-let betixSupabaseClient = null;
-function getBetixSupabaseClient() {
-    if (betixSupabaseClient) return betixSupabaseClient;
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        throw new Error('Supabase SDK is not available yet. Please retry the data operation.');
-    }
-    betixSupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        db: { schema: 'public' },
-        fetch: (url, options) => {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 30000);
-            return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timeoutId));
-        }
-    });
-    return betixSupabaseClient;
-}
-const supabaseClient = new Proxy(Object.create(null), {
-    get(_target, property) {
-        const client = getBetixSupabaseClient();
-        const value = client[property];
-        return typeof value === 'function' ? value.bind(client) : value;
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    db: { schema: 'public' },
+    fetch: (url, options) => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timeoutId));
     }
 });
 
@@ -1135,27 +1117,7 @@ const BETIX_SCAN_EN = {
   scanHistoryTitle:'Verified attendees', scanHistoryLoading:'Loading check-in history…', scanHistoryEmpty:'No verified tickets yet.',
   scanAttendee:'Attendee', scanEvent:'Event', scanVerifiedAt:'Verified at', scanUsedBadge:'USED', scanSuccessTitle:'Ticket successfully verified'
 };
-const BETIX_SCAN_LOCALES = {
- en:{scanTicket:'Scan Ticket',scanAnalyzing:'Analyzing ticket…',scanToday:'Today',scanTotal:'Total scanned',scanValidCount:'Valid',scanQrScanner:'QR Code Scanner',scanReadyLabel:'Ready',scanStartCamera:'Start camera',scanEnterCode:'Enter code',scanTicketCode:'Ticket code (QR Code ID)',scanVerify:'Verify',scanClose:'Close',scanAgain:'Scan again',scanHistoryTitle:'Scan History',scanHistorySubtitle:'Recently checked-in attendees',scanRefresh:'Refresh',scanHistoryLoading:'Loading scan history…',scanHistoryEmpty:'No scanned attendees yet.',scanSuccessTitle:'Valid ticket',scanDuplicateTitle:'Ticket already used',scanInvalidTitle:'Invalid ticket',scanVerifiedAt:'Scanned at',scanAttendee:'Attendee',scanEvent:'Event',scanUsedBadge:'USED',scanStatusValid:'VALID',scanStatusUsed:'ALREADY USED',scanStatusInvalid:'INVALID',scanAnalyzingStatus:'Verifying ticket…',scanAccessGranted:'Access granted',scanAdmissionDenied:'Admission denied — this ticket has already been used.',scanSignInRequired:scanEnglish('scanSignInRequired')},
- fr:{scanTicket:'Scanner les billets',scanAnalyzing:'Analyse du billet…',scanToday:'Aujourd’hui',scanTotal:'Total scanné',scanValidCount:'Valides',scanQrScanner:'Lecteur de QR code',scanReadyLabel:'Prêt',scanStartCamera:'Démarrer la caméra',scanEnterCode:'Saisir un code',scanTicketCode:'Code du billet (QR Code)',scanVerify:'Vérifier',scanClose:'Fermer',scanAgain:'Scanner à nouveau',scanHistoryTitle:'Historique des scans',scanHistorySubtitle:'Participants récemment contrôlés',scanRefresh:'Actualiser',scanHistoryLoading:'Chargement de l’historique…',scanHistoryEmpty:'Aucun participant scanné pour le moment.',scanSuccessTitle:'Billet valide',scanDuplicateTitle:'Billet déjà utilisé',scanInvalidTitle:'Billet invalide',scanVerifiedAt:'Scanné le',scanAttendee:'Participant',scanEvent:'Événement',scanUsedBadge:'UTILISÉ',scanStatusValid:'VALIDE',scanStatusUsed:'DÉJÀ UTILISÉ',scanStatusInvalid:'INVALIDE',scanAnalyzingStatus:'Vérification du billet…',scanAccessGranted:'Accès autorisé',scanAdmissionDenied:'Accès refusé — ce billet a déjà été utilisé.',scanSignInRequired:'Connectez-vous avec Pi pour consulter l’historique.'},
- es:{scanTicket:'Escanear entradas',scanAnalyzing:'Analizando entrada…',scanToday:'Hoy',scanTotal:'Total escaneado',scanValidCount:'Válidas',scanQrScanner:'Lector de códigos QR',scanReadyLabel:'Listo',scanStartCamera:'Iniciar cámara',scanEnterCode:'Introducir código',scanTicketCode:'Código de entrada (QR)',scanVerify:'Verificar',scanClose:'Cerrar',scanAgain:'Escanear de nuevo',scanHistoryTitle:'Historial de escaneos',scanHistorySubtitle:'Asistentes registrados recientemente',scanRefresh:'Actualizar',scanHistoryLoading:'Cargando historial…',scanHistoryEmpty:'Aún no hay asistentes escaneados.',scanSuccessTitle:'Entrada válida',scanDuplicateTitle:'Entrada ya utilizada',scanInvalidTitle:'Entrada no válida',scanVerifiedAt:'Escaneada el',scanAttendee:'Asistente',scanEvent:'Evento',scanUsedBadge:'USADA',scanStatusValid:'VÁLIDA',scanStatusUsed:'YA UTILIZADA',scanStatusInvalid:'NO VÁLIDA',scanAnalyzingStatus:'Verificando entrada…',scanAccessGranted:'Acceso permitido',scanAdmissionDenied:'Acceso denegado: esta entrada ya se ha utilizado.',scanSignInRequired:'Inicia sesión con Pi para ver el historial.'},
- pt:{scanTicket:'Ler bilhetes',scanAnalyzing:'A analisar bilhete…',scanToday:'Hoje',scanTotal:'Total digitalizado',scanValidCount:'Válidos',scanQrScanner:'Leitor de código QR',scanReadyLabel:'Pronto',scanStartCamera:'Iniciar câmara',scanEnterCode:'Introduzir código',scanTicketCode:'Código do bilhete (QR)',scanVerify:'Verificar',scanClose:'Fechar',scanAgain:'Ler novamente',scanHistoryTitle:'Histórico de leituras',scanHistorySubtitle:'Participantes verificados recentemente',scanRefresh:'Atualizar',scanHistoryLoading:'A carregar histórico…',scanHistoryEmpty:'Ainda não existem participantes verificados.',scanSuccessTitle:'Bilhete válido',scanDuplicateTitle:'Bilhete já utilizado',scanInvalidTitle:'Bilhete inválido',scanVerifiedAt:'Lido em',scanAttendee:'Participante',scanEvent:'Evento',scanUsedBadge:'UTILIZADO',scanStatusValid:'VÁLIDO',scanStatusUsed:'JÁ UTILIZADO',scanStatusInvalid:'INVÁLIDO',scanAnalyzingStatus:'A verificar bilhete…',scanAccessGranted:'Acesso autorizado',scanAdmissionDenied:'Acesso recusado — este bilhete já foi utilizado.',scanSignInRequired:'Inicie sessão com Pi para consultar o histórico.'},
- de:{scanTicket:'Tickets scannen',scanAnalyzing:'Ticket wird analysiert…',scanToday:'Heute',scanTotal:'Insgesamt gescannt',scanValidCount:'Gültig',scanQrScanner:'QR-Code-Scanner',scanReadyLabel:'Bereit',scanStartCamera:'Kamera starten',scanEnterCode:'Code eingeben',scanTicketCode:'Ticketcode (QR-Code)',scanVerify:'Prüfen',scanClose:'Schließen',scanAgain:'Erneut scannen',scanHistoryTitle:'Scan-Verlauf',scanHistorySubtitle:'Zuletzt eingecheckte Teilnehmer',scanRefresh:'Aktualisieren',scanHistoryLoading:'Scan-Verlauf wird geladen…',scanHistoryEmpty:'Noch keine Teilnehmer gescannt.',scanSuccessTitle:'Ticket gültig',scanDuplicateTitle:'Ticket bereits verwendet',scanInvalidTitle:'Ungültiges Ticket',scanVerifiedAt:'Gescannt am',scanAttendee:'Teilnehmer',scanEvent:'Veranstaltung',scanUsedBadge:'VERWENDET',scanStatusValid:'GÜLTIG',scanStatusUsed:'BEREITS VERWENDET',scanStatusInvalid:'UNGÜLTIG',scanAnalyzingStatus:'Ticket wird überprüft…',scanAccessGranted:'Zutritt erlaubt',scanAdmissionDenied:'Zutritt verweigert — dieses Ticket wurde bereits verwendet.',scanSignInRequired:'Melden Sie sich mit Pi an, um den Scan-Verlauf zu sehen.'},
- it:{scanTicket:'Scansiona biglietti',scanAnalyzing:'Analisi del biglietto…',scanToday:'Oggi',scanTotal:'Totale scansioni',scanValidCount:'Validi',scanQrScanner:'Lettore QR code',scanReadyLabel:'Pronto',scanStartCamera:'Avvia fotocamera',scanEnterCode:'Inserisci codice',scanTicketCode:'Codice biglietto (QR)',scanVerify:'Verifica',scanClose:'Chiudi',scanAgain:'Scansiona di nuovo',scanHistoryTitle:'Cronologia scansioni',scanHistorySubtitle:'Partecipanti registrati di recente',scanRefresh:'Aggiorna',scanHistoryLoading:'Caricamento cronologia…',scanHistoryEmpty:'Nessun partecipante scansionato.',scanSuccessTitle:'Biglietto valido',scanDuplicateTitle:'Biglietto già utilizzato',scanInvalidTitle:'Biglietto non valido',scanVerifiedAt:'Scansionato il',scanAttendee:'Partecipante',scanEvent:'Evento',scanUsedBadge:'UTILIZZATO',scanStatusValid:'VALIDO',scanStatusUsed:'GIÀ UTILIZZATO',scanStatusInvalid:'NON VALIDO',scanAnalyzingStatus:'Verifica biglietto…',scanAccessGranted:'Accesso consentito',scanAdmissionDenied:'Accesso negato — questo biglietto è già stato utilizzato.',scanSignInRequired:'Accedi con Pi per visualizzare la cronologia.'},
- id:{scanTicket:'Pindai Tiket',scanAnalyzing:'Menganalisis tiket…',scanToday:'Hari ini',scanTotal:'Total dipindai',scanValidCount:'Valid',scanQrScanner:'Pemindai Kode QR',scanReadyLabel:'Siap',scanStartCamera:'Mulai kamera',scanEnterCode:'Masukkan kode',scanTicketCode:'Kode tiket (QR)',scanVerify:'Verifikasi',scanClose:'Tutup',scanAgain:'Pindai lagi',scanHistoryTitle:'Riwayat Pemindaian',scanHistorySubtitle:'Peserta yang baru diperiksa',scanRefresh:'Segarkan',scanHistoryLoading:'Memuat riwayat…',scanHistoryEmpty:'Belum ada peserta yang dipindai.',scanSuccessTitle:'Tiket valid',scanDuplicateTitle:'Tiket sudah digunakan',scanInvalidTitle:'Tiket tidak valid',scanVerifiedAt:'Dipindai pada',scanAttendee:'Peserta',scanEvent:'Acara',scanUsedBadge:'DIGUNAKAN',scanStatusValid:'VALID',scanStatusUsed:'SUDAH DIGUNAKAN',scanStatusInvalid:'TIDAK VALID',scanAnalyzingStatus:'Memverifikasi tiket…',scanAccessGranted:'Akses diberikan',scanAdmissionDenied:'Akses ditolak — tiket ini sudah digunakan.',scanSignInRequired:'Masuk dengan Pi untuk melihat riwayat.'},
- zh:{scanTicket:'扫描门票',scanAnalyzing:'正在分析门票…',scanToday:'今天',scanTotal:'扫描总数',scanValidCount:'有效',scanQrScanner:'二维码扫描器',scanReadyLabel:'就绪',scanStartCamera:'启动摄像头',scanEnterCode:'输入代码',scanTicketCode:'门票代码（二维码）',scanVerify:'验证',scanClose:'关闭',scanAgain:'再次扫描',scanHistoryTitle:'扫描记录',scanHistorySubtitle:'最近核验的参加者',scanRefresh:'刷新',scanHistoryLoading:'正在加载扫描记录…',scanHistoryEmpty:'尚无已扫描的参加者。',scanSuccessTitle:'门票有效',scanDuplicateTitle:'门票已使用',scanInvalidTitle:'无效门票',scanVerifiedAt:'扫描时间',scanAttendee:'参加者',scanEvent:'活动',scanUsedBadge:'已使用',scanStatusValid:'有效',scanStatusUsed:'已使用',scanStatusInvalid:'无效',scanAnalyzingStatus:'正在验证门票…',scanAccessGranted:'允许入场',scanAdmissionDenied:'禁止入场 — 此门票已使用。',scanSignInRequired:'请使用 Pi 登录以查看扫描记录。'},
- ja:{scanTicket:'チケットをスキャン',scanAnalyzing:'チケットを解析中…',scanToday:'今日',scanTotal:'スキャン合計',scanValidCount:'有効',scanQrScanner:'QRコードスキャナー',scanReadyLabel:'準備完了',scanStartCamera:'カメラを起動',scanEnterCode:'コードを入力',scanTicketCode:'チケットコード（QR）',scanVerify:'確認',scanClose:'閉じる',scanAgain:'もう一度スキャン',scanHistoryTitle:'スキャン履歴',scanHistorySubtitle:'最近チェックインした参加者',scanRefresh:'更新',scanHistoryLoading:'履歴を読み込み中…',scanHistoryEmpty:'スキャンされた参加者はまだいません。',scanSuccessTitle:'有効なチケット',scanDuplicateTitle:'使用済みチケット',scanInvalidTitle:'無効なチケット',scanVerifiedAt:'スキャン日時',scanAttendee:'参加者',scanEvent:'イベント',scanUsedBadge:'使用済み',scanStatusValid:'有効',scanStatusUsed:'使用済み',scanStatusInvalid:'無効',scanAnalyzingStatus:'チケットを確認中…',scanAccessGranted:'入場できます',scanAdmissionDenied:'入場できません — このチケットは使用済みです。',scanSignInRequired:'Piでログインしてスキャン履歴を表示してください。'},
- ko:{scanTicket:'티켓 스캔',scanAnalyzing:'티켓 분석 중…',scanToday:'오늘',scanTotal:'총 스캔',scanValidCount:'유효',scanQrScanner:'QR 코드 스캐너',scanReadyLabel:'준비됨',scanStartCamera:'카메라 시작',scanEnterCode:'코드 입력',scanTicketCode:'티켓 코드(QR)',scanVerify:'확인',scanClose:'닫기',scanAgain:'다시 스캔',scanHistoryTitle:'스캔 기록',scanHistorySubtitle:'최근 확인된 참석자',scanRefresh:'새로고침',scanHistoryLoading:'스캔 기록 불러오는 중…',scanHistoryEmpty:'아직 스캔된 참석자가 없습니다.',scanSuccessTitle:'유효한 티켓',scanDuplicateTitle:'이미 사용된 티켓',scanInvalidTitle:'유효하지 않은 티켓',scanVerifiedAt:'스캔 시간',scanAttendee:'참석자',scanEvent:'이벤트',scanUsedBadge:'사용됨',scanStatusValid:'유효',scanStatusUsed:'이미 사용됨',scanStatusInvalid:'무효',scanAnalyzingStatus:'티켓 확인 중…',scanAccessGranted:'입장 승인',scanAdmissionDenied:'입장 거부 — 이미 사용된 티켓입니다.',scanSignInRequired:'Pi에 로그인하여 스캔 기록을 확인하세요.'},
- ru:{scanTicket:'Сканировать билеты',scanAnalyzing:'Анализ билета…',scanToday:'Сегодня',scanTotal:'Всего сканировано',scanValidCount:'Действительные',scanQrScanner:'Сканер QR-кодов',scanReadyLabel:'Готов',scanStartCamera:'Включить камеру',scanEnterCode:'Ввести код',scanTicketCode:'Код билета (QR)',scanVerify:'Проверить',scanClose:'Закрыть',scanAgain:'Сканировать снова',scanHistoryTitle:'История сканирования',scanHistorySubtitle:'Недавно зарегистрированные посетители',scanRefresh:'Обновить',scanHistoryLoading:'Загрузка истории…',scanHistoryEmpty:'Пока нет отсканированных посетителей.',scanSuccessTitle:'Билет действителен',scanDuplicateTitle:'Билет уже использован',scanInvalidTitle:'Недействительный билет',scanVerifiedAt:'Время сканирования',scanAttendee:'Посетитель',scanEvent:'Событие',scanUsedBadge:'ИСПОЛЬЗОВАН',scanStatusValid:'ДЕЙСТВИТЕЛЕН',scanStatusUsed:'УЖЕ ИСПОЛЬЗОВАН',scanStatusInvalid:'НЕДЕЙСТВИТЕЛЕН',scanAnalyzingStatus:'Проверка билета…',scanAccessGranted:'Вход разрешён',scanAdmissionDenied:'Вход запрещён — билет уже использован.',scanSignInRequired:'Войдите через Pi, чтобы просмотреть историю.'},
- ar:{scanTicket:'مسح التذاكر',scanAnalyzing:'جارٍ تحليل التذكرة…',scanToday:'اليوم',scanTotal:'إجمالي عمليات المسح',scanValidCount:'صالحة',scanQrScanner:'ماسح رمز QR',scanReadyLabel:'جاهز',scanStartCamera:'تشغيل الكاميرا',scanEnterCode:'إدخال الرمز',scanTicketCode:'رمز التذكرة (QR)',scanVerify:'تحقق',scanClose:'إغلاق',scanAgain:'امسح مرة أخرى',scanHistoryTitle:'سجل المسح',scanHistorySubtitle:'الحاضرون الذين تم تسجيلهم مؤخرًا',scanRefresh:'تحديث',scanHistoryLoading:'جارٍ تحميل سجل المسح…',scanHistoryEmpty:'لا يوجد حاضرون تم مسح تذاكرهم بعد.',scanSuccessTitle:'تذكرة صالحة',scanDuplicateTitle:'التذكرة مستخدمة بالفعل',scanInvalidTitle:'تذكرة غير صالحة',scanVerifiedAt:'وقت المسح',scanAttendee:'الحاضر',scanEvent:'الفعالية',scanUsedBadge:'مستخدمة',scanStatusValid:'صالحة',scanStatusUsed:'مستخدمة بالفعل',scanStatusInvalid:'غير صالحة',scanAnalyzingStatus:'جارٍ التحقق من التذكرة…',scanAccessGranted:'تم السماح بالدخول',scanAdmissionDenied:'تم رفض الدخول — هذه التذكرة مستخدمة بالفعل.',scanSignInRequired:'سجّل الدخول باستخدام Pi لعرض سجل المسح.'},
- hi:{scanTicket:'टिकट स्कैन करें',scanAnalyzing:'टिकट का विश्लेषण हो रहा है…',scanToday:'आज',scanTotal:'कुल स्कैन',scanValidCount:'मान्य',scanQrScanner:'QR कोड स्कैनर',scanReadyLabel:'तैयार',scanStartCamera:'कैमरा शुरू करें',scanEnterCode:'कोड दर्ज करें',scanTicketCode:'टिकट कोड (QR)',scanVerify:'सत्यापित करें',scanClose:'बंद करें',scanAgain:'फिर स्कैन करें',scanHistoryTitle:'स्कैन इतिहास',scanHistorySubtitle:'हाल ही में जाँचे गए प्रतिभागी',scanRefresh:'रीफ़्रेश',scanHistoryLoading:'स्कैन इतिहास लोड हो रहा है…',scanHistoryEmpty:'अभी तक कोई प्रतिभागी स्कैन नहीं हुआ।',scanSuccessTitle:'मान्य टिकट',scanDuplicateTitle:'टिकट पहले ही इस्तेमाल हो चुका है',scanInvalidTitle:'अमान्य टिकट',scanVerifiedAt:'स्कैन समय',scanAttendee:'प्रतिभागी',scanEvent:'कार्यक्रम',scanUsedBadge:'इस्तेमाल किया गया',scanStatusValid:'मान्य',scanStatusUsed:'पहले इस्तेमाल किया गया',scanStatusInvalid:'अमान्य',scanAnalyzingStatus:'टिकट सत्यापित हो रहा है…',scanAccessGranted:'प्रवेश की अनुमति',scanAdmissionDenied:'प्रवेश अस्वीकृत — यह टिकट पहले ही इस्तेमाल हो चुका है।',scanSignInRequired:'स्कैन इतिहास देखने के लिए Pi से साइन इन करें।'}
-};
-function scanEnglish(key) { const lang = (typeof currentLang === 'string' && BETIX_SCAN_LOCALES[currentLang]) ? currentLang : 'en'; return (BETIX_SCAN_LOCALES[lang] && BETIX_SCAN_LOCALES[lang][key]) || BETIX_SCAN_EN[key] || key; }
-function applyScanTranslations() {
-  document.querySelectorAll('#scanPage [data-scan-i18n]').forEach(el => { const key = el.getAttribute('data-scan-i18n'); if (key) el.textContent = scanEnglish(key); });
-  const manual = document.getElementById('manualCodeInput'); if (manual) manual.placeholder = currentLang === 'en' ? 'Ex: 1698765432-1-a3b4' : scanEnglish('scanTicketCode');
-  const historySearch = document.getElementById('historySearchInput'); if (historySearch) historySearch.placeholder = scanEnglish('scanHistorySearch');
-}
+function scanEnglish(key) { return BETIX_SCAN_EN[key] || key; }
 
 function t(key) {
     const lang = currentLang || 'en';
@@ -1390,38 +1352,18 @@ function requireProfileComplete() {
 // ============================================================
 let piSDKReady = false;
 let piPaymentScopeReady = false;
-let piSDKInitPromise = null;
-
 function initPiSDK() {
-    const pi = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
-    if (!pi || typeof pi.init !== 'function') return false;
-    if (!piSDKInitPromise) {
-        piSDKInitPromise = Promise.resolve()
-            .then(() => pi.init({ version: '2.0', sandbox: false }))
-            .then(() => {
-                piSDKReady = true;
-                console.info('[Betix] Pi SDK initialized.');
-                return true;
-            })
-            .catch(error => {
-                piSDKInitPromise = null;
-                piSDKReady = false;
-                console.error('[Betix] Pi SDK initialization failed:', error);
-                throw error;
-            });
+    if (typeof Pi !== 'undefined') {
+        try { Pi.init({ version: "2.0", sandbox: false, scopes: ['username', 'payments'] }); piSDKReady = true; return true; } catch(e) { console.error("Pi SDK Mainnet initialization failed:", e); }
     }
-    return piSDKInitPromise;
+    return false;
 }
-
-// Retry discovery only; never initialize multiple Pi SDK instances in parallel.
-try { Promise.resolve(initPiSDK()).catch(() => {}); } catch (_) {}
-[500, 1000, 2000, 3000, 5000].forEach(delay => {
-    setTimeout(() => {
-        if (!piSDKReady) {
-            try { Promise.resolve(initPiSDK()).catch(() => {}); } catch (_) {}
-        }
-    }, delay);
-});
+initPiSDK();
+setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 500);
+setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 1000);
+setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 2000);
+setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 3000);
+setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 5000);
 
 
 // ============================================================
@@ -1448,25 +1390,22 @@ async function showBetixInterstitialNow(reason) {
 }
 
 async function ensurePiSDKReady() {
-    const deadline = Date.now() + 20000;
-    let lastInitError = null;
+    const deadline = Date.now() + 15000;
     while (Date.now() < deadline) {
         const pi = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
         if (pi && typeof pi.init === 'function' && typeof pi.authenticate === 'function') {
             try {
-                await initPiSDK();
-                if (piSDKReady) return true;
+                if (!piSDKReady) {
+                    pi.init({ version: '2.0', sandbox: false });
+                    piSDKReady = true;
+                }
+                return true;
             } catch (error) {
-                lastInitError = error;
-                // Allow a later tap to retry after a transient SDK initialization failure.
-                await new Promise(resolve => setTimeout(resolve, 500));
+                console.error('[Betix] Pi SDK init failed:', error);
+                throw new Error('Pi SDK initialization failed: ' + (error.message || 'Please reopen Betix in Pi Browser.'));
             }
-        } else {
-            await new Promise(resolve => setTimeout(resolve, 250));
         }
-    }
-    if (lastInitError) {
-        throw new Error('Pi SDK initialization failed: ' + (lastInitError.message || 'Please reopen Betix in Pi Browser.'));
+        await new Promise(resolve => setTimeout(resolve, 250));
     }
     throw new Error('Pi SDK was not detected. Open Betix inside Pi Browser, then tap Connect again.');
 }
@@ -4664,7 +4603,6 @@ function updateUITranslations() {
     const footerRights = document.querySelectorAll('.footer-bottom span');
     if (footerRights.length >= 1) footerRights[0].textContent = '© 2026 Betix. ' + t('footerRights');
     if (footerRights.length >= 2) footerRights[footerRights.length - 1].textContent = t('footerBuiltOn');
-    applyScanTranslations();
 }
 
 function detectLanguage() {
@@ -5275,7 +5213,7 @@ let betixOrganizerScanRows = [];
 let betixOrganizerScanEventId = 'all';
 
 function exportOrganizerScannedParticipants() {
-    const rows = eventId && eventId !== 'all' ? betixOrganizerScanRows.filter(row => String(row.event_id) === String(eventId)) : betixOrganizerScanRows;
+    const rows = betixOrganizerScanRows;
     if (!rows.length) { showToast('Export', 'No scan operations to export.', 'info'); return; }
     const csvRows = [['Date', 'Event', 'Participant', 'Ticket ID', 'Ticket type', 'Status', 'Message', 'Checked in by']];
     rows.forEach(row => csvRows.push([row.used_at || '', row.event_title || '', row.buyer_name || '', row.code || row.id || '', row.ticket_type || '', row.status || '', row.message || '', row.scanned_by_name || '']));
@@ -5289,7 +5227,7 @@ function exportOrganizerScannedParticipants() {
 }
 
 function filterOrganizerScanHistory(eventId) {
-    betixOrganizerScanEventId = eventId || 'all';
+    betixOrganizerScanEventId = 'all';
     const container = document.getElementById('organizerScanHistoryList');
     if (!container) return;
     const rows = betixOrganizerScanRows;
@@ -5297,20 +5235,13 @@ function filterOrganizerScanHistory(eventId) {
         container.innerHTML = '<p class="betix-checkin-empty">' + escapeHtml(scanEnglish('scanHistoryEmpty')) + '</p>';
         return;
     }
-    const labels = { valid: scanEnglish('scanStatusValid'), used: scanEnglish('scanStatusUsed'), invalid: scanEnglish('scanStatusInvalid'), expired: scanEnglish('scanStatusInvalid'), refunded: scanEnglish('scanStatusInvalid') };
-    container.innerHTML = '<div class="betix-checkin-history-list">' + rows.map((row, i) => {
-        const checked = row.used_at ? new Date(row.used_at).toLocaleString(currentLang || 'en', { dateStyle: 'medium', timeStyle: 'medium' }) : '—';
+    const labels = { valid: 'VALID', used: 'ALREADY USED', invalid: 'INVALID', expired: 'EXPIRED', refunded: 'REFUNDED' };
+    container.innerHTML = '<div class="betix-checkin-history-list">' + rows.map(row => {
+        const checked = row.used_at ? new Date(row.used_at).toLocaleString() : '—';
         const status = String(row.status || 'invalid').toLowerCase();
         const valid = status === 'valid';
         const icon = valid ? 'fa-check' : status === 'used' ? 'fa-ban' : 'fa-times';
-        const details = [
-            ['Participant', row.buyer_name || 'N/A'], ['Event', row.event_title || 'N/A'],
-            ['Ticket code', row.code || row.id || 'N/A'], ['Ticket type', row.ticket_type || 'N/A'],
-            ['Status', labels[status] || status.toUpperCase()], ['Scanned at', checked],
-            ['Scanned by', row.scanned_by_name || 'N/A'], ['Message', row.message || '—']
-        ];
-        const detailHtml = details.map(pair => '<div class="betix-scan-detail-line"><span>' + escapeHtml(pair[0]) + '</span><strong>' + escapeHtml(String(pair[1])) + '</strong></div>').join('');
-        return '<article class="betix-checkin-row betix-checkin-row-' + escapeHtml(status) + '"><span class="betix-checkin-row-icon"><i class="fas ' + icon + '"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || 'Unknown ticket') + '</strong><span>' + escapeHtml(row.event_title || 'Unknown event') + '</span><small>' + escapeHtml(checked) + (row.message ? ' · ' + escapeHtml(row.message) : '') + '</small><details class="betix-scan-row-details"><summary>View details</summary>' + detailHtml + '<div class="betix-scan-detail-actions"><button type="button" onclick="copyOrganizerScanEntry(' + i + ')"><i class="fas fa-copy"></i> Copy</button><button type="button" onclick="printOrganizerScanEntry(' + i + ')"><i class="fas fa-file-pdf"></i> Save PDF</button></div></details></div><span class="betix-checkin-used">' + escapeHtml(labels[status] || status.toUpperCase()) + '</span></article>';
+        return '<article class="betix-checkin-row betix-checkin-row-' + escapeHtml(status) + '"><span class="betix-checkin-row-icon"><i class="fas ' + icon + '"></i></span><div class="betix-checkin-row-main"><strong>' + escapeHtml(row.buyer_name || 'Unknown ticket') + '</strong><span>' + escapeHtml(row.event_title || 'Unknown event') + '</span><small>' + escapeHtml(checked) + (row.message ? ' · ' + escapeHtml(row.message) : '') + '</small></div><span class="betix-checkin-used">' + escapeHtml(labels[status] || status.toUpperCase()) + '</span></article>';
     }).join('') + '</div>';
 }
 
@@ -5364,29 +5295,6 @@ async function renderOrganizerScanHistory() {
         container.innerHTML = '<p class="betix-checkin-empty error">' + escapeHtml(error.message || scanEnglish('scanInvalid')) + '</p>';
     }
 }
-function copyOrganizerScanEntry(index) {
-    const row = betixOrganizerScanRows[index];
-    if (!row) return;
-    const text = [
-        'Participant: ' + (row.buyer_name || 'N/A'), 'Event: ' + (row.event_title || 'N/A'),
-        'Ticket code: ' + (row.code || row.id || 'N/A'), 'Ticket type: ' + (row.ticket_type || 'N/A'),
-        'Status: ' + (row.status || 'N/A'), 'Scanned at: ' + (row.used_at ? new Date(row.used_at).toLocaleString() : 'N/A'),
-        'Scanned by: ' + (row.scanned_by_name || 'N/A'), 'Message: ' + (row.message || '—')
-    ].join('\n');
-    const fallback = () => { const area=document.createElement('textarea'); area.value=text; document.body.appendChild(area); area.select(); try { document.execCommand('copy'); showToast('Copied','Scan details copied.','success'); } catch (_) { showToast('Copy','Unable to copy scan details.','error'); } area.remove(); };
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast('Copied','Scan details copied.','success')).catch(fallback); else fallback();
-}
-function printOrganizerScanEntry(index) {
-    const row = betixOrganizerScanRows[index];
-    if (!row) return;
-    const date = row.used_at ? new Date(row.used_at).toLocaleString() : 'N/A';
-    const fields = [['Participant',row.buyer_name],['Event',row.event_title],['Ticket code',row.code || row.id],['Ticket type',row.ticket_type],['Status',row.status],['Scanned at',date],['Scanned by',row.scanned_by_name],['Message',row.message]];
-    const popup = window.open('', '_blank', 'width=720,height=800');
-    if (!popup) { showToast('PDF','Allow pop-ups to save this scan as PDF.','warning'); return; }
-    popup.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Betix scan record</title><style>body{font:16px Arial,sans-serif;color:#08143f;padding:32px}h1{font-size:24px}p{padding:12px 0;border-bottom:1px solid #ddd}b{display:inline-block;width:150px}</style></head><body><h1>Betix — Scan record</h1>' + fields.map(([k,v])=>'<p><b>'+escapeHtml(k)+'</b>'+escapeHtml(String(v||'N/A'))+'</p>').join('') + '<script>window.onload=()=>window.print()<\/script></body></html>');
-    popup.document.close();
-}
-
 function printOrganizerScanHistory() {
     if (!betixOrganizerScanRows.length) {
         showToast('Print', 'No scan operations to print.', 'info');
@@ -5405,7 +5313,7 @@ async function validateScannedTicket(rawCode) {
     setTicketScanStatus(scanEnglish('scanVerifying'));
     try {
         const auth = getBetixPiAuthSession();
-        if (!auth?.accessToken) throw new Error(scanEnglish('scanSignInRequired'));
+        if (!auth?.accessToken) throw new Error('Votre session Pi a expiré. Reconnectez-vous depuis l’écran d’accueil Betix.');
         const response = await fetch('https://api.betix-app.com/api/tickets/validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.accessToken },
@@ -5414,7 +5322,7 @@ async function validateScannedTicket(rawCode) {
         const result = await response.json().catch(() => ({}));
         if (response.status === 409 || result.code === 'TICKET_ALREADY_USED') {
             setTicketScanStatus('Ticket already used', 'error');
-            showTicketScanResult(scanEnglish('scanDuplicateTitle'), scanEnglish('scanAdmissionDenied'), 'error');
+            showTicketScanResult('Ticket already used', 'Admission denied. This ticket has already been checked in.', 'error');
             await renderOrganizerScanHistory();
             return;
         }
@@ -5445,7 +5353,7 @@ async function validateScannedTicket(rawCode) {
         renderTickets(); renderHistory(); updateProfilePage();
         await renderOrganizerScanHistory();
         setTicketScanStatus('Ticket successfully verified', 'success');
-        showTicketScanResult(scanEnglish('scanSuccessTitle'), (usedTicket.event_title || scanEnglish('scanEvent')) + ' · ' + (usedTicket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString('en-US'), 'success');
+        showTicketScanResult('Ticket successfully verified', (usedTicket.event_title || 'Event') + ' · ' + (usedTicket.buyer_name || 'Attendee') + ' · ' + new Date(now).toLocaleString('en-US'), 'success');
     } catch (error) {
         console.error('Ticket validation failed:', error);
         const message = error.message || 'Could not verify ticket.';
@@ -5525,7 +5433,6 @@ function showPage(pageName) {
     }
     if (pageName === 'following') loadFollowingEvents();
     if (pageName === 'scan') {
-        applyScanTranslations();
         // The scanner is embedded directly in index.html (not an iframe or a separate route).
         // Do not call stopTicketScanner here: that belongs to the older scanner implementation
         // and was hiding/stopping the scanner when the Scan Ticket menu was opened.
@@ -6658,10 +6565,10 @@ async function connectFromWelcomeScreen() {
             throw new Error('Pi SDK is unavailable. Open Betix inside Pi Browser and try again.');
         }
 
-        // Request identity and payment permissions together during sign-in.
-        // This avoids a second Pi permission prompt when the user reaches checkout.
+        // Login uses identity permission only. Payment permission is requested
+        // by the existing checkout flow when a user actually buys a ticket.
         const auth = await Promise.race([
-            piSdk.authenticate(['username', 'payments'], onIncompletePaymentFound),
+            piSdk.authenticate(['username'], onIncompletePaymentFound),
             new Promise((_, reject) => setTimeout(
                 () => reject(new Error('Pi sign-in timed out. Please approve the request in Pi Browser and retry.')),
                 60000
@@ -6673,7 +6580,7 @@ async function connectFromWelcomeScreen() {
         }
 
         saveBetixPiAuthSession(auth);
-        piPaymentScopeReady = true;
+        piPaymentScopeReady = false;
         piUser = auth.user;
         currentUser.wallet = auth.user.username;
         currentUser.piUid = auth.user.uid || auth.user.user_id || auth.user.username;
@@ -6782,10 +6689,20 @@ function initBetixStartupLoader() {
 function initBetixAuthGate() {
     const connectBtn = document.getElementById('betixAuthConnectBtn');
     const piBtn = document.getElementById('betixAuthPiBtn');
-    // Assign a single direct handler instead of relying on a late listener setup.
-    // Re-running boot/init safely replaces the same handler and never double-authenticates.
-    if (connectBtn) connectBtn.onclick = connectFromWelcomeScreen;
-    if (piBtn) piBtn.onclick = connectFromWelcomeScreen;
+    if (connectBtn && !connectBtn.dataset.bound) {
+        connectBtn.dataset.bound = '1';
+        connectBtn.addEventListener('click', connectFromWelcomeScreen);
+    }
+    if (piBtn && !piBtn.dataset.bound) {
+        piBtn.dataset.bound = '1';
+        piBtn.addEventListener('click', () => {
+            if (piBtn.disabled) return;
+            const feedback = document.getElementById('betixAuthFeedback');
+            setBetixWelcomeAuthBusy(true, 'Connecting to Pi Network…');
+            if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
+            startPiSignIn();
+        });
+    }
 
     const gate = document.getElementById('betixAuthGate');
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
@@ -6973,26 +6890,6 @@ async function bootBetixApplication() {
         gate.setAttribute('aria-hidden', 'true');
     }
 
-    // Start the four-second entry sequence immediately. Do not wait for Pi OAuth,
-    // SDK readiness, Supabase, or app hydration: any of those can remain pending
-    // on mobile networks and must never keep the user on an endless spinner.
-    try {
-        initBetixAuthGate();
-        window.__betixStartupSequenceStarted = true;
-        initBetixStartupLoader();
-    } catch (loaderError) {
-        console.error('[Betix] Startup loader initialization failed:', loaderError);
-        if (startup) {
-            startup.style.display = 'none';
-            startup.setAttribute('aria-hidden', 'true');
-        }
-        if (gate) {
-            gate.hidden = false;
-            gate.removeAttribute('aria-hidden');
-        }
-        setBetixAuthChromeHidden(true);
-    }
-
     try {
         // A fresh app launch must pass through the welcome screen. Preserve the
         // session only when Pi is returning from the OAuth authorization redirect.
@@ -7000,20 +6897,19 @@ async function bootBetixApplication() {
         const isPiOAuthCallback = /(?:^|[&#])(?:access_token|error)=/.test(hash);
         if (!isPiOAuthCallback) clearBetixPiAuthSession();
 
-        // Process an OAuth return without blocking the already-running loader.
         await handlePiSignInCallback();
 
-        // If OAuth restored a verified session, enter the app immediately.
-        if (getBetixPiAuthSession()?.accessToken) {
-            if (startup) {
-                startup.style.display = 'none';
-                startup.setAttribute('aria-hidden', 'true');
+        // Start the one-time four-second welcome spinner independently of
+        // Supabase/profile hydration, so slow network requests cannot delay login.
+        const hasVerifiedSessionAfterCallback = !!getBetixPiAuthSession()?.accessToken;
+        if (!hasVerifiedSessionAfterCallback) {
+            try { initBetixAuthGate(); } catch (error) {
+                console.error('[Betix] Early sign-in screen init:', error);
             }
-            closeBetixAuthGate();
+            window.__betixStartupSequenceStarted = true;
+            initBetixStartupLoader();
         }
 
-        // Application data hydration continues after the entry screen timer has
-        // started; it must not control whether the login screen becomes visible.
         await initApp();
     } catch (error) {
         console.error('[Betix] Application startup error:', error);
@@ -7026,9 +6922,11 @@ async function bootBetixApplication() {
             console.error('[Betix] Sign-in screen init:', error);
         }
 
-        // For a fresh launch, initBetixStartupLoader already owns the timed
-        // transition. Do not hide the gate here: initApp() may finish after the
-        // four-second timer has revealed it, especially on slower devices.
+        // If there is no verified session, reveal the login page after the loader.
+        if (!hasSession && gate) {
+            gate.hidden = true;
+            gate.setAttribute('aria-hidden', 'true');
+        }
         // A no-session startup already scheduled its single four-second
         // transition before app data loading. Do not restart or duplicate it.
         if (hasSession || !window.__betixStartupSequenceStarted) {
@@ -7045,20 +6943,11 @@ async function bootBetixApplication() {
     }
 }
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        try { initBetixAuthGate(); } catch (error) {
-            console.error('[Betix] Early sign-in button binding failed:', error);
-        }
-        bootBetixApplication();
-    }, { once: true });
+    document.addEventListener('DOMContentLoaded', bootBetixApplication, { once: true });
 } else {
-    try { initBetixAuthGate(); } catch (error) {
-        console.error('[Betix] Early sign-in button binding failed:', error);
-    }
     bootBetixApplication();
 }
 window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublicProfile;window.togglePublicMemberFollow=togglePublicMemberFollow;window.showPublicFollowList=showPublicFollowList;window.showOwnFollowList=showOwnFollowList;
 
-window.connectFromWelcomeScreen = connectFromWelcomeScreen;
 window.startPiSignIn = startPiSignIn;
 window.handlePiSignInCallback = handlePiSignInCallback;
