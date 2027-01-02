@@ -6741,20 +6741,16 @@ function initBetixStartupLoader() {
 function initBetixAuthGate() {
     const connectBtn = document.getElementById('betixAuthConnectBtn');
     const piBtn = document.getElementById('betixAuthPiBtn');
-    if (connectBtn && !connectBtn.dataset.bound) {
-        connectBtn.dataset.bound = '1';
-        connectBtn.addEventListener('click', connectFromWelcomeScreen);
-    }
-    if (piBtn && !piBtn.dataset.bound) {
-        piBtn.dataset.bound = '1';
-        piBtn.addEventListener('click', () => {
-            if (piBtn.disabled) return;
-            const feedback = document.getElementById('betixAuthFeedback');
-            setBetixWelcomeAuthBusy(true, 'Connecting to Pi Network…');
-            if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
-            startPiSignIn();
-        });
-    }
+    // Assign a single direct handler instead of relying on a late listener setup.
+    // Re-running boot/init safely replaces the same handler and never double-authenticates.
+    if (connectBtn) connectBtn.onclick = connectFromWelcomeScreen;
+    if (piBtn) piBtn.onclick = () => {
+        if (piBtn.disabled) return;
+        const feedback = document.getElementById('betixAuthFeedback');
+        setBetixWelcomeAuthBusy(true, 'Connecting to Pi Network…');
+        if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
+        startPiSignIn();
+    };
 
     const gate = document.getElementById('betixAuthGate');
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
@@ -7020,5 +7016,6 @@ if (document.readyState === 'loading') {
 }
 window.openPublicProfile=openPublicProfile;window.closePublicProfile=closePublicProfile;window.togglePublicMemberFollow=togglePublicMemberFollow;window.showPublicFollowList=showPublicFollowList;window.showOwnFollowList=showOwnFollowList;
 
+window.connectFromWelcomeScreen = connectFromWelcomeScreen;
 window.startPiSignIn = startPiSignIn;
 window.handlePiSignInCallback = handlePiSignInCallback;
