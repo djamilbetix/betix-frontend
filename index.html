@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/Logo.jpg.jpeg" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=betix-startup-fix-20270102c" />
+    <link rel="stylesheet" href="style.css?v=betix-startup-fallback-20270102d" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -27,6 +27,39 @@
     <div class="betix-loading-spinner" aria-hidden="true"></div>
     <p class="betix-loading-text">Loading...</p>
 </div>
+<!-- Independent safety timer: reveal the welcome screen even if the main bundle or a CDN dependency fails to execute. -->
+<script>
+(function () {
+    var fallbackStartedAt = Date.now();
+    window.__betixHtmlFallbackTimer = window.setTimeout(function () {
+        if (window.__betixStartupSequenceStarted === true) return;
+        var loader = document.getElementById('betixStartupLoader');
+        var gate = document.getElementById('betixAuthGate');
+        var main = document.getElementById('main-content');
+        document.body.classList.add('betix-auth-required');
+        if (main) {
+            main.hidden = true;
+            main.style.setProperty('display', 'none', 'important');
+        }
+        ['mainHeader', 'bottomNav', 'chatFloatBtn', 'chatWidget'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.style.setProperty('display', 'none', 'important');
+        });
+        if (gate) {
+            gate.hidden = false;
+            gate.removeAttribute('aria-hidden');
+            gate.style.setProperty('display', 'grid', 'important');
+            gate.style.setProperty('visibility', 'visible', 'important');
+            gate.style.setProperty('pointer-events', 'auto', 'important');
+        }
+        if (loader) {
+            loader.style.setProperty('display', 'none', 'important');
+            loader.setAttribute('aria-hidden', 'true');
+        }
+        console.warn('[Betix] Startup fallback displayed the welcome screen because the main startup script did not initialize.');
+    }, 4000);
+})();
+</script>
 <section id="betixAuthGate" class="betix-auth-gate" hidden aria-labelledby="betixAuthTitle" style="background:#ffffff !important;color:#08143f;">
     <div class="betix-auth-card" style="background:#ffffff !important;color:#08143f;border:2px solid #dce4f4;">
         <div class="betix-auth-brand">
@@ -3509,6 +3542,6 @@ window.initBetixEmbeddedScanner = function () {
 <script>
     window.BETIX_CONFIG = { backendURL: "https://api.betix-app.com" };
 </script>
-<script src="script.js?v=betix-startup-fix-20270102c"></script>
+<script src="script.js?v=betix-startup-fallback-20270102d"></script>
 </body>
 </html>
