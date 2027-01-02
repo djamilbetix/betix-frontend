@@ -6528,20 +6528,34 @@ function openBetixAuthGate(message) {
 }
 
 
+// Shared welcome-screen loading state for BOTH Pi authentication buttons.
+function setBetixWelcomeAuthBusy(isBusy, message) {
+    const loader = document.getElementById('betixAuthLoading');
+    const connectBtn = document.getElementById('betixAuthConnectBtn');
+    const piBtn = document.getElementById('betixAuthPiBtn');
+    [connectBtn, piBtn].forEach(button => {
+        if (!button) return;
+        button.disabled = !!isBusy;
+        button.classList.toggle('is-loading', !!isBusy);
+        button.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+    });
+    if (loader) {
+        loader.hidden = !isBusy;
+        loader.setAttribute('aria-hidden', isBusy ? 'false' : 'true');
+        const label = loader.querySelector('.betix-auth-loading-label');
+        if (label && message) label.textContent = message;
+    }
+}
+
 // Dedicated first-entry sign-in. It authenticates the Pi identity only,
 // allowing users to explore Betix without requesting payment permissions.
 async function connectFromWelcomeScreen() {
     const feedback = document.getElementById('betixAuthFeedback');
-    const loader = document.getElementById('betixAuthLoading');
     const button = document.getElementById('betixAuthConnectBtn');
     if (button?.dataset.busy === '1') return;
 
-    if (button) {
-        button.dataset.busy = '1';
-        button.disabled = true;
-        button.classList.add('is-loading');
-    }
-    if (loader) loader.hidden = false;
+    if (button) button.dataset.busy = '1';
+    setBetixWelcomeAuthBusy(true, 'Connecting to Pi Network…');
     if (feedback) feedback.textContent = 'Waiting for Pi Browser approval…';
 
     try {
@@ -6602,12 +6616,8 @@ async function connectFromWelcomeScreen() {
         if (feedback) feedback.textContent = error?.message || 'Unable to connect. Please try again.';
         openBetixAuthGate();
     } finally {
-        if (button) {
-            button.dataset.busy = '0';
-            button.disabled = false;
-            button.classList.remove('is-loading');
-        }
-        if (loader) loader.hidden = true;
+        if (button) button.dataset.busy = '0';
+        setBetixWelcomeAuthBusy(false);
     }
 }
 
@@ -6620,9 +6630,11 @@ function initBetixStartupLoader() {
         if (!getBetixPiAuthSession()?.accessToken) openBetixAuthGate();
         return;
     }
+
     const hasSession = !!getBetixPiAuthSession()?.accessToken;
     if (hasSession) {
         startup.style.display = 'none';
+        startup.setAttribute('aria-hidden', 'true');
         if (gate) {
             gate.hidden = true;
             gate.setAttribute('aria-hidden', 'true');
@@ -6631,23 +6643,34 @@ function initBetixStartupLoader() {
         return;
     }
 
-    // Keep the animated Betix mark visible briefly, then cross-fade into login.
+    // Show this single startup spinner for at least four seconds in total.
+    // The timer starts at boot, not when slower initialization happens to finish.
+    const minimumDisplayMs = 4000;
+    const startedAt = window.__betixStartupStartedAt || Date.now();
+    const remaining = Math.max(0, minimumDisplayMs - (Date.now() - startedAt));
     startup.style.display = 'flex';
-    startup.style.transition = 'opacity .62s ease';
+    startup.style.transition = 'opacity .22s ease';
     startup.style.opacity = '1';
+    startup.setAttribute('aria-hidden', 'false');
     setBetixAuthChromeHidden(true);
 
-    setTimeout(() => {
+    window.__betixStartupRevealTimer = setTimeout(() => {
+        if (getBetixPiAuthSession()?.accessToken) {
+            startup.style.display = 'none';
+            startup.setAttribute('aria-hidden', 'true');
+            if (gate) {
+                gate.hidden = true;
+                gate.setAttribute('aria-hidden', 'true');
+            }
+            setBetixAuthChromeHidden(false);
+            return;
+        }
+
         if (gate) {
-            gate.style.opacity = '0';
-            gate.style.transform = 'translateY(8px)';
             gate.hidden = false;
             gate.removeAttribute('aria-hidden');
-            // Allow the browser (including Pi Browser on iOS) to paint the visible gate.
-            setTimeout(() => {
-                gate.style.opacity = '1';
-                gate.style.transform = 'translateY(0)';
-            }, 35);
+            gate.style.opacity = '1';
+            gate.style.transform = 'translateY(0)';
         }
         startup.style.opacity = '0';
         setTimeout(() => {
@@ -6659,8 +6682,8 @@ function initBetixStartupLoader() {
                 gate.style.opacity = '1';
             }
             setBetixAuthChromeHidden(true);
-        }, 650);
-    }, 1050);
+        }, 240);
+    }, remaining);
 }
 
 function initBetixAuthGate() {
@@ -6673,7 +6696,9 @@ function initBetixAuthGate() {
     if (piBtn && !piBtn.dataset.bound) {
         piBtn.dataset.bound = '1';
         piBtn.addEventListener('click', () => {
+            if (piBtn.disabled) return;
             const feedback = document.getElementById('betixAuthFeedback');
+            setBetixWelcomeAuthBusy(true, 'Connecting to Pi Network…');
             if (feedback) feedback.textContent = 'Redirecting to Pi Network…';
             startPiSignIn();
         });
@@ -6725,6 +6750,9 @@ function startPiSignIn() {
         window.location.assign(authorize.toString());
     } catch (error) {
         console.error('Pi Sign-In start failed:', error);
+        setBetixWelcomeAuthBusy(false);
+        const feedback = document.getElementById('betixAuthFeedback');
+        if (feedback) feedback.textContent = error.message || 'Unable to start Pi Sign-In.';
         const button = document.getElementById('sidebarPiSignInBtn');
         if (button) {
             button.disabled = false;
@@ -6847,6 +6875,7 @@ function restorePiSignInIdentity() {
 // LANCEMENT DE L'APPLICATION
 // ============================================================
 async function bootBetixApplication() {
+    window.__betixStartupStartedAt = Date.now();
     const startup = document.getElementById('betixStartupLoader');
     const gate = document.getElementById('betixAuthGate');
 
@@ -6869,6 +6898,18 @@ async function bootBetixApplication() {
         if (!isPiOAuthCallback) clearBetixPiAuthSession();
 
         await handlePiSignInCallback();
+
+        // Start the one-time four-second welcome spinner independently of
+        // Supabase/profile hydration, so slow network requests cannot delay login.
+        const hasVerifiedSessionAfterCallback = !!getBetixPiAuthSession()?.accessToken;
+        if (!hasVerifiedSessionAfterCallback) {
+            try { initBetixAuthGate(); } catch (error) {
+                console.error('[Betix] Early sign-in screen init:', error);
+            }
+            window.__betixStartupSequenceStarted = true;
+            initBetixStartupLoader();
+        }
+
         await initApp();
     } catch (error) {
         console.error('[Betix] Application startup error:', error);
@@ -6886,13 +6927,17 @@ async function bootBetixApplication() {
             gate.hidden = true;
             gate.setAttribute('aria-hidden', 'true');
         }
-        try { initBetixStartupLoader(); } catch (error) {
-            console.error('[Betix] Startup loader init:', error);
-            if (startup) startup.style.display = 'none';
-            if (!hasSession && gate) {
-                gate.hidden = false;
-                gate.removeAttribute('aria-hidden');
-                setBetixAuthChromeHidden(true);
+        // A no-session startup already scheduled its single four-second
+        // transition before app data loading. Do not restart or duplicate it.
+        if (hasSession || !window.__betixStartupSequenceStarted) {
+            try { initBetixStartupLoader(); } catch (error) {
+                console.error('[Betix] Startup loader init:', error);
+                if (startup) startup.style.display = 'none';
+                if (!hasSession && gate) {
+                    gate.hidden = false;
+                    gate.removeAttribute('aria-hidden');
+                    setBetixAuthChromeHidden(true);
+                }
             }
         }
     }
