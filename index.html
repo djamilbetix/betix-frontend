@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/Logo.jpg.jpeg" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=betix-auth-home-flow-20270102-03" />
+    <link rel="stylesheet" href="style.css?v=betix-spinner-20270102" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -23,30 +23,29 @@
 <body class="betix-auth-required">
 <!-- LOADER -->
 <!-- BETIX ENTRY / SIGN-IN GATE -->
-<div id="betixStartupLoader" class="betix-startup-loader" role="status" aria-live="polite"
-     style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;color:#08143f;opacity:1;">
-    <span class="betix-startup-spinner" aria-hidden="true"
-          style="display:block;width:48px;height:48px;border:4px solid #e7ebf3;border-top-color:#08143f;border-radius:50%;animation:betix-startup-rotate .8s linear infinite;-webkit-animation:betix-startup-rotate .8s linear infinite;"></span>
-    <p style="margin:0;color:#08143f;font-size:15px;font-weight:600;">Loading...</p>
+<div id="betixStartupLoader" class="betix-startup-loader" role="status" aria-live="polite" aria-label="Loading Betix">
+    <div class="betix-loading-spinner" aria-hidden="true"></div>
+    <p class="betix-loading-text">Loading...</p>
 </div>
-<section id="betixAuthGate" class="betix-auth-gate" aria-labelledby="betixAuthTitle" hidden style="display:none !important;visibility:hidden !important;opacity:0 !important;background:#fff !important;color:#08143f;">
+<section id="betixAuthGate" class="betix-auth-gate" hidden aria-labelledby="betixAuthTitle" style="background:#ffffff !important;color:#08143f;">
     <div class="betix-auth-card" style="background:#ffffff !important;color:#08143f;border:2px solid #dce4f4;">
         <div class="betix-auth-brand">
             <img src="/Logo.jpg.jpeg" alt="Betix logo" class="betix-auth-logo"
                  onerror="this.onerror=null;this.src='/logo.jpg.jpeg';" />
         </div>
-            <h1 id="betixAuthTitle">Welcome to Betix</h1>
+        <p class="betix-auth-eyebrow">WELCOME TO BETIX</p>
+        <h1 id="betixAuthTitle">Welcome to Betix</h1>
         <p class="betix-auth-subtitle">Discover the first event ticketing platform in the Pi ecosystem. Find events, get your tickets and connect with your community — all in one place.</p>
         <div id="betixAuthLoading" class="betix-auth-loading" aria-live="polite" hidden><span class="betix-auth-spinner"></span><span>Connecting to Pi Network…</span></div>
-        <button id="betixAuthConnectBtn" class="betix-auth-primary" type="button">
+        <button type="button" id="betixAuthConnectBtn" class="betix-auth-primary">
             <i class="fas fa-right-to-bracket"></i>
             <span>Connect</span>
         </button>
-        <button id="betixAuthPiBtn" class="betix-auth-secondary" type="button">
+        <button type="button" id="betixAuthPiBtn" class="betix-auth-secondary">
             <i class="fas fa-shield-halved"></i>
             <span>Sign in with Pi</span>
         </button>
-        <p class="betix-auth-note"><i class="fas fa-lock"></i> Connect works in Pi Browser for Pi Wallet payments. Sign in with Pi works in other browsers and on desktop.</p>
+        <p class="betix-auth-note"><i class="fas fa-lock"></i> Secure sign-in with your Pi Network account.</p>
         <p id="betixAuthFeedback" class="betix-auth-feedback" role="status" aria-live="polite"></p>
     </div>
 </section>
@@ -2341,14 +2340,14 @@ async function processTicketCode(code) {
     if (isProcessing) return;
     const overlayPromise = showScanningOverlay();
     try {
-        // Reuse the Pi session created at the single welcome-page login.
-        // Never request a second Pi authorization from the scanner.
-        const auth = typeof window.getBetixPiAuthSession === 'function'
-            ? window.getBetixPiAuthSession()
-            : null;
-        if (!auth || !auth.accessToken || !auth.user) {
-            throw new Error('Your Betix session is not available. Return to the welcome page and connect once before scanning.');
+        let auth = typeof window.getBetixPiAuthSession === 'function' ? window.getBetixPiAuthSession() : null;
+        if (!auth?.accessToken) {
+            if (!window.Pi || typeof Pi.authenticate !== 'function') {
+                throw new Error('Open Betix in Pi Browser and sign in to Pi Network.');
+            }
+            auth = await Pi.authenticate(['username'], () => {});
         }
+        if (!auth || !auth.accessToken || !auth.user) throw new Error('Pi sign-in is required to verify this ticket.');
         scannerPiAccessToken = auth.accessToken;
         verifiedScannerUsername = String(auth.user.username || '');
         verifiedScannerPiUid = String(auth.user.uid || auth.user.user_id || '');
@@ -3224,10 +3223,10 @@ window.initBetixEmbeddedScanner = function () {
 </div>
 
 <!-- GLOBAL LOADER -->
-<div id="globalLoader" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:99999; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
-    <div style="background:white; padding:30px; border-radius:16px; text-align:center; max-width:300px; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
-        <i class="fas fa-spinner fa-spin" style="font-size:2.5rem; color:#08143F;"></i>
-        <p id="loaderText" style="margin-top:12px; font-weight:500; color:#1f2937; font-size:1rem;">Loading...</p>
+<div id="globalLoader" class="betix-global-loader" role="status" aria-live="polite" aria-hidden="true">
+    <div class="betix-global-loader-content">
+        <div class="betix-loading-spinner" aria-hidden="true"></div>
+        <p id="loaderText" class="betix-loading-text">Loading...</p>
     </div>
 </div>
 
@@ -3508,6 +3507,6 @@ window.initBetixEmbeddedScanner = function () {
 <script>
     window.BETIX_CONFIG = { backendURL: "https://api.betix-app.com" };
 </script>
-<script src="script.js?v=betix-auth-home-flow-20270102-03"></script>
+<script src="script.js?v=betix-spinner-20270102"></script>
 </body>
 </html>
