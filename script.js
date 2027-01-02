@@ -6942,6 +6942,26 @@ async function bootBetixApplication() {
         gate.setAttribute('aria-hidden', 'true');
     }
 
+    // Start the four-second entry sequence immediately. Do not wait for Pi OAuth,
+    // SDK readiness, Supabase, or app hydration: any of those can remain pending
+    // on mobile networks and must never keep the user on an endless spinner.
+    try {
+        initBetixAuthGate();
+        window.__betixStartupSequenceStarted = true;
+        initBetixStartupLoader();
+    } catch (loaderError) {
+        console.error('[Betix] Startup loader initialization failed:', loaderError);
+        if (startup) {
+            startup.style.display = 'none';
+            startup.setAttribute('aria-hidden', 'true');
+        }
+        if (gate) {
+            gate.hidden = false;
+            gate.removeAttribute('aria-hidden');
+        }
+        setBetixAuthChromeHidden(true);
+    }
+
     try {
         // A fresh app launch must pass through the welcome screen. Preserve the
         // session only when Pi is returning from the OAuth authorization redirect.
@@ -6949,19 +6969,20 @@ async function bootBetixApplication() {
         const isPiOAuthCallback = /(?:^|[&#])(?:access_token|error)=/.test(hash);
         if (!isPiOAuthCallback) clearBetixPiAuthSession();
 
+        // Process an OAuth return without blocking the already-running loader.
         await handlePiSignInCallback();
 
-        // Start the one-time four-second welcome spinner independently of
-        // Supabase/profile hydration, so slow network requests cannot delay login.
-        const hasVerifiedSessionAfterCallback = !!getBetixPiAuthSession()?.accessToken;
-        if (!hasVerifiedSessionAfterCallback) {
-            try { initBetixAuthGate(); } catch (error) {
-                console.error('[Betix] Early sign-in screen init:', error);
+        // If OAuth restored a verified session, enter the app immediately.
+        if (getBetixPiAuthSession()?.accessToken) {
+            if (startup) {
+                startup.style.display = 'none';
+                startup.setAttribute('aria-hidden', 'true');
             }
-            window.__betixStartupSequenceStarted = true;
-            initBetixStartupLoader();
+            closeBetixAuthGate();
         }
 
+        // Application data hydration continues after the entry screen timer has
+        // started; it must not control whether the login screen becomes visible.
         await initApp();
     } catch (error) {
         console.error('[Betix] Application startup error:', error);
@@ -6974,11 +6995,9 @@ async function bootBetixApplication() {
             console.error('[Betix] Sign-in screen init:', error);
         }
 
-        // If there is no verified session, reveal the login page after the loader.
-        if (!hasSession && gate) {
-            gate.hidden = true;
-            gate.setAttribute('aria-hidden', 'true');
-        }
+        // For a fresh launch, initBetixStartupLoader already owns the timed
+        // transition. Do not hide the gate here: initApp() may finish after the
+        // four-second timer has revealed it, especially on slower devices.
         // A no-session startup already scheduled its single four-second
         // transition before app data loading. Do not restart or duplicate it.
         if (hasSession || !window.__betixStartupSequenceStarted) {
