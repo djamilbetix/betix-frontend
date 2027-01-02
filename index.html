@@ -1427,7 +1427,7 @@
     <div class="scanning-info">
         <div class="analysis-text" id="analysisText">
             <i class="fas fa-circle-notch"></i>
-            <span>Analyzing ticket...</span>
+            <span data-scan-i18n="scanAnalyzing">Analyzing ticket...</span>
         </div>
         <div class="scanning-progress">
             <div class="scanning-progress-bar" id="scanProgressBar"></div>
@@ -1449,7 +1449,7 @@
     </button>
     <div class="title">
         <i class="fas fa-qrcode"></i>
-        Scan Ticket
+        <span data-scan-i18n="scanTicket">Scan Ticket</span>
     </div>
     <button class="header-action" onclick="openHistoryModal()" title="Scan history">
         <i class="fas fa-history"></i>
@@ -1462,41 +1462,41 @@
 <div class="scan-stats">
         <div class="stat-mini">
             <div class="num" id="statToday">0</div>
-            <div class="label">Today</div>
+            <div class="label" data-scan-i18n="scanToday">Today</div>
         </div>
         <div class="stat-mini">
             <div class="num" id="statTotal">0</div>
-            <div class="label">Total scanned</div>
+            <div class="label" data-scan-i18n="scanTotal">Total scanned</div>
         </div>
         <div class="stat-mini">
             <div class="num" id="statValid">0</div>
-            <div class="label">Valid</div>
+            <div class="label" data-scan-i18n="scanValidCount">Valid</div>
         </div>
     </div>
 
     <div class="scanner-card">
         <div class="scanner-header">
-            <h3><i class="fas fa-camera"></i> QR Code Scanner</h3>
+            <h3><i class="fas fa-camera"></i> <span data-scan-i18n="scanQrScanner">QR Code Scanner</span></h3>
             <div class="status" id="scannerStatus">
                 <span class="dot"></span>
-                <span>Ready</span>
+                <span data-scan-i18n="scanReadyLabel">Ready</span>
             </div>
         </div>
         <div id="qr-reader"></div>
         <div class="scanner-actions">
             <button class="btn-camera" id="startBtn" onclick="toggleScanner()">
-                <i class="fas fa-play"></i> Start camera
+                <i class="fas fa-play"></i> <span data-scan-i18n="scanStartCamera">Start camera</span>
             </button>
             <button class="btn-manual" onclick="toggleManualInput()">
-                <i class="fas fa-keyboard"></i> Enter code
+                <i class="fas fa-keyboard"></i> <span data-scan-i18n="scanEnterCode">Enter code</span>
             </button>
         </div>
         <div class="manual-input-section" id="manualInputSection">
-            <label>Ticket code (QR Code ID)</label>
+            <label data-scan-i18n="scanTicketCode">Ticket code (QR Code ID)</label>
             <div class="manual-input-group">
                 <input type="text" id="manualCodeInput" placeholder="Ex: 1698765432-1-a3b4" autocomplete="off">
                 <button onclick="validateManualCode()">
-                    <i class="fas fa-check"></i> Verify
+                    <i class="fas fa-check"></i> <span data-scan-i18n="scanVerify">Verify</span>
                 </button>
             </div>
         </div>
@@ -1516,10 +1516,10 @@
         </div>
         <div class="result-actions">
             <button class="btn-close-result" onclick="closeResult()">
-                <i class="fas fa-times"></i> Fermer
+                <i class="fas fa-times"></i> <span data-scan-i18n="scanClose">Close</span>
             </button>
             <button class="btn-scan-again" onclick="scanAgain()">
-                <i class="fas fa-qrcode"></i> Scanner à nouveau
+                <i class="fas fa-qrcode"></i> <span data-scan-i18n="scanAgain">Scan again</span>
             </button>
         </div>
     </div>
@@ -1527,15 +1527,15 @@
     <section class="betix-scan-history-panel" aria-labelledby="betixScanHistoryTitle">
         <div class="betix-scan-history-heading">
             <div>
-                <h3 id="betixScanHistoryTitle"><i class="fas fa-history"></i> Scan History</h3>
-                <p>Recently checked-in attendees</p>
+                <h3 id="betixScanHistoryTitle"><i class="fas fa-history"></i> <span data-scan-i18n="scanHistoryTitle">Scan History</span></h3>
+                <p data-scan-i18n="scanHistorySubtitle">Recently checked-in attendees</p>
             </div>
             <button type="button" class="betix-scan-history-refresh" onclick="renderOrganizerScanHistory()" aria-label="Refresh scan history">
-                <i class="fas fa-sync-alt"></i> Refresh
+                <i class="fas fa-sync-alt"></i> <span data-scan-i18n="scanRefresh">Refresh</span>
             </button>
         </div>
         <div id="organizerScanHistoryList" class="betix-scan-history-list">
-            <p class="betix-checkin-empty">Loading scan history…</p>
+            <p class="betix-checkin-empty" data-scan-i18n="scanHistoryLoading">Loading scan history…</p>
         </div>
     </section>
 </main>
