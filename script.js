@@ -1352,18 +1352,49 @@ function requireProfileComplete() {
 // ============================================================
 let piSDKReady = false;
 let piPaymentScopeReady = false;
-function initPiSDK() {
-    if (typeof Pi !== 'undefined') {
-        try { Pi.init({ version: "2.0", sandbox: false, scopes: ['username', 'payments'] }); piSDKReady = true; return true; } catch(e) { console.error("Pi SDK Mainnet initialization failed:", e); }
-    }
-    return false;
+let piSDKInitPromise = null;
+
+function getPiSDK() {
+    return window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
 }
-initPiSDK();
-setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 500);
-setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 1000);
-setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 2000);
-setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 3000);
-setTimeout(() => { if (!piSDKReady) initPiSDK(); }, 5000);
+
+// Pi.init() is asynchronous. Keep one shared initialization promise and do
+// not mark the SDK ready until the promise has actually resolved.
+function initPiSDK() {
+    if (piSDKReady) return Promise.resolve(true);
+    if (piSDKInitPromise) return piSDKInitPromise;
+
+    piSDKInitPromise = (async () => {
+        const deadline = Date.now() + 15000;
+        let piSdk = getPiSDK();
+
+        while ((!piSdk || typeof piSdk.init !== 'function' || typeof piSdk.authenticate !== 'function') && Date.now() < deadline) {
+            await new Promise(resolve => setTimeout(resolve, 200));
+            piSdk = getPiSDK();
+        }
+
+        if (!piSdk || typeof piSdk.init !== 'function' || typeof piSdk.authenticate !== 'function') {
+            throw new Error('Pi SDK introuvable. Ouvrez Betix dans Pi Browser, actualisez la page puis réessayez.');
+        }
+
+        await piSdk.init({ version: '2.0', sandbox: false });
+        piSDKReady = true;
+        console.info('[Betix] Pi SDK initialized successfully.');
+        return true;
+    })().catch(error => {
+        piSDKReady = false;
+        piSDKInitPromise = null;
+        console.error('[Betix] Pi SDK initialization failed:', error);
+        throw error;
+    });
+
+    return piSDKInitPromise;
+}
+
+// Start SDK initialization at page load, well before the user taps Connect.
+initPiSDK().catch(error => {
+    console.warn('[Betix] Pi SDK is not available in this browser context:', error.message || error);
+});
 
 
 // ============================================================
@@ -1390,24 +1421,12 @@ async function showBetixInterstitialNow(reason) {
 }
 
 async function ensurePiSDKReady() {
-    const deadline = Date.now() + 15000;
-    while (Date.now() < deadline) {
-        const pi = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
-        if (pi && typeof pi.init === 'function' && typeof pi.authenticate === 'function') {
-            try {
-                if (!piSDKReady) {
-                    pi.init({ version: '2.0', sandbox: false });
-                    piSDKReady = true;
-                }
-                return true;
-            } catch (error) {
-                console.error('[Betix] Pi SDK init failed:', error);
-                throw new Error('Pi SDK initialization failed: ' + (error.message || 'Please reopen Betix in Pi Browser.'));
-            }
-        }
-        await new Promise(resolve => setTimeout(resolve, 250));
+    await initPiSDK();
+    const piSdk = getPiSDK();
+    if (!piSdk || typeof piSdk.authenticate !== 'function') {
+        throw new Error('Pi SDK chargé mais la fonction de connexion est indisponible. Ouvrez Betix dans Pi Browser.');
     }
-    throw new Error('Pi SDK was not detected. Open Betix inside Pi Browser, then tap Connect again.');
+    return true;
 }
 
 const BACKEND_URL = String(
@@ -6526,23 +6545,18 @@ async function connectFromWelcomeScreen(event) {
         button.classList.add('is-loading');
     });
     if (loader) loader.hidden = false;
-    if (feedback) feedback.textContent = 'Opening Pi Network sign-in…';
+    if (feedback) feedback.textContent = 'Connecting securely with Pi Browser…';
 
     let timeoutId = null;
     try {
-        // Pi Browser requires the SDK authorization call to remain inside the
-        // user's click activation. Do not await ensurePiSDKReady() before this.
-        const piSdk = window.Pi || (typeof Pi !== 'undefined' ? Pi : null);
-        if (!piSdk || typeof piSdk.authenticate !== 'function') {
-            throw new Error('Pi SDK is not available. Open this page in Pi Browser, reload Betix, then tap Connect again.');
-        }
+        // Pi.init() is asynchronous and must finish before authenticate().
+        // It is started at page load; by the time the user taps Connect it
+        // should already be ready. Awaiting it also handles a slow SDK load.
+        await ensurePiSDKReady();
+        const piSdk = getPiSDK();
 
-        if (!piSDKReady) {
-            if (typeof piSdk.init !== 'function') {
-                throw new Error('Pi SDK initialization is unavailable. Reload Betix in Pi Browser and retry.');
-            }
-            piSdk.init({ version: '2.0', sandbox: false });
-            piSDKReady = true;
+        if (!piSdk || typeof piSdk.authenticate !== 'function') {
+            throw new Error('Connexion Pi indisponible. Ouvrez betix-app.com dans Pi Browser, puis réessayez.');
         }
 
         // This action is exclusively for Pi Browser SDK authentication.
@@ -6605,10 +6619,12 @@ async function connectFromWelcomeScreen(event) {
         showToast('Betix', 'Welcome, @' + auth.user.username, 'success');
     } catch (error) {
         console.error('[Betix welcome login] Pi authentication failed:', error);
-        if (feedback) feedback.textContent = error && error.message
-            ? error.message
-            : 'Unable to connect to Pi Network. Please try again.';
-        openBetixAuthGate();
+        const rawMessage = error && error.message ? error.message : '';
+        const userMessage = /Pi SDK|Pi Browser|Pi.init|initializ/i.test(rawMessage)
+            ? 'Pour utiliser Connect et acheter un ticket, ouvrez Betix dans Pi Browser, actualisez la page puis appuyez sur Connect. Vous pouvez garder Sign in with Pi pour les autres navigateurs.'
+            : (rawMessage || 'Connexion Pi impossible. Veuillez réessayer.');
+        if (feedback) feedback.textContent = userMessage;
+        openBetixAuthGate(userMessage);
     } finally {
         if (timeoutId !== null) window.clearTimeout(timeoutId);
         window.betixPiLoginInFlight = false;
