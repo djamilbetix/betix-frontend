@@ -6594,6 +6594,27 @@ async function connectFromWelcomeScreen(event) {
         saveUser();
 
         closeBetixAuthGate();
+
+        // Authentication is the entry point to Betix: always land on Home,
+        // not on a previously open internal page (for example Scan Ticket).
+        try {
+            if (typeof showPage === 'function') {
+                showPage('home');
+            } else {
+                const home = document.getElementById('homePage');
+                if (home) {
+                    document.querySelectorAll('#main-content .page-section, #main-content .app-page').forEach(page => {
+                        page.style.display = 'none';
+                        page.classList.add('hidden-page');
+                    });
+                    home.style.display = 'block';
+                    home.classList.remove('hidden-page');
+                }
+            }
+        } catch (navigationError) {
+            console.warn('[Betix] Could not navigate to Home after Pi authentication:', navigationError);
+        }
+
         const startup = document.getElementById('betixStartupLoader');
         if (startup) {
             startup.style.display = 'none';
