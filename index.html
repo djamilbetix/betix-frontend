@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="/Logo.jpg.jpeg" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=betix-pi-connect-init-20270102-02" />
+    <link rel="stylesheet" href="style.css?v=betix-auth-home-flow-20270102-03" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
@@ -2341,14 +2341,14 @@ async function processTicketCode(code) {
     if (isProcessing) return;
     const overlayPromise = showScanningOverlay();
     try {
-        let auth = typeof window.getBetixPiAuthSession === 'function' ? window.getBetixPiAuthSession() : null;
-        if (!auth?.accessToken) {
-            if (!window.Pi || typeof Pi.authenticate !== 'function') {
-                throw new Error('Open Betix in Pi Browser and sign in to Pi Network.');
-            }
-            auth = await Pi.authenticate(['username'], () => {});
+        // Reuse the Pi session created at the single welcome-page login.
+        // Never request a second Pi authorization from the scanner.
+        const auth = typeof window.getBetixPiAuthSession === 'function'
+            ? window.getBetixPiAuthSession()
+            : null;
+        if (!auth || !auth.accessToken || !auth.user) {
+            throw new Error('Your Betix session is not available. Return to the welcome page and connect once before scanning.');
         }
-        if (!auth || !auth.accessToken || !auth.user) throw new Error('Pi sign-in is required to verify this ticket.');
         scannerPiAccessToken = auth.accessToken;
         verifiedScannerUsername = String(auth.user.username || '');
         verifiedScannerPiUid = String(auth.user.uid || auth.user.user_id || '');
@@ -3508,6 +3508,6 @@ window.initBetixEmbeddedScanner = function () {
 <script>
     window.BETIX_CONFIG = { backendURL: "https://api.betix-app.com" };
 </script>
-<script src="script.js?v=betix-pi-connect-init-20270102-02"></script>
+<script src="script.js?v=betix-auth-home-flow-20270102-03"></script>
 </body>
 </html>
